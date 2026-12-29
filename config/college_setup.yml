@@ -41,7 +41,7 @@ translation_overrides:
   js.browser_update: "Your browser is outdated. Please switch to a modern browser to use Ashnora."
   js.login.title: "Sign in to Ashnora"
   js.create_account.header_title: "Join Ashnora"
-  js.user.email.instructions: "Primary email used for sign-in, password resets, and notifications."
+  js.user.email.instructions: "Used for sign-in and notifications."
   js.user.activate_account.welcome_to: "Activate your Ashnora account"
   js.user.activate_account.action: "Activate Account"
   js.user.activate_account.please_continue: "Your email is verified and your account is now active."

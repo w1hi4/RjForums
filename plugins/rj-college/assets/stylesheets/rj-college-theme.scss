@@ -634,22 +634,32 @@ a {
       color: #475569;
     }
 
-    .pref-email .controls {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.25rem;
+    .control-group.pref-email {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 0.3rem;
 
-      .static {
+      .controls {
         order: 1;
-        display: flex;
-        align-items: center;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
         gap: 0.5rem;
+
+        .static {
+          order: 0 !important;
+        }
+
+        a,
+        button {
+          order: 1 !important;
+        }
       }
 
       .instructions {
         order: 2;
-        margin: 0;
+        margin: 0.1rem 0 0;
         max-width: none;
         white-space: normal;
       }
