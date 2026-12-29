@@ -634,6 +634,27 @@ a {
       color: #475569;
     }
 
+    .pref-email .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+
+      .static {
+        order: 1;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .instructions {
+        order: 2;
+        margin: 0;
+        max-width: none;
+        white-space: normal;
+      }
+    }
+
     input[type="text"],
     input[type="email"],
     input[type="password"],
