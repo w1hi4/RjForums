@@ -817,8 +817,9 @@ section.user-main > section.about {
       }
     }
 
-    /* Keep Ashnora locked to its official light palette (removes unused Dracula/Solarized dropdown clutter) */
-    .control-group.color-scheme {
+    /* Keep Ashnora locked to its official light palette & English UI (removes unused dropdown clutter) */
+    .control-group.color-scheme,
+    .control-group.pref-locale {
       display: none !important;
     }
 
