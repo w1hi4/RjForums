@@ -343,6 +343,12 @@ a {
   }
 }
 
+/* Keep unused pre-seeded "Site Feedback" category hidden (non-destructive, reversible) */
+.category-boxes .category-box[data-category-id="1"],
+.category-box-site-feedback {
+  display: none !important;
+}
+
 /* Login-required welcome screen & auth pages — unified minimal editorial Ashnora card */
 body.static-login,
 body.login-page,
