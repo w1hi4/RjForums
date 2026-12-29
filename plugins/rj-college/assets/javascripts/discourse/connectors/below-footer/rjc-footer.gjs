@@ -12,15 +12,15 @@ export default class RjcFooter extends Component {
           />
           <div>
             <div class="rjc-footer__title">
-              RJC Connect — Ramniranjan Jhunjhunwala College (Empowered Autonomous)
+              RJC Connect — Department of Information Technology
             </div>
             <div class="rjc-footer__sub">
-              Hindi Vidya Prachar Samiti's · NAAC 'A' Grade · ESTD. 1963 · Ghatkopar, Mumbai
+              Ramniranjan Jhunjhunwala College (Empowered Autonomous) · M.Sc. IT &amp; B.Sc. IT · Ghatkopar, Mumbai
             </div>
           </div>
         </div>
         <div class="rjc-footer__meta">
-          © RJC Connect · घाटकोपर, मुंबई (Ghatkopar, Mumbai)
+          © RJC Connect · IT Department, RJ College
         </div>
       </div>
     </footer>

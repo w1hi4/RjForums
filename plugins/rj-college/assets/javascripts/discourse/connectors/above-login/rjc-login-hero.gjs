@@ -8,15 +8,15 @@ export default class RjcLoginHero extends Component {
         alt="RJC Connect Logo"
         class="rjc-hero__emblem"
       />
-      <div class="rjc-hero__motto">RJC Connect · विद्या अमृतं अश्नुते</div>
-      <div class="rjc-hero__trust">Hindi Vidya Prachar Samiti's</div>
+      <div class="rjc-hero__motto">RJC Connect · Department of Information Technology</div>
+      <div class="rjc-hero__trust">Ramniranjan Jhunjhunwala College (Empowered Autonomous)</div>
       <h1 class="rjc-hero__college">
-        Ramniranjan Jhunjhunwala College of Arts, Science &amp; Commerce
+        Official IT Department Forum
       </h1>
       <div class="rjc-hero__badges">
-        <span class="rjc-pill --crimson">NAAC Re-Accredited 'A' Grade</span>
-        <span class="rjc-pill --navy">Empowered Autonomous</span>
-        <span class="rjc-pill --gold">Official Forum</span>
+        <span class="rjc-pill --crimson">M.Sc. IT &amp; B.Sc. IT</span>
+        <span class="rjc-pill --navy">IT Faculty</span>
+        <span class="rjc-pill --gold">IT Alumni</span>
       </div>
     </div>
   </template>

@@ -109,31 +109,31 @@ config["groups"].each do |attrs|
   end
 end
 
-# Refresh default welcome topic (if it still exists) to match RJC Connect branding
+# Refresh default welcome topic (if it still exists) to match RJC Connect IT Department branding
 welcome_topic = Topic.where("title LIKE ?", "Welcome to %").first
 if welcome_topic && welcome_topic.first_post
-  welcome_topic.update!(title: "Welcome to RJC Connect — Official Campus Forum")
+  welcome_topic.update!(title: "Welcome to RJC Connect — Department of Information Technology")
   welcome_topic.first_post.revise(
     system_user,
     {
       raw: <<~MD,
-        Welcome to **RJC Connect**, the official campus forum for **Hindi Vidya Prachar Samiti's Ramniranjan Jhunjhunwala College of Arts, Science & Commerce (Empowered Autonomous)**, Ghatkopar, Mumbai.
+        Welcome to **RJC Connect**, the exclusive forum for the **Department of Information Technology** at **Ramniranjan Jhunjhunwala College (Empowered Autonomous)**, Ghatkopar, Mumbai.
 
-        ### Where to Post
+        ### IT Department Categories
         - **M.Sc. IT** — announcements, syllabus updates, and discussions
         - **B.Sc. IT** — announcements, syllabus updates, and discussions
         - **Practical Doubts** — lab practicals, code questions, and assignments
         - **Projects** — project ideas, progress updates, documentation, and viva prep
         - **Internships** — internship leads, placement tips, and interview experiences
-        - **Alumni** — connect with graduates and share career guidance
+        - **Alumni** — connect with IT graduates and share career guidance
 
-        Please keep discussions respectful, helpful, and focused on learning.
+        This forum is exclusively for IT Department students, faculty, and alumni. Please keep discussions respectful and focused on learning.
       MD
     },
     bypass_bump: true,
     bypass_rate_limiter: true,
   )
-  puts "Updated welcome topic to RJC Connect!"
+  puts "Updated welcome topic to RJC Connect (IT Department)!"
 end
 
 puts "Done configuring RJ College Forum branding & setup!"

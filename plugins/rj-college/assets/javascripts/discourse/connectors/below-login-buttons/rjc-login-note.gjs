@@ -10,11 +10,11 @@ export default class RjcLoginNote extends Component {
 
   <template>
     <div class="rjc-login-note">
-      <strong>Student &amp; Faculty Access:</strong>
+      <strong>IT Department Access Only:</strong>
       Please sign up using your official
       <code>@{{this.domain}}</code>
-      college email address. Every new account is reviewed and approved by an
-      admin before login is enabled.
+      college email address. Only verified M.Sc. IT, B.Sc. IT students, IT
+      faculty, and IT alumni are approved by the admin.
     </div>
   </template>
 }
