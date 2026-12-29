@@ -349,6 +349,240 @@ a {
   display: none !important;
 }
 
+/* Unified clean Ashnora styling for User Profile & Preferences (/u/*/preferences/*) */
+.user-main {
+  .about.collapsed-info,
+  .about {
+    margin-bottom: 0.75rem;
+
+    .details {
+      padding: 0.85rem 0;
+    }
+
+    h1,
+    .username {
+      color: #0f172a;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .full-name {
+      color: #64748b;
+      font-weight: 500;
+    }
+  }
+
+  .user-primary-navigation {
+    background: transparent;
+    border-bottom: 1px solid var(--rj-border);
+    margin: 0 0 0.75rem;
+    padding: 0;
+
+    .nav-pills {
+      gap: 0.25rem;
+
+      > li > a {
+        background: transparent !important;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.88rem;
+        padding: 0.65rem 1rem;
+        border-radius: 0;
+        border-bottom: 2px solid transparent;
+        transition: color 0.15s ease, border-color 0.15s ease;
+
+        .d-icon {
+          color: #64748b;
+        }
+
+        &:hover:not(.active) {
+          background: transparent !important;
+          color: #0f172a;
+
+          .d-icon {
+            color: #334155;
+          }
+        }
+
+        &.active {
+          background: transparent !important;
+          color: #0f172a;
+          border-bottom: 2px solid var(--rj-crimson);
+
+          .d-icon {
+            color: var(--rj-crimson);
+          }
+        }
+      }
+    }
+  }
+
+  .user-secondary-navigation {
+    background: transparent;
+    margin: 0 0 1rem;
+    padding: 0;
+
+    .horizontal-overflow-nav {
+      border: none;
+    }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      border-bottom: none;
+      padding: 0.15rem 0;
+
+      > li > a {
+        background: transparent;
+        color: #475569;
+        font-weight: 500;
+        font-size: 0.84rem;
+        padding: 0.42rem 0.78rem;
+        border-radius: 8px;
+        border-bottom: none;
+        white-space: nowrap;
+
+        .d-icon {
+          color: #64748b;
+        }
+
+        &:hover:not(.active) {
+          background: #f1f5f9;
+          color: #0f172a;
+        }
+
+        &.active {
+          background: var(--rj-navy) !important;
+          color: #ffffff !important;
+          font-weight: 600;
+
+          .d-icon {
+            color: #ffffff !important;
+          }
+        }
+      }
+    }
+
+    .horizontal-overflow-nav__scroll-left,
+    .horizontal-overflow-nav__scroll-right {
+      display: none !important;
+    }
+  }
+
+  .user-content {
+    background: #ffffff;
+    border: 1px solid var(--rj-border);
+    border-radius: 14px;
+    padding: 1.5rem 2rem 1.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    box-sizing: border-box;
+    max-width: 100%;
+
+    .user-preferences {
+      max-width: 680px;
+    }
+
+    .control-group {
+      padding: 1.1rem 0;
+      margin: 0;
+      border-bottom: 1px solid #f1f5f9;
+
+      &:first-child {
+        padding-top: 0.25rem;
+      }
+
+      &:last-of-type {
+        border-bottom: none;
+      }
+    }
+
+    .control-label,
+    .pref-username label,
+    .pref-avatar label,
+    .pref-email label,
+    .pref-name label,
+    .pref-data-export label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a !important;
+      letter-spacing: -0.01em;
+    }
+
+    .instructions,
+    .controls p {
+      color: #64748b !important;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin: 0.35rem 0 0;
+    }
+
+    .pref-email .primary {
+      display: inline-block;
+      margin-top: 0.25rem;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: lowercase;
+    }
+
+    .pref-email .secondary {
+      color: #475569;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    textarea {
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 0.58rem 0.8rem;
+      color: #0f172a;
+      background: #ffffff;
+      box-shadow: none;
+
+      &:focus {
+        outline: none;
+        border-color: var(--rj-navy-mid);
+        box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12);
+      }
+    }
+
+    .save-button {
+      margin-top: 1.25rem;
+      padding: 0.65rem 1.4rem;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .btn-default,
+    .btn-flat {
+      color: #334155;
+
+      &:hover {
+        color: #0f172a;
+      }
+    }
+
+    .pref-email .btn-flat,
+    .add-email {
+      color: var(--rj-navy-mid);
+      font-weight: 600;
+      font-size: 0.85rem;
+
+      &:hover {
+        color: var(--rj-crimson);
+      }
+    }
+  }
+}
+
 /* Login-required welcome screen & auth pages — unified minimal editorial Ashnora card */
 body.static-login,
 body.login-page,

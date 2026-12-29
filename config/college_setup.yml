@@ -24,6 +24,7 @@ site_settings:
   spoiler_enabled: false
   enable_passkeys: false
   tagging_enabled: false
+  fixed_category_positions: true
   rj_college_enabled: true
   rj_college_require_roll_number: false
   rj_college_email_domain: "rjcollege.edu.in"
