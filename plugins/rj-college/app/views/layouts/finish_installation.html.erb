@@ -60,50 +60,16 @@
       }
 
       .ash-brand {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.95rem;
-        margin-bottom: 1.5rem;
-        text-align: left;
-      }
-
-      .ash-brand__text {
         display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 0.3rem;
-      }
-
-      .ash-mark {
-        width: 64px;
-        height: 64px;
-        object-fit: contain;
-        flex-shrink: 0;
-        display: block;
-      }
-
-      .ash-wordmark {
-        font-size: 2.05rem;
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        color: var(--ash-navy);
-        line-height: 0.95;
-        margin: 0;
-      }
-
-      .ash-dept {
-        display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        font-size: 0.72rem;
-        font-weight: 800;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--ash-crimson);
-        line-height: 1;
-        padding-top: 0.28rem;
-        border-top: 2px solid var(--ash-gold);
+        justify-content: center;
+        margin-bottom: 1.55rem;
+      }
+
+      .ash-lockup {
+        height: 62px;
+        width: auto;
+        display: block;
       }
 
       .ash-status {
@@ -283,14 +249,10 @@
         <div class="ash-body">
           <div class="ash-brand">
             <img
-              src="/plugins/rj-college/images/ashnora-mark.png"
-              alt="Ashnora"
-              class="ash-mark"
+              src="/plugins/rj-college/images/rjc-logo-header.png"
+              alt="Ashnora — IT Department"
+              class="ash-lockup"
             >
-            <div class="ash-brand__text">
-              <div class="ash-wordmark">Ashnora</div>
-              <div class="ash-dept">IT Department</div>
-            </div>
           </div>
 
           <%= yield %>
