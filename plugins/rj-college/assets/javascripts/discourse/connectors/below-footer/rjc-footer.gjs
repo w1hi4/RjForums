@@ -20,7 +20,7 @@ export default class RjcFooter extends Component {
           </div>
         </div>
         <div class="rjc-footer__meta">
-          Built on Discourse (GPL-2.0) · College Forum Project
+          © RJC Connect · घाटकोपर, मुंबई (Ghatkopar, Mumbai)
         </div>
       </div>
     </footer>

@@ -18,6 +18,14 @@ config["site_settings"].each do |key, value|
   end
 end
 
+if config["translation_overrides"].is_a?(Hash)
+  puts "Applying RJC Connect UI text overrides..."
+  config["translation_overrides"].each do |key, value|
+    TranslationOverride.upsert!("en", key, value)
+    puts "  #{key} -> #{value.inspect}"
+  end
+end
+
 if config["branding"].is_a?(Hash)
   images_dir = Rails.root.join("plugins", "rj-college", "public", "images")
   puts "Applying official RJ College logo branding..."
@@ -99,6 +107,33 @@ config["groups"].each do |attrs|
       )
     puts "  Created group: #{grp.name} (id=#{grp.id})"
   end
+end
+
+# Refresh default welcome topic (if it still exists) to match RJC Connect branding
+welcome_topic = Topic.where("title LIKE ?", "Welcome to %").first
+if welcome_topic && welcome_topic.first_post
+  welcome_topic.update!(title: "Welcome to RJC Connect — Official Campus Forum")
+  welcome_topic.first_post.revise(
+    system_user,
+    {
+      raw: <<~MD,
+        Welcome to **RJC Connect**, the official campus forum for **Hindi Vidya Prachar Samiti's Ramniranjan Jhunjhunwala College of Arts, Science & Commerce (Empowered Autonomous)**, Ghatkopar, Mumbai.
+
+        ### Where to Post
+        - **M.Sc. IT** — announcements, syllabus updates, and discussions
+        - **B.Sc. IT** — announcements, syllabus updates, and discussions
+        - **Practical Doubts** — lab practicals, code questions, and assignments
+        - **Projects** — project ideas, progress updates, documentation, and viva prep
+        - **Internships** — internship leads, placement tips, and interview experiences
+        - **Alumni** — connect with graduates and share career guidance
+
+        Please keep discussions respectful, helpful, and focused on learning.
+      MD
+    },
+    bypass_bump: true,
+    bypass_rate_limiter: true,
+  )
+  puts "Updated welcome topic to RJC Connect!"
 end
 
 puts "Done configuring RJ College Forum branding & setup!"

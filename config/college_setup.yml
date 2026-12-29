@@ -2,8 +2,12 @@
 # Applied idempotently by scripts/configure_college.rb.
 
 site_settings:
-  title: "Hindi Vidya Prachar Samiti's RAMNIRANJAN JHUNJHUNWALA COLLEGE OF ARTS, SCIENCE & COMMERCE (EMPOWERED AUTONOMOUS) Forum"
-  short_site_description: "Official academic forum for students, teachers, and alumni of RJ College (Empowered Autonomous)."
+  title: "RJC Connect — Ramniranjan Jhunjhunwala College Forum"
+  company_name: "Hindi Vidya Prachar Samiti's Ramniranjan Jhunjhunwala College of Arts, Science & Commerce (Empowered Autonomous)"
+  site_description: "RJC Connect is the official academic forum for students, faculty, and alumni of Ramniranjan Jhunjhunwala College, Ghatkopar, Mumbai."
+  short_site_description: "RJC Connect — Official Campus Forum"
+  contact_url: "https://www.rjcollege.edu.in/"
+  enable_powered_by_discourse: false
   login_required: true
   must_approve_users: true
   hide_email_address_taken: true
@@ -12,6 +16,13 @@ site_settings:
   rj_college_email_domain: "rjcollege.edu.in"
   rj_college_max_failed_attempts: 5
   rj_college_attempt_window_minutes: 15
+
+translation_overrides:
+  js.powered_by_discourse: "RJC Connect — RJ College, Mumbai"
+  powered_by_html: "RJC Connect — Ramniranjan Jhunjhunwala College, Mumbai"
+  js.login.title: "Sign in to RJC Connect"
+  js.create_account.header_title: "Join RJC Connect"
+  js.user.email.instructions: "Use your @rjcollege.edu.in college email address."
 
 color_scheme:
   name: "RJ College Official"
