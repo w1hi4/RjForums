@@ -33,9 +33,34 @@ module ::RjCollege
       user.present? && user.admin?
     end
 
-    # Only @rjcollege.edu.in addresses and admin accounts may receive login links / codes / resets
+    def self.valid_invite_key?(invite_key, email: nil)
+      key = invite_key.to_s.strip
+      return false if key.blank?
+
+      invite = Invite.find_by(invite_key: key)
+      return false unless invite && !invite.expired? && invite.redeemable?
+
+      if invite.email.present? && email.present?
+        return false unless invite.email.strip.downcase == email.to_s.strip.downcase
+      end
+
+      true
+    end
+
+    # Allow login links / 6-digit codes / password resets for:
+    # 1. Valid @rjcollege.edu.in college emails
+    # 2. Admin / developer accounts
+    # 3. Existing active + approved users (e.g., invited alumni or graduates who updated email to Gmail)
+    # Strangers and unapproved non-college emails remain blocked.
     def self.allowed_for_login_link?(identifier)
-      valid_college_email?(identifier) || admin_email_allowed?(identifier)
+      return true if valid_college_email?(identifier)
+      return true if admin_email_allowed?(identifier)
+
+      raw = identifier.to_s.strip
+      return false if raw.blank?
+
+      user = User.real.where(staged: false).find_by_username_or_email(raw)
+      user.present? && user.active? && user.approved?
     end
 
     def self.rate_limiter_for(ip)

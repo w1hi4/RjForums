@@ -5,7 +5,11 @@ module ::RjCollege
     def create_login_code
       if rj_college_enforce_domain_policy?
         email = params[:email].to_s.strip
-        unless VerificationService.allowed_for_login_link?(email)
+        invite_ok =
+          params[:invite_key].present? &&
+            VerificationService.valid_invite_key?(params[:invite_key], email: email)
+
+        unless invite_ok || VerificationService.allowed_for_login_link?(email)
           return render json: {
                           error:
                             I18n.t(

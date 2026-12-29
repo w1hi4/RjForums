@@ -383,35 +383,67 @@ RSpec.describe "RJ College verification plugin", type: :request do
     end
   end
 
-  describe "restricting login links, codes, and password resets to @rjcollege.edu.in and admins" do
-    let!(:outsider) { Fabricate(:user, email: "outsider@gmail.com") }
+  describe "restricting login links, codes, and password resets to @rjcollege.edu.in, admins, and approved/invited alumni" do
+    let!(:outsider) { Fabricate(:user, email: "outsider@gmail.com", approved: false) }
     let!(:college_student) { Fabricate(:user, email: "college_student@rjcollege.edu.in") }
     let!(:gmail_admin) { Fabricate(:admin, email: "admin_owner@gmail.com") }
+    let!(:approved_alumni) do
+      Fabricate(:user, email: "alumni_grad@gmail.com", active: true, approved: true)
+    end
 
     before do
       SiteSetting.enable_local_logins_via_email = true
     end
 
-    it "blocks login codes for non-college non-admin emails without sending email" do
+    it "blocks login codes for unapproved non-college emails and unknown strangers" do
       expect do
         post "/session/login-code.json", params: { email: "outsider@gmail.com" }
       end.not_to change { Jobs::CriticalUserEmail.jobs.size }
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["error"]).to include("@rjcollege.edu.in")
 
+      expect do
+        post "/session/login-code.json", params: { email: "stranger@gmail.com" }
+      end.not_to change { Jobs::CriticalUserEmail.jobs.size }
       expect(response.status).to eq(200)
       expect(response.parsed_body["error"]).to include("@rjcollege.edu.in")
     end
 
-    it "allows login codes for @rjcollege.edu.in emails and admin accounts" do
-      post "/session/login-code.json", params: { email: college_student.email }
-      expect(response.status).to eq(200)
-      expect(response.parsed_body["error"]).to be_nil
-
-      post "/session/login-code.json", params: { email: gmail_admin.email }
-      expect(response.status).to eq(200)
-      expect(response.parsed_body["error"]).to be_nil
+    it "allows login codes for @rjcollege.edu.in, admins, and approved alumni on Gmail" do
+      [college_student.email, gmail_admin.email, approved_alumni.email].each do |email|
+        post "/session/login-code.json", params: { email: email }
+        expect(response.status).to eq(200)
+        expect(response.parsed_body["error"]).to be_nil
+      end
     end
 
-    it "does not send email login links to non-college non-admin accounts" do
+    it "allows valid admin invites for alumni Gmail addresses and blocks invalid invite keys" do
+      invite =
+        Invite.create!(
+          invited_by: admin,
+          email: "invited_alumni@gmail.com",
+          max_redemptions_allowed: 1,
+          expires_at: 7.days.from_now,
+        )
+
+      post "/session/login-code.json",
+           params: {
+             email: "invited_alumni@gmail.com",
+             invite_key: invite.invite_key,
+           }
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["error"]).to be_nil
+
+      post "/session/login-code.json",
+           params: {
+             email: "invited_alumni@gmail.com",
+             invite_key: "invalid-key-123",
+           }
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["error"]).to include("@rjcollege.edu.in")
+    end
+
+    it "does not send email login links to unapproved non-college accounts, but allows approved alumni" do
       expect do
         post "/u/email-login.json", params: { login: outsider.email }
       end.not_to change { Jobs::CriticalUserEmail.jobs.size }
@@ -425,9 +457,13 @@ RSpec.describe "RJ College verification plugin", type: :request do
       expect do
         post "/u/email-login.json", params: { login: gmail_admin.email }
       end.to change { Jobs::CriticalUserEmail.jobs.size }.by(1)
+
+      expect do
+        post "/u/email-login.json", params: { login: approved_alumni.email }
+      end.to change { Jobs::CriticalUserEmail.jobs.size }.by(1)
     end
 
-    it "does not send password reset emails to non-college non-admin accounts" do
+    it "does not send password reset emails to unapproved non-college accounts, but allows admins and approved alumni" do
       total_email_jobs = -> do
         Jobs::CriticalUserEmail.jobs.size + Jobs::SendEmailLoginCode.jobs.size
       end
@@ -440,6 +476,10 @@ RSpec.describe "RJ College verification plugin", type: :request do
 
       expect do
         post "/session/forgot_password.json", params: { login: gmail_admin.email }
+      end.to change(&total_email_jobs).by(1)
+
+      expect do
+        post "/session/forgot_password.json", params: { login: approved_alumni.email }
       end.to change(&total_email_jobs).by(1)
     end
   end
