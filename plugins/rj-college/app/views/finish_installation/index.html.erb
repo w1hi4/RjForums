@@ -1,27 +1,97 @@
-<h1>Welcome to Ashnora</h1>
+<div class="ash-split">
+  <section class="ash-left">
+    <header>
+      <img
+        src="/plugins/rj-college/images/rjc-logo-header.png"
+        alt="Ashnora — IT Department"
+        class="ash-lockup"
+      >
+    </header>
 
-<p class="ash-lead">
-  The official community for <strong>M.Sc. IT &amp; B.Sc. IT</strong> students, faculty, and alumni of
-  Hindi Vidya Prachar Samiti's Ramniranjan Jhunjhunwala College of Arts, Science &amp; Commerce (Empowered Autonomous).
-</p>
+    <div class="ash-hero">
+      <span class="ash-eyebrow">Department of Information Technology</span>
+      <h1>Where IT minds meet, build, and grow.</h1>
+      <p class="ash-lead">
+        A private community for M.Sc. IT and B.Sc. IT students, faculty, and alumni to resolve doubts, collaborate on projects, and share opportunities.
+      </p>
 
-<div class="ash-motto">विद्या अमृतं अश्नुते · Knowledge is Timeless</div>
+      <%= link_to(finish_installation_register_path, class: 'ash-cta') do %>
+        Get Started
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </svg>
+      <% end %>
+    </div>
 
-<div class="ash-pills">
-  <span class="ash-pill">M.Sc. IT</span>
-  <span class="ash-pill">B.Sc. IT</span>
-  <span class="ash-pill">Practical Doubts</span>
-  <span class="ash-pill">Projects</span>
-  <span class="ash-pill">Internships</span>
-  <span class="ash-pill">Alumni</span>
-</div>
+    <footer class="ash-college-bar">
+      <img
+        src="/plugins/rj-college/images/rjc-emblem.png"
+        alt="RJ College Official Emblem"
+      >
+      <div>
+        <div class="ash-college-name">
+          Hindi Vidya Prachar Samiti's Ramniranjan Jhunjhunwala College of Arts, Science &amp; Commerce (Empowered Autonomous)
+        </div>
+        <div class="ash-college-meta">
+          NAAC Re-Accredited 'A' Grade · ESTD. 1963 · Ghatkopar (West), Mumbai – 400086
+        </div>
+      </div>
+    </footer>
+  </section>
 
-<div class="ash-actions">
-  <%= link_to(finish_installation_register_path, class: 'ash-cta') do %>
-    Get Started
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M5 12h14"></path>
-      <path d="m12 5 7 7-7 7"></path>
-    </svg>
-  <% end %>
+  <aside class="ash-right" aria-label="Community spaces">
+    <div>
+      <p class="ash-panel-title">Community Spaces</p>
+      <ul class="ash-spaces">
+        <li class="ash-space">
+          <span class="ash-space-left">
+            <span class="ash-dot" style="background: #f43f5e;"></span>
+            <span class="ash-space-name">M.Sc. IT</span>
+          </span>
+          <span class="ash-space-desc">Syllabus &amp; updates</span>
+        </li>
+        <li class="ash-space">
+          <span class="ash-space-left">
+            <span class="ash-dot" style="background: #38bdf8;"></span>
+            <span class="ash-space-name">B.Sc. IT</span>
+          </span>
+          <span class="ash-space-desc">Courses &amp; notices</span>
+        </li>
+        <li class="ash-space">
+          <span class="ash-space-left">
+            <span class="ash-dot" style="background: #fbbf24;"></span>
+            <span class="ash-space-name">Practical Doubts</span>
+          </span>
+          <span class="ash-space-desc">Lab code &amp; Q&amp;A</span>
+        </li>
+        <li class="ash-space">
+          <span class="ash-space-left">
+            <span class="ash-dot" style="background: #a78bfa;"></span>
+            <span class="ash-space-name">Projects</span>
+          </span>
+          <span class="ash-space-desc">Builds &amp; viva prep</span>
+        </li>
+        <li class="ash-space">
+          <span class="ash-space-left">
+            <span class="ash-dot" style="background: #2dd4bf;"></span>
+            <span class="ash-space-name">Internships</span>
+          </span>
+          <span class="ash-space-desc">Leads &amp; placements</span>
+        </li>
+        <li class="ash-space">
+          <span class="ash-space-left">
+            <span class="ash-dot" style="background: #94a3b8;"></span>
+            <span class="ash-space-name">Alumni</span>
+          </span>
+          <span class="ash-space-desc">Mentorship network</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="ash-motto-foot">
+      <div class="ash-motto-sk">विद्या अमृतं अश्नुते</div>
+      <div class="ash-motto-en">Through knowledge, one attains timeless mastery.</div>
+    </div>
+  </aside>
 </div>
