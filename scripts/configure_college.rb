@@ -55,7 +55,7 @@ if config["color_scheme"].is_a?(Hash)
   scheme_cfg = config["color_scheme"]
   puts "Applying official color scheme: #{scheme_cfg['name']}..."
   scheme = ColorScheme.find_by(name: scheme_cfg["name"]) || ColorScheme.new(name: scheme_cfg["name"])
-  scheme.user_selectable = true
+  scheme.user_selectable = false
   scheme.base_scheme_id ||= "Light"
   scheme.save!
 

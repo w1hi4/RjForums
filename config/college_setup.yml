@@ -25,6 +25,7 @@ site_settings:
   enable_passkeys: false
   enable_secondary_emails: false
   email_editable: true
+  allow_user_locale: false
   tagging_enabled: false
   fixed_category_positions: true
   rj_college_enabled: true
