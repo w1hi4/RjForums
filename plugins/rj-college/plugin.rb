@@ -30,9 +30,12 @@ require_relative "lib/rj_college/engine"
 after_initialize do
   require_relative "lib/rj_college/users_controller_extension"
 
-  # Extend UsersController without editing Discourse core files
+  # Extend UsersController and override setup view without editing Discourse core files
   reloadable_patch do
     ::UsersController.prepend(::RjCollege::UsersControllerExtension)
+    ::FinishInstallationController.prepend_view_path(
+      File.expand_path("app/views", __dir__),
+    )
   end
 
   # Expose roll number & CSV match details to ADMINS ONLY in the Review Queue

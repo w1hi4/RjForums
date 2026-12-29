@@ -47,6 +47,7 @@ Use this sheet to explain any file in your project during your M.Sc. IT viva.
 | `assets/javascripts/discourse/connectors/below-login-buttons/rjc-login-note.gjs` | Short `@rjcollege.edu.in` IT Department access & admin-approval notice beneath the login/signup buttons. |
 | `assets/javascripts/discourse/connectors/below-footer/rjc-footer.gjs` | Branded **Ashnora** IT Department footer with logo mark and college details. |
 | `public/images/ashnora-mark.png`, `rjc-*.png` | Custom **Ashnora** geometric `A` mark (derived from *Vidya Amritam Ashnute*), **`Ashnora | IT DEPARTMENT`** horizontal header logo lockup, small/app icon, and favicon. |
+| `app/views/layouts/finish_installation.html.erb`, `index.html.erb` | Bespoke **Ashnora — IT Department** setup card & layout replacing the default party-popper screen, loaded cleanly via `prepend_view_path` with zero Discourse core edits. |
 | `spec/fixtures/dummy_students.csv` | Dummy student rows used only for testing (no real student data). |
 | `spec/models/rj_college_roster_entry_spec.rb` | Model tests for normalization and uniqueness constraints. |
 | `spec/requests/rj_college_plugin_spec.rb` | Full request & lifecycle tests (16 examples covering CSV upload, admin-only access, email-only signup, anti-enumeration, no auto-approval, uniqueness, rate limiting, and signup → review → approval → login). |

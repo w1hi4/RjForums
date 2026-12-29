@@ -1,0 +1,25 @@
+<h1><%= t 'finish_installation.congratulations' %></h1>
+
+<p class="ash-lead">
+  Your community space for M.Sc. IT &amp; B.Sc. IT students, faculty, and alumni.
+  Register the administrator account to activate <strong>Ashnora</strong>.
+</p>
+
+<div class="ash-motto">विद्या अमृतं अश्नुते · Knowledge is Timeless</div>
+
+<div class="ash-pills">
+  <span class="ash-pill">M.Sc. IT</span>
+  <span class="ash-pill">B.Sc. IT</span>
+  <span class="ash-pill">Practical Doubts</span>
+  <span class="ash-pill">Projects</span>
+  <span class="ash-pill">Internships</span>
+  <span class="ash-pill">Alumni</span>
+</div>
+
+<%= link_to(finish_installation_register_path, class: 'ash-cta') do %>
+  Create Admin Account
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 12h14"></path>
+    <path d="m12 5 7 7-7 7"></path>
+  </svg>
+<% end %>

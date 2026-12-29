@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <%= render partial: "layouts/head" %>
+    <title><%= t 'wizard.title' %></title>
+    <style>
+      :root {
+        --ash-navy: #1a4e7a;
+        --ash-navy-dark: #102f4b;
+        --ash-crimson: #d91e48;
+        --ash-crimson-dark: #a61335;
+        --ash-gold: #e5a900;
+        --ash-ink: #111827;
+        --ash-muted: #4b5563;
+      }
+
+      * { box-sizing: border-box; }
+
+      body.ashnora-setup {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: var(--ash-ink);
+        background-color: #f6f8fb;
+        background-image:
+          radial-gradient(circle at 12% 18%, rgba(217, 30, 72, 0.10) 0%, transparent 40%),
+          radial-gradient(circle at 88% 82%, rgba(26, 78, 122, 0.14) 0%, transparent 45%),
+          linear-gradient(rgba(26, 78, 122, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(26, 78, 122, 0.04) 1px, transparent 1px);
+        background-size: auto, auto, 32px 32px, 32px 32px;
+      }
+
+      .ash-shell {
+        width: 100%;
+        max-width: 560px;
+      }
+
+      .ash-card {
+        background: #ffffff;
+        border: 1px solid rgba(26, 78, 122, 0.12);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(16, 47, 75, 0.12), 0 4px 16px rgba(16, 47, 75, 0.05);
+      }
+
+      .ash-ribbon {
+        height: 6px;
+        background: linear-gradient(90deg, var(--ash-navy) 0%, var(--ash-navy) 44%, var(--ash-gold) 44%, var(--ash-gold) 58%, var(--ash-crimson) 58%, var(--ash-crimson) 100%);
+      }
+
+      .ash-body {
+        padding: 2.5rem 2.5rem 2.25rem;
+      }
+
+      .ash-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .ash-mark {
+        width: 64px;
+        height: 64px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .ash-wordmark {
+        font-size: 2rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--ash-navy);
+        line-height: 1.05;
+      }
+
+      .ash-dept {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-top: 0.25rem;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ash-crimson);
+      }
+
+      .ash-dept::before {
+        content: "";
+        display: inline-block;
+        width: 20px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--ash-gold);
+      }
+
+      .ash-body h1 {
+        margin: 0 0 0.65rem;
+        font-size: 1.75rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: var(--ash-navy-dark);
+        line-height: 1.2;
+      }
+
+      .ash-lead {
+        margin: 0 0 1.4rem;
+        font-size: 0.98rem;
+        line-height: 1.6;
+        color: var(--ash-muted);
+      }
+
+      .ash-motto {
+        display: inline-block;
+        margin-bottom: 1.6rem;
+        padding: 0.42rem 0.85rem;
+        border-radius: 999px;
+        background: #fef9e7;
+        border: 1px solid rgba(229, 169, 0, 0.4);
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #7c5800;
+      }
+
+      .ash-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin: 0 0 1.75rem;
+      }
+
+      .ash-pill {
+        padding: 0.28rem 0.72rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: #eff6fb;
+        color: var(--ash-navy);
+        border: 1px solid rgba(26, 78, 122, 0.14);
+      }
+
+      .ash-cta,
+      .wizard-container__button.btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 0.82rem 1.55rem;
+        border: none;
+        border-radius: 10px;
+        background: var(--ash-crimson);
+        color: #ffffff;
+        font-size: 0.96rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(217, 30, 72, 0.28);
+        transition: background-color 0.15s ease, transform 0.12s ease;
+      }
+
+      .ash-cta:hover,
+      .wizard-container__button.btn-primary:hover {
+        background: var(--ash-crimson-dark);
+        transform: translateY(-1px);
+      }
+
+      .wizard-container__field {
+        margin-bottom: 1rem;
+      }
+
+      .wizard-container__label {
+        display: block;
+        margin-bottom: 0.35rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--ash-navy-dark);
+      }
+
+      .wizard-container__field input[type="text"],
+      .wizard-container__field input[type="email"],
+      .wizard-container__field input[type="password"] {
+        width: 100%;
+        padding: 0.7rem 0.85rem;
+        border: 1.5px solid #d1d5db;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .wizard-container__field input:focus {
+        border-color: var(--ash-navy);
+        box-shadow: 0 0 0 3px rgba(26, 78, 122, 0.12);
+      }
+
+      .ash-foot {
+        padding: 0.95rem 2.5rem;
+        background: #f8fafc;
+        border-top: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 0.78rem;
+        color: #6b7280;
+      }
+
+      .ash-foot strong {
+        color: var(--ash-navy);
+      }
+
+      @media (max-width: 520px) {
+        .ash-body { padding: 1.75rem 1.4rem; }
+        .ash-foot { padding: 0.85rem 1.4rem; }
+        .ash-body h1 { font-size: 1.45rem; }
+      }
+    </style>
+  </head>
+
+  <body class="ashnora-setup">
+    <main class="ash-shell">
+      <section class="ash-card">
+        <div class="ash-ribbon"></div>
+        <div class="ash-body">
+          <div class="ash-brand">
+            <img
+              src="/plugins/rj-college/images/ashnora-mark.png"
+              alt="Ashnora"
+              class="ash-mark"
+            >
+            <div>
+              <div class="ash-wordmark">Ashnora</div>
+              <div class="ash-dept">IT Department</div>
+            </div>
+          </div>
+
+          <%= yield %>
+        </div>
+        <footer class="ash-foot">
+          <span><strong>RJ College</strong> · Empowered Autonomous</span>
+          <span>Ghatkopar, Mumbai</span>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>
