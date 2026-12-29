@@ -1,0 +1,23 @@
+import Component from "@glimmer/component";
+import { action } from "@ember/object";
+import {
+  addUniqueValueToArray,
+  removeValueFromArray,
+} from "discourse/lib/array-tools";
+
+export default class TrackSelected extends Component {
+  @action
+  onToggle(e) {
+    if (e.target.checked) {
+      addUniqueValueToArray(this.args.selectedList, this.args.selectedId);
+    } else {
+      removeValueFromArray(this.args.selectedList, this.args.selectedId);
+    }
+  }
+
+  <template>
+    <span class={{@class}} ...attributes>
+      <input type="checkbox" {{on "input" this.onToggle}} />
+    </span>
+  </template>
+}

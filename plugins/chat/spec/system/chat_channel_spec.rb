@@ -1,0 +1,379 @@
+# frozen_string_literal: true
+
+RSpec.describe "Chat channel" do
+  fab!(:current_user, :user)
+  fab!(:channel_1, :chat_channel)
+  fab!(:message_1) { Fabricate(:chat_message, use_service: true, chat_channel: channel_1) }
+
+  let(:chat_page) { PageObjects::Pages::Chat.new }
+  let(:channel_page) { PageObjects::Pages::ChatChannel.new }
+  let(:sidebar_page) { PageObjects::Pages::ChatSidebar.new }
+  let(:side_panel_page) { PageObjects::Pages::ChatSidePanel.new }
+
+  before do
+    chat_system_bootstrap(current_user)
+    channel_1.add(current_user)
+    sign_in(current_user)
+  end
+
+  context "when has unread threads" do
+    fab!(:thread_1) { Fabricate(:chat_thread, channel: channel_1) }
+
+    before do
+      channel_1.update!(threading_enabled: true)
+      thread_1.update_last_message_id!
+      channel_1.update_last_message_id!
+      thread_1.add(current_user)
+      Fabricate(:chat_message, thread: thread_1, use_service: true)
+    end
+
+    it "opens thread panel on channel visit, but not on thread or message permalink visits" do
+      chat_page.visit_channel(channel_1)
+      expect(side_panel_page).to have_open_thread_list
+
+      chat_page.visit_channel(channel_1, message_id: message_1.id)
+      expect(side_panel_page).to have_no_open_thread_list
+
+      chat_page.visit_thread(thread_1)
+      expect(side_panel_page).to have_no_open_thread_list
+    end
+
+    context "when visiting channel on mobile", mobile: true do
+      it "doesn’t open  thread panel" do
+        chat_page.visit_channel(channel_1)
+
+        expect(side_panel_page).to have_no_open_thread_list
+      end
+    end
+  end
+
+  context "when first batch of messages doesn't fill page" do
+    fab!(:recent_messages) do
+      Fabricate.times(
+        Chat::MessagesQuery::PAST_MESSAGE_LIMIT + 1,
+        :chat_message,
+        user: current_user,
+        chat_channel: channel_1,
+      )
+    end
+
+    it "autofills for older messages without scrolling" do
+      newest_message = recent_messages.last
+      channel_1.update_last_message_id!
+      channel_1.membership_for(current_user).update!(last_read_message: newest_message)
+
+      chat_page.prefers_full_page
+      visit("/")
+      # cheap trick to ensure the messages don't fill the initial page
+      page.execute_script(
+        "document.head.insertAdjacentHTML('beforeend', `<style>.chat-message-text{font-size:3px;}</style>`)",
+      )
+      PageObjects::CDP
+        .new
+        .with_paused_request(
+          %r{/channels/#{channel_1.id}/messages\?.*direction=past},
+        ) do |older_page|
+          sidebar_page.open_channel(channel_1)
+
+          older_page.wait
+          expect(channel_page.messages).to have_message(id: newest_message.id)
+          expect(channel_page.messages).to have_no_message(id: message_1.id)
+          older_page.resume
+        end
+
+      expect(channel_page.messages).to have_message(id: message_1.id)
+    end
+  end
+
+  context "when sending a message" do
+    context "with two sessions opened on same channel" do
+      it "syncs the messages" do
+        Jobs.run_immediately!
+
+        sign_in(current_user)
+        chat_page.visit_channel(channel_1)
+
+        original_window = current_window
+        new_tab = open_new_window(:tab)
+
+        within_window new_tab do
+          chat_page.visit_channel(channel_1)
+        end
+
+        within_window original_window do
+          channel_page.send_message("test_message")
+        end
+
+        within_window(new_tab) do
+          expect(channel_page.messages).to have_message(text: "test_message")
+        end
+      end
+    end
+
+    it "renders code fences, page title emojis, message actions, and secondary options" do
+      channel_1.update!(name: ":dog: Dogs")
+      Fabricate(:chat_message, chat_channel: channel_1, message: <<~MESSAGE)
+        Here's a message with code highlighting
+
+        ```ruby
+        Widget.triangulate(arg: "test")
+        ```
+      MESSAGE
+
+      chat_page.visit_channel(channel_1)
+
+      expect(page).to have_title("#🐕 Dogs - Chat - Discourse")
+      expect(page).to have_selector("code.lang-ruby")
+
+      channel_page.send_message("aaaaaa")
+      expect(channel_page.messages).to have_message(persisted: true, text: "aaaaaa")
+
+      last_message = find(".chat-message-container:last-child")
+      last_message.hover
+
+      expect(channel_page).to have_css(
+        ".chat-message-actions-container[data-id='#{last_message["data-id"]}']",
+      )
+
+      find(".chat-message-container[data-id='#{message_1.id}']").hover
+
+      expect(channel_page).to have_css(".chat-message-actions-container[data-id='#{message_1.id}']")
+
+      find(".chat-message-actions-container .secondary-actions").click
+      expect(page).to have_css(
+        ".chat-message-actions-container .secondary-actions .select-kit-body",
+      )
+
+      PageObjects::Components::Logo.new.hover
+      expect(page).to have_css(
+        ".chat-message-actions-container .secondary-actions .select-kit-body",
+      )
+
+      find("#site-logo").click
+      expect(page).to have_no_css(
+        ".chat-message-actions-container .secondary-actions .select-kit-body",
+      )
+    end
+  end
+
+  context "with more than one page of message history" do
+    fab!(:history) do
+      authors = Fabricate.times(2, :user)
+      # Keep some history unloaded even if the scroller prefetches a page before
+      # positioning the initial 25 newer messages around the anchor.
+      Array.new(76) do |index|
+        # Keep adjacent messages ungrouped so the history fills the scroller.
+        Fabricate(:chat_message, chat_channel: channel_1, user: authors[index % authors.size])
+      end
+    end
+
+    before { channel_1.update_last_message_id! }
+
+    it "scrolls to last read, jumps to bottom, resets active message, holds new messages, and loads latest on send" do
+      channel_1.membership_for(current_user).update!(last_read_message: message_1)
+      chat_page.visit_channel(channel_1)
+
+      expect(channel_page).to have_message_in_view(message_1)
+      expect(channel_page.messages).to have_no_message(id: history.last.id)
+
+      unloaded_message = Fabricate(:chat_message, chat_channel: channel_1)
+      channel_1.update!(last_message: unloaded_message)
+      visit("/chat/c/-/#{channel_1.id}/#{message_1.id}")
+
+      expect(channel_page).to have_no_loading_skeleton
+      expect(page).to have_no_css("[data-id='#{unloaded_message.id}']")
+
+      find(".chat-channel:not(.loading) .chat-scroll-to-bottom__button.visible").click
+
+      expect(channel_page).to have_no_loading_skeleton
+      expect(page).to have_css("[data-id='#{unloaded_message.id}']")
+      expect(page).to have_css(".-last-read[data-id='#{unloaded_message.id}']")
+
+      last_message = find(".chat-message-container:last-child")
+      last_message.hover
+      actions = ".chat-message-actions-container[data-id='#{last_message["data-id"]}']"
+      expect(page).to have_css(actions)
+
+      find(".chat-messages-scroller").scroll_to(0, -1000)
+      expect(page).to have_no_css(actions)
+
+      visit("/chat/c/-/#{channel_1.id}/#{message_1.id}")
+      expect(page).to have_css(".chat-scroll-to-bottom__button.visible")
+
+      new_message = Fabricate(:chat_message, chat_channel: channel_1, use_service: true)
+      expect(page).to have_css(".chat-scroll-to-bottom__button.visible")
+
+      find(".chat-channel:not(.loading) .chat-scroll-to-bottom__button.visible").click
+      expect(channel_page.messages).to have_message(id: new_message.id)
+
+      unloaded_message_2 = Fabricate(:chat_message, chat_channel: channel_1)
+      channel_1.update!(last_message: unloaded_message_2)
+      chat_page.visit_channel(channel_1, message_id: message_1.id)
+      expect(channel_page).to have_message_in_view(message_1)
+      expect(channel_page.messages).to have_no_message(id: unloaded_message_2.id)
+
+      sent_message = channel_page.send_message
+
+      expect(channel_page.messages).to have_message(text: sent_message, persisted: true)
+      expect(channel_page.messages).to have_message(id: unloaded_message_2.id)
+    end
+  end
+
+  context "when a message contains mentions" do
+    fab!(:other_user, :user)
+    fab!(:message) do
+      Fabricate(
+        :chat_message,
+        chat_channel: channel_1,
+        message:
+          "hello @here @all @#{current_user.username} @#{other_user.username} @unexisting @system",
+        user: other_user,
+      )
+    end
+
+    before do
+      SiteSetting.enable_user_status = true
+      current_user.set_status!("off to dentist", "tooth")
+      other_user.set_status!("surfing", "man_surfing")
+      channel_1.add(other_user)
+    end
+
+    it "highlights mentions, shows statuses, and updates status when expanding a restored message" do
+      Fabricate(:user_chat_mention, user: current_user, chat_message: message)
+      Fabricate(:user_chat_mention, user: other_user, chat_message: message)
+      restorable_message =
+        Fabricate(
+          :chat_message,
+          chat_channel: channel_1,
+          message: "hello @#{other_user.username}",
+          user: current_user,
+        )
+      chat_page.visit_channel(channel_1)
+
+      within(".chat-message-container[data-id='#{message.id}']") do
+        expect(page).to have_selector(".mention.--wide", text: "@here")
+        expect(page).to have_selector(".mention.--wide", text: "@all")
+        expect(page).to have_selector(".mention", text: "@#{current_user.username}")
+        expect(page).to have_selector(".mention", text: "@#{other_user.username}")
+        expect(page).to have_selector(".mention", text: "@unexisting")
+        expect(page).to have_selector(".mention.--bot", text: "@system")
+        expect(page).to have_selector(
+          ".mention .user-status-message img[alt='#{current_user.user_status.emoji}']",
+        )
+        expect(page).to have_selector(
+          ".mention .user-status-message img[alt='#{other_user.user_status.emoji}']",
+        )
+      end
+
+      channel_page.messages.delete(restorable_message)
+      channel_page.messages.restore(restorable_message)
+
+      expect(page).to have_selector(
+        ".chat-message-container[data-id=\"#{restorable_message.id}\"] .mention .user-status-message img[alt='#{other_user.user_status.emoji}']",
+      )
+
+      other_user.set_status!("hello", "heart")
+
+      expect(page).to have_selector(
+        ".chat-message-container[data-id=\"#{restorable_message.id}\"] .mention .user-status-message img[alt='#{other_user.user_status.emoji}']",
+      )
+    end
+  end
+
+  context "when showing reply-to lines" do
+    fab!(:other_user, :user)
+
+    before { channel_1.add(other_user) }
+
+    it "hides the reply-to line when directly under and shows it when separated" do
+      Fabricate(:chat_message, in_reply_to: message_1, user: other_user, chat_channel: channel_1)
+      chat_page.visit_channel(channel_1)
+
+      expect(page).to have_no_selector(".chat-reply__excerpt")
+
+      Fabricate(:chat_message, user: other_user, chat_channel: channel_1)
+      reply =
+        Fabricate(:chat_message, in_reply_to: message_1, user: other_user, chat_channel: channel_1)
+      channel_1.update!(last_message: reply)
+      channel_1.membership_for(other_user).update!(last_read_message: reply)
+
+      chat_page.visit_channel(channel_1)
+
+      expect(page).to have_selector(".chat-reply__excerpt")
+    end
+  end
+
+  context "when replying to message that has HTML tags" do
+    fab!(:other_user, :user)
+    fab!(:message_2) do
+      Fabricate(
+        :chat_message,
+        user: other_user,
+        chat_channel: channel_1,
+        use_service: true,
+        message: "<abbr>not abbr</abbr>",
+      )
+    end
+
+    before do
+      Fabricate(:chat_message, user: other_user, chat_channel: channel_1)
+      Fabricate(:chat_message, in_reply_to: message_2, user: current_user, chat_channel: channel_1)
+      channel_1.add(other_user)
+
+      stub_request(:get, "https://foo.com/").with(headers: { "Accept" => "*/*" }).to_return(
+        status: 200,
+        body: "",
+        headers: {
+        },
+      )
+
+      stub_request(:head, "https://foo.com/").with(headers: { "Host" => "foo.com" }).to_return(
+        status: 200,
+        body: "",
+        headers: {
+        },
+      )
+    end
+
+    it "renders escaped HTML, hashtags, truncated excerpts, urls, and mentions in reply-to excerpts" do
+      chat_page.visit_channel(channel_1)
+      expect(find(".chat-reply .chat-reply__excerpt")["innerHTML"].strip).to eq(
+        "&lt;abbr&gt;not abbr&lt;/abbr&gt;",
+      )
+
+      update_message!(message_2, user: other_user, text: "#general <abbr>not abbr</abbr>")
+      chat_page.visit_channel(channel_1)
+      expect(find(".chat-reply .chat-reply__excerpt")["innerHTML"].strip).to eq(
+        "#general &lt;abbr&gt;not abbr&lt;/abbr&gt;",
+      )
+
+      update_message!(message_2, user: other_user, text: ("a" * 160))
+      chat_page.visit_channel(channel_1)
+      expect(find(".chat-reply .chat-reply__excerpt")["innerHTML"].strip).to eq("a" * 150 + "…")
+
+      update_message!(message_2, user: other_user, text: "https://foo.com")
+      chat_page.visit_channel(channel_1)
+      expect(find(".chat-reply .chat-reply__excerpt")["innerHTML"].strip).to eq("https://foo.com")
+
+      update_message!(
+        message_2,
+        user: other_user,
+        text: "@#{other_user.username} <abbr>not abbr</abbr>",
+      )
+      chat_page.visit_channel(channel_1)
+      expect(find(".chat-reply .chat-reply__excerpt")["innerHTML"].strip).to eq(
+        "@#{other_user.username} &lt;abbr&gt;not abbr&lt;/abbr&gt;",
+      )
+    end
+  end
+
+  context "when messages are separated by a day" do
+    it "shows a date separator", time: Time.utc(2026, 1, 15, 12) do
+      message_1.update!(created_at: Time.current)
+      Fabricate(:chat_message, chat_channel: channel_1, created_at: 2.days.ago)
+      chat_page.visit_channel(channel_1)
+
+      expect(page).to have_selector(".chat-message-separator__text", text: "Today")
+    end
+  end
+end

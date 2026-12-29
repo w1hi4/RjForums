@@ -1,0 +1,61 @@
+@use "lib/viewport";
+
+.chat-channel__filter-bar {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--chat-header-offset);
+  gap: var(--space-1);
+}
+
+.chat-channel__filter-input {
+  flex: 1 1 auto;
+}
+
+.chat-channel__filter-close {
+  @include viewport.until(sm) {
+    margin-right: -0.65em;
+  }
+}
+
+.chat-channel__filter-stepper {
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+
+.chat-channel__filter-results {
+  position: absolute;
+  bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  padding-inline: var(--space-2);
+  background: var(--primary-medium);
+  color: var(--secondary);
+  border-radius: var(--d-button-border-radius);
+  z-index: z("dropdown");
+
+  --d-button-transparent-text-color--hover: var(--secondary);
+  --d-button-transparent-icon-color: var(--secondary);
+
+  &.--results {
+    padding-right: 0;
+  }
+
+  &.--no-results {
+    // for parity with the result element which is a btn-small
+    font-size: var(--font-down-1-rem);
+    padding-block: 0.5em;
+  }
+
+  .btn .d-icon {
+    font-size: var(--font-down-2);
+  }
+}
+
+.chat-channel__filter-position {
+  margin-right: var(--space-2);
+  white-space: nowrap;
+  font-size: var(--font-down-1);
+}

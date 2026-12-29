@@ -1,0 +1,111 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+de:
+  js:
+    adplugin:
+      advertisement_label: "WERBUNG"
+      gam_adunit: "GAM-Anzeigenblock"
+      gam_adunit_placeholder: "z. B. /6355419/Travel/Europe/France/Paris"
+      gam_keywords: "GAM-Keywords"
+      gam_keywords_placeholder: "Durch Kommas getrennt, z. B. reisen,europa"
+      gtm_taxonomy: "GTM-Taxonomie"
+      gtm_taxonomy_placeholder: "z. B. reisen/europa/frankreich/paris"
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          ad_plugin: "Anzeigen-Plug-in"
+          dfp_plugin: "DFP/Ad Manager"
+          adsense_plugin: "AdSense"
+          amazon_plugin: "Amazon"
+          carbonads_plugin: "Carbon Ads"
+          adbutler_plugin: "AdButler"
+      dashboard:
+        reports:
+          filters:
+            ad_type:
+              label: "Art der Anzeige"
+            house_ad_name:
+              label: "Name der Eigenanzeige"
+            ad_placement:
+              label: "Platzierung der Anzeige"
+            user_type:
+              label: "Benutzertyp"
+      adplugin:
+        house_ads:
+          title: "Eigenanzeigen"
+          new: "Neu"
+          settings: "Einstellungen"
+          new_name: "Neue Eigenanzeige"
+          save: "Speichern"
+          delete: "Löschen"
+          confirm_delete: "Bist du sicher, dass du diese Anzeige löschen möchtest?"
+          html: "HTML"
+          categories: "Kategorien"
+          routes: "Routen"
+          groups: "Gruppen"
+          description: "Erstelle und verwalte deine eigenen Anzeigen, die du auf deiner Website an verschiedenen Positionen einblenden kannst."
+          get_started: "Es wurden noch keine Eigenanzeigen erstellt."
+          filter_placeholder: "Anzeigen auswählen …"
+          more_settings: "Weitere Einstellungen"
+          show_to_anons: "Für anonyme Benutzer anzeigen"
+          show_to_logged_in_users: "Für angemeldete Benutzer anzeigen"
+          category_chooser_description: "Wähle die Kategorien aus, in denen diese Anzeige angezeigt werden soll, oder lass das Feld leer, um die Anzeige überall anzuzeigen. Die Seiteneinstellung `no_ads_for_categories` hat Vorrang vor dieser Einstellung."
+          category_chooser_description_with_routes: "Wähle die Kategorien aus, in denen diese Anzeige angezeigt werden soll. Lass das Feld und das Feld für die Route leer, um die Anzeige überall anzuzeigen. Die Seiteneinstellung `no_ads_for_categories` hat Vorrang vor dieser Einstellung."
+          route_chooser_description: "Wähle die Seiten/Routen aus, auf denen diese Anzeige angezeigt werden soll. Lass das Feld und das Feld für die Kategorie leer, um die Anzeige überall anzuzeigen."
+          group_chooser_description: "Wähle die Gruppen aus, die diese Anzeige sehen können, oder lass das Feld leer, um die Anzeige allen angemeldeten Benutzern zu zeigen."
+          preview: "Vorschau"
+          back: "Eigenanzeigen"
+          name: "Name"
+          edit: "Bearbeiten"
+          tabs:
+            ads: "Anzeigen"
+            settings: "Einstellungen"
+          above_site_header:
+            title: "Über der Kopfzeile der Website"
+            description: "Anzeigen, die oben auf der Seite, über der Kopfzeile der Website, gezeigt werden sollen."
+          topic_list_top:
+            title: "Anzeigen oben bei der Themenliste"
+            description: "Anzeigen, die oben auf den Themenlisten-Seiten gezeigt werden sollen."
+          topic_above_post_stream:
+            title: "Thema – oberhalb des Beitragsverlaufs"
+            description: "Anzeigen, die oberhalb des Titels eines Themas auf der Themenseite gezeigt werden sollen."
+          topic_above_suggested:
+            title: "Thema – oberhalb von „Vorgeschlagen“"
+            description: "Anzeigen, die nach dem letzten Beitrag in einem Thema oberhalb der vorgeschlagenen Themen angezeigt werden sollen."
+          post_bottom:
+            title: "Zwischen Beiträgen"
+            description: "Anzeigen, die zwischen den Beiträgen gezeigt werden, nach jeweils N Beiträgen."
+          topic_list_between:
+            title: "Zwischen Themen"
+            description: "Anzeigen, die zwischen den Themen gezeigt werden, nach jeweils N Themen."
+          nested_roots_between:
+            title: "Zwischen verschachtelten Stammantworten"
+            description: "Anzeigen sollen in der Ansicht mit verschachtelten Antworten zwischen den Stammantworten eingeblendet werden, nach jeweils N Stammantworten."
+        dfp_settings:
+          title: "DFP / GAM"
+          nav_title: "DFP / GAM"
+          description: "Lege GAM-Anzeigenblöcke, Targeting-Keywords und GTM-Taxonomien für einzelne Kategorien fest. Kategorien ohne Eintrag verwenden die globalen DFP-Einstellungen."
+          nav_description: "GAM-Anzeigenblöcke, Keywords und GTM-Taxonomien pro Kategorie."
+          category: "Kategorie"
+          category_description: "Wähle die Kategorie aus, die diese Konfiguration verwenden soll. Unterkategorien benötigen eine eigene Konfiguration."
+          gam_adunit_description: "Der vollständige Pfad des Google-Ad-Manager-Anzeigenblocks. Leer lassen, um den globalen Anzeigenblock zu verwenden."
+          gam_keywords_description: "Durch Kommas getrennte Targeting-Werte, die bei Anzeigenanfragen für diese Kategorie mitgesendet werden."
+          gtm_taxonomy_description: "Optionale Metadaten für Theme-Integrationen. Zum Senden an Google Tag Manager ist eine Theme-Komponente erforderlich."
+          add: "Kategoriekonfiguration hinzufügen"
+          back: "Kategoriekonfigurationen"
+          new_title: "Kategoriekonfiguration hinzufügen"
+          edit_title: "Kategoriekonfiguration bearbeiten"
+          edit: "Kategoriekonfiguration bearbeiten"
+          delete: "Kategoriekonfiguration löschen"
+          confirm_delete: "Bist du sicher, dass du diese Kategoriekonfiguration löschen möchtest?"
+          empty: "Es wurden noch keine kategoriespezifischen GAM-Konfigurationen hinzugefügt."
+          not_set: "Nicht festgelegt"
+          unknown_category: "Unbekannte Kategorie"
+          save: "Speichern"
+          save_success: "Kategoriekonfiguration gespeichert."
+          delete_success: "Kategoriekonfiguration gelöscht."

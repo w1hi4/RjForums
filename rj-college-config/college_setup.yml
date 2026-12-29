@@ -1,0 +1,50 @@
+# Declarative configuration for the college Discourse forum.
+# Applied idempotently by scripts/configure_college.rb.
+
+site_settings:
+  title: "Hindi Vidya Prachar Samiti's RAMNIRANJAN JHUNJHUNWALA COLLEGE OF ARTS, SCIENCE & COMMERCE (EMPOWERED AUTONOMOUS) Forum"
+  login_required: true
+  must_approve_users: true
+  hide_email_address_taken: true
+  rj_college_enabled: true
+  rj_college_require_roll_number: false
+  rj_college_email_domain: "rjcollege.edu.in"
+  rj_college_max_failed_attempts: 5
+  rj_college_attempt_window_minutes: 15
+
+categories:
+  - name: "M.Sc. IT"
+    slug: "msc-it"
+    color: "1E40AF"
+    description: "Discussions, announcements, and syllabus updates for M.Sc. IT students."
+  - name: "B.Sc. IT"
+    slug: "bsc-it"
+    color: "0F766E"
+    description: "Discussions, announcements, and syllabus updates for B.Sc. IT students."
+  - name: "Practical Doubts"
+    slug: "practical-doubts"
+    color: "B45309"
+    description: "Ask and answer questions about lab practicals, code, and assignments."
+  - name: "Projects"
+    slug: "projects"
+    color: "6D28D9"
+    description: "Share project ideas, progress updates, documentation, and viva prep."
+  - name: "Internships"
+    slug: "internships"
+    color: "BE123C"
+    description: "Internship leads, placement tips, and interview experiences."
+  - name: "Alumni"
+    slug: "alumni"
+    color: "334155"
+    description: "Connect with graduates, career guidance, and alumni updates."
+
+groups:
+  - name: "Students"
+    full_name: "Students"
+    bio_raw: "Current students of the college."
+  - name: "Teachers"
+    full_name: "Teachers"
+    bio_raw: "Faculty members and teachers."
+  - name: "Alumni"
+    full_name: "Alumni"
+    bio_raw: "Former students and graduates."

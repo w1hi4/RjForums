@@ -1,0 +1,264 @@
+:root {
+  --d-chat-input-border-color: var(--primary-low);
+  --d-chat-input-bg-color: rgb(var(--primary-very-low-rgb), 0.5);
+  --d-chat-input-focused-shadow: 0 0 1px 0 var(--tertiary);
+}
+
+.chat-composer {
+  &__wrapper {
+    display: flex;
+    flex-direction: column;
+    z-index: 3;
+    padding: var(--space-1) 0 env(safe-area-inset-bottom) 0;
+
+    .keyboard-visible & {
+      padding-bottom: 0;
+    }
+
+    #chat-full-page-uploader,
+    #chat-widget-uploader {
+      display: none;
+    }
+
+    .drop-a-file {
+      display: none;
+    }
+
+    .chat-replying-indicator {
+      padding-inline: 1rem;
+    }
+  }
+
+  .chat-composer-button,
+  .chat-composer-separator,
+  .chat-composer-dropdown__trigger-btn {
+    align-self: flex-end;
+  }
+
+  .chat-composer-separator {
+    flex-shrink: 0;
+  }
+
+  &__outer-container {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    padding-inline: 1rem;
+  }
+
+  &__inner-container {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid var(--d-chat-input-border-color);
+    border-radius: var(--d-border-radius-large);
+    background: var(--d-chat-input-bg-color);
+    overflow: hidden;
+
+    .chat-composer.is-focused & {
+      box-shadow: var(--d-chat-input-focused-shadow);
+    }
+
+    .chat-composer.is-disabled & {
+      background: var(--d-input-bg-color--disabled);
+
+      &:hover {
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  &__input-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 50px;
+  }
+
+  &__input-container {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    align-self: stretch;
+
+    .ProseMirror-container {
+      width: 100%;
+      height: auto;
+      max-height: 25dvh;
+
+      @include chat-scrollbar;
+    }
+  }
+
+  &__input {
+    overflow-x: hidden;
+    width: 100%;
+    appearance: none;
+    outline: none;
+    border: 0;
+    resize: none;
+    max-height: 25dvh;
+    background: none;
+    padding: 0;
+    margin: 5px 0;
+    text-overflow: ellipsis;
+    cursor: inherit;
+    white-space: pre-wrap !important;
+    min-width: 20px;
+
+    @include chat-scrollbar;
+
+    &[disabled] {
+      background: none;
+
+      .d-icon {
+        opacity: 0.4;
+      }
+    }
+
+    &:focus,
+    &:active {
+      outline: none;
+    }
+
+    &::placeholder {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    // the container scrolls; overflow here would scroll on the 1px that
+    // inline code padding pokes out of the line
+    &.ProseMirror {
+      overflow: visible;
+      max-height: none;
+
+      // same block spacing as .chat-cooked, so the message does not shift
+      // when it is sent or edited
+      > :first-child {
+        margin-top: 0;
+      }
+
+      // The language picker extends above the code block.
+      > pre:first-child {
+        margin-top: var(--space-2);
+      }
+
+      > :last-child {
+        margin-bottom: 0;
+      }
+
+      > p {
+        margin: 0.5em 0;
+      }
+
+      p {
+        line-height: inherit;
+      }
+
+      ul,
+      ol {
+        padding-left: 1.25em;
+      }
+
+      // the form default width spans the whole narrow code block
+      .code-language-select {
+        width: auto;
+        max-width: 50%;
+      }
+
+      p[data-placeholder] {
+        position: relative;
+
+        &::before {
+          @include ellipsis;
+          inset-inline: 0;
+          padding: 0;
+          line-height: inherit;
+          color: var(--primary-medium);
+        }
+      }
+    }
+  }
+}
+
+.chat-composer-message-details {
+  margin: 0 1rem 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+
+  .cancel-message-action {
+    margin-left: auto;
+  }
+}
+
+.chat-composer__formatting-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--d-chat-input-border-color);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  > * {
+    flex: none;
+  }
+
+  .toolbar-separator {
+    width: 1px;
+    height: 1.25em;
+    margin-inline: var(--space-1);
+    background: var(--d-chat-input-border-color);
+  }
+
+  .toolbar__button {
+    background: transparent;
+    color: var(--primary-medium);
+    padding: 0.3em 0.45em;
+
+    .d-icon {
+      color: currentcolor;
+    }
+
+    .discourse-no-touch &:hover {
+      background: var(--d-hover);
+      color: var(--primary);
+    }
+
+    &.--active {
+      background: var(--d-selected);
+      color: var(--d-selected-text-color);
+    }
+  }
+}
+
+// Thread composer option to also send a reply to the channel.
+.chat-composer__broadcast-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-2) var(--space-4) 0;
+  font-size: var(--font-down-1);
+  color: var(--primary-high);
+  cursor: pointer;
+
+  input[type="checkbox"] {
+    margin: 0;
+  }
+}
+
+.chat-composer__contextual-toolbar {
+  display: flex;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-x: auto;
+  padding: 0 1rem var(--space-1);
+
+  .toolbar__button {
+    flex-shrink: 0;
+  }
+}

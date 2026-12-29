@@ -1,0 +1,149 @@
+.chat-message-actions-container {
+  @include unselectable;
+  position: absolute;
+  width: max-content;
+  right: var(--space-2);
+  top: -0.75em;
+  z-index: z("composer", "content");
+
+  .-user-info-hidden & {
+    top: -2em;
+  }
+
+  // Bridges the pointer from the message to the toolbar. It only spans the part
+  // above the message: below that the message keeps the hover, and the bridge
+  // would swallow clicks on the message header underneath it.
+  &::before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 0;
+    height: 0.75em;
+
+    .-user-info-hidden & {
+      height: 2em;
+    }
+  }
+
+  &.is-size-full::before {
+    width: 60px;
+  }
+
+  &.is-size-reduced::before {
+    width: 20px;
+  }
+}
+
+.chat-message-actions {
+  &[role="toolbar"] {
+    --chat-action-radius: calc(var(--d-border-radius) - 1px);
+    --d-button-border: 0;
+    --d-button-border-radius: 0;
+    --d-button-flat-bg-color--hover: var(--primary-low);
+    display: flex;
+    background: var(--secondary);
+    border: 1px solid var(--primary-300);
+    border-radius: var(--d-border-radius);
+
+    > button:first-child,
+    > .more-buttons:first-child .select-kit-header {
+      border-start-start-radius: var(--chat-action-radius);
+      border-end-start-radius: var(--chat-action-radius);
+    }
+
+    > button:last-child,
+    > .more-buttons:last-child .select-kit-header {
+      border-start-end-radius: var(--chat-action-radius);
+      border-end-end-radius: var(--chat-action-radius);
+    }
+  }
+
+  button:focus-visible,
+  .more-buttons.dropdown-select-box .select-kit-header:focus-visible {
+    @include default-focus;
+  }
+
+  .chat-message-reaction {
+    @include chat-reaction;
+    border: 0;
+    border-radius: 0;
+    box-sizing: border-box;
+    font-size: var(--font-0);
+    justify-content: center;
+    margin: 0;
+
+    .emoji {
+      margin: 0;
+    }
+  }
+
+  .chat-message-reaction,
+  .more-buttons .select-kit-header,
+  &__inline-action,
+  .react-btn,
+  .reply-btn,
+  .bookmark-btn {
+    padding: 0.5em 0;
+    width: 2.5em;
+  }
+
+  &__inline-action,
+  .react-btn,
+  .reply-btn,
+  .bookmark-btn {
+    > * {
+      pointer-events: none;
+    }
+
+    &:focus-visible {
+      .d-icon {
+        color: var(--primary);
+      }
+    }
+
+    .d-icon {
+      color: var(--primary-medium);
+
+      &.bookmark-icon__bookmarked {
+        color: var(--tertiary);
+      }
+    }
+  }
+
+  .more-buttons.dropdown-select-box {
+    .select-kit-header {
+      background: none;
+      border: 0;
+
+      .select-kit-header-wrapper {
+        justify-content: center;
+
+        .d-icon {
+          color: var(--primary-medium);
+          margin: 0;
+        }
+      }
+
+      &:focus-visible,
+      &:hover {
+        background: var(--primary-low);
+
+        .select-kit-header-wrapper .d-icon {
+          color: var(--primary);
+        }
+      }
+    }
+
+    .select-kit-row {
+      .texts .name {
+        font-size: var(--font-0);
+        font-weight: 500;
+      }
+
+      .icons .d-icon {
+        font-size: var(--font-0);
+        color: var(--primary-medium);
+      }
+    }
+  }
+}

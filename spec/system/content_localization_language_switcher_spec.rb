@@ -1,0 +1,169 @@
+# frozen_string_literal: true
+
+describe "Content localization language switcher" do
+  let(:switcher_selector) { PageObjects::Components::LanguageSwitcher.selector }
+
+  let(:topic_list) { PageObjects::Components::TopicList.new }
+  let(:language_switcher) { PageObjects::Components::LanguageSwitcher.new }
+
+  fab!(:japanese_user) { Fabricate(:user, locale: "ja") }
+
+  fab!(:topic) { Fabricate(:topic, title: "Life strategies from The Art of War", locale: "en") }
+  fab!(:post_1) do
+    Fabricate(
+      :post,
+      topic:,
+      locale: "en",
+      raw: "The masterpiece isn't just about military strategy",
+    )
+  end
+  fab!(:post_2) do
+    Fabricate(
+      :post,
+      topic:,
+      locale: "en",
+      raw: "The greatest victory is that which requires no battle",
+    )
+  end
+
+  before do
+    SiteSetting.default_locale = "en"
+    SiteSetting.content_localization_supported_locales = "es|ja"
+    SiteSetting.content_localization_enabled = true
+    SiteSetting.allowed_user_locales = "all"
+  end
+
+  fab!(:topic_ja_localization) do
+    Fabricate(:topic_localization, topic:, locale: "ja", fancy_title: "孫子兵法からの人生戦略")
+  end
+  fab!(:topic_es_localization) do
+    Fabricate(
+      :topic_localization,
+      topic:,
+      locale: "es",
+      fancy_title: "Estrategias de vida de El arte de la guerra",
+    )
+  end
+  fab!(:post_ja_localization) do
+    Fabricate(:post_localization, post: post_1, locale: "ja", cooked: "傑作は単なる軍事戦略についてではありません")
+  end
+  fab!(:post_es_localization) do
+    Fabricate(
+      :post_localization,
+      post: post_1,
+      locale: "es",
+      cooked: "La obra maestra no se trata solo de estrategia militar",
+    )
+  end
+
+  it "only shows the language switcher based on enabled state and what is in target languages" do
+    SiteSetting.content_localization_enabled = false
+    SiteSetting.content_localization_language_switcher = "anonymous"
+
+    visit("/")
+    expect(page).to have_no_css(switcher_selector)
+
+    SiteSetting.content_localization_enabled = true
+
+    page.refresh
+    language_switcher.open
+    expect(language_switcher).to have_language("en")
+    expect(language_switcher).to have_language("ja")
+    expect(language_switcher).to have_language("es")
+
+    SiteSetting.content_localization_supported_locales = "ja"
+    visit("/")
+
+    language_switcher.open
+    expect(language_switcher).to have_language("ja")
+    expect(language_switcher).to have_no_language("es")
+  end
+
+  it "only shows the language switcher if turned on for various types of users (anon, logged in)" do
+    SiteSetting.content_localization_language_switcher = "none"
+    visit("/")
+    expect(page).not_to have_css(switcher_selector)
+
+    SiteSetting.content_localization_language_switcher = "anonymous"
+    visit("/")
+    expect(page).to have_css(switcher_selector)
+
+    SiteSetting.content_localization_language_switcher = "all"
+    visit("/")
+    expect(page).to have_css(switcher_selector)
+
+    sign_in(japanese_user)
+
+    SiteSetting.content_localization_language_switcher = "none"
+    visit("/")
+    expect(page).not_to have_css(switcher_selector)
+
+    SiteSetting.content_localization_language_switcher = "anonymous"
+    visit("/")
+    expect(page).not_to have_css(switcher_selector)
+
+    SiteSetting.content_localization_language_switcher = "all"
+    visit("/")
+    expect(page).to have_css(switcher_selector)
+  end
+
+  it "lets anonymous visitors switch language when set_locale_from_cookie is also enabled" do
+    SiteSetting.set_locale_from_cookie = true
+    SiteSetting.content_localization_language_switcher = "anonymous"
+
+    visit("/")
+    language_switcher.select_language("es")
+
+    expect(topic_list).to have_content("Estrategias de vida de El arte de la guerra")
+  end
+
+  it "shows the current language code on the trigger and selects that language in the dropdown" do
+    SiteSetting.content_localization_language_switcher = "all"
+
+    visit("/")
+    expect(page.find(switcher_selector)).to have_content("EN")
+
+    language_switcher.open
+    expect(language_switcher).to have_current_language("en")
+    language_switcher.close
+
+    language_switcher.select_language("ja")
+    expect(page.find(switcher_selector)).to have_content("JA")
+
+    language_switcher.open
+    expect(language_switcher).to have_current_language("ja")
+    language_switcher.close
+
+    language_switcher.select_language("es")
+    expect(page.find(switcher_selector)).to have_content("ES")
+  end
+
+  it "shows localized content when switching languages (anon, logged in)" do
+    SiteSetting.content_localization_language_switcher = "all"
+
+    visit("/")
+    expect(topic_list).to have_content("Life strategies from The Art of War")
+
+    language_switcher.select_language("es")
+
+    expect(topic_list).to have_content("Estrategias de vida de El arte de la guerra")
+    I18n.with_locale("es") do
+      expect(page.find("#navigation-bar")).to have_content(I18n.t("js.filters.latest.title"))
+    end
+
+    sign_in(japanese_user)
+
+    visit("/")
+    expect(topic_list).to have_content("孫子兵法からの人生戦略")
+    I18n.with_locale("ja") do
+      expect(page.find("#navigation-bar")).to have_content(I18n.t("js.filters.latest.title"))
+    end
+
+    language_switcher.select_language("es")
+
+    expect(topic_list).to have_content("Estrategias de vida de El arte de la guerra")
+    I18n.with_locale("es") do
+      expect(page.find("#navigation-bar")).to have_content(I18n.t("js.filters.latest.title"))
+    end
+  end
+end

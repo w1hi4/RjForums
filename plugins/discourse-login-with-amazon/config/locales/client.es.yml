@@ -1,0 +1,18 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+es:
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          discourse_login_with_amazon: "Discourse: inicio de sesión con Amazon"
+  js:
+    login:
+      amazon:
+        name: "Amazon"
+        title: "Iniciar sesión con Amazon"
+        message: "Autenticando con inicio de sesión con Amazon (asegúrate de que no haya bloqueadores de ventanas emergentes activados)"

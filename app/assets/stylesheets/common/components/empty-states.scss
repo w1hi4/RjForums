@@ -1,0 +1,116 @@
+@use "lib/viewport";
+
+.empty-state {
+  &__container {
+    &.--with-image {
+      text-align: center;
+    }
+
+    &.--text-only {
+      .empty-state__title {
+        font-family: var(--heading-font-family);
+        font-weight: var(--heading-font-weight);
+        font-size: var(--font-up-1);
+      }
+    }
+
+    &.--empty-topic-filter {
+      margin: 0 auto;
+      width: 75%;
+
+      @include viewport.from(sm) {
+        padding-top: 7rem;
+      }
+    }
+
+    &.--empty-category {
+      padding-block: 3rem 2.5rem;
+
+      .empty-state__image svg {
+        width: 12rem;
+      }
+
+      .empty-state__title {
+        margin-top: 1.5rem;
+        font-family: var(--heading-font-family);
+        font-weight: 700;
+        font-size: var(--font-up-3);
+      }
+
+      .empty-state__body {
+        color: var(--primary-medium);
+      }
+
+      .empty-state__cta {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-4);
+        margin-top: var(--space-6);
+      }
+
+      .empty-state__links {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+
+        a + a {
+          border-inline-start: 1px solid var(--content-border-color);
+          padding-inline-start: var(--space-3);
+        }
+      }
+    }
+
+    &.--empty-channels-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      height: 100%;
+
+      .empty-state__image {
+        margin-top: 0;
+      }
+    }
+  }
+
+  &__image {
+    svg {
+      width: 200px;
+
+      @include viewport.until(sm) {
+        width: 65vw;
+      }
+    }
+
+    @include viewport.until(sm) {
+      margin-top: 8vh;
+    }
+
+    // Sized as a glyph, overriding the illustration width above.
+    &.--icon svg {
+      width: 3rem;
+      height: 3rem;
+      color: var(--primary-low-mid);
+
+      @include viewport.until(sm) {
+        width: 3rem;
+      }
+    }
+  }
+
+  &__cta {
+    margin-top: 2rem;
+  }
+
+  &__tip {
+    margin-top: 2rem;
+    font-size: var(--font-down-1);
+    color: var(--primary-medium);
+
+    .d-icon {
+      font-size: var(--font-down-1);
+    }
+  }
+}

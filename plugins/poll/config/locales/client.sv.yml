@@ -1,0 +1,181 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+sv:
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          poll: "Discourse Poll"
+      logs:
+        staff_actions:
+          actions:
+            poll_closed: "Omröstningen stängdes"
+            poll_opened: "Omröstningen öppnades"
+  js:
+    poll:
+      title: "Omröstning"
+      closed_by: "Stängd av %{username}"
+      dynamic:
+        enabled_hint: "Alternativ kan läggas till eller tas bort."
+      voters:
+        one: "röst"
+        other: "röster"
+      total_votes:
+        one: "totalt antal röst"
+        other: "totalt antal röster"
+      votes:
+        one: "%{count} röst"
+        other: "%{count} röster"
+      average_rating: "Medelbetyg: <strong>%{average}</strong>."
+      public:
+        title: "Röster är <strong>offentliga</strong>."
+      results:
+        groups:
+          title: "Du måste vara medlem i %{groups} för att rösta i denna omröstning."
+        vote:
+          title: "Resultat kommer att visas vid <strong>röstning</strong>."
+        closed:
+          title: "Resultat kommer att visas när den <strong>stängts</strong>."
+        staff:
+          title: "Resultatet visas enbart för medlemmar i <strong>personalen</strong>."
+        tabs:
+          votes: "Röster"
+          outcome: "Utfall"
+      multiple:
+        help:
+          at_least_min_options:
+            one: "Välj minst <strong>%{count} alternativ</strong>."
+            other: "Välj minst <strong>%{count} alternativ</strong>."
+          up_to_max_options:
+            one: "Välj upp till <strong>%{count} alternativ</strong>."
+            other: "Välj upp till <strong>%{count} alternativ</strong>."
+          x_options:
+            one: "Välj <strong>%{count} alternativ</strong>."
+            other: "Välj <strong>%{count} alternativ</strong>."
+          between_min_and_max_options: "Välj mellan <strong>%{min} och %{max} alternativ</strong>."
+      vote_recorded: "Din röst har registrerats."
+      voted_choices:
+        title: "Du röstade på:"
+      cast-votes:
+        title: "Lägg dina röster"
+        label: "Rösta nu!"
+        update_title: "Ändra din röst"
+        update_label: "Ändra röst"
+      amend-vote:
+        title: "Ändra din röst"
+        label: "Ändra röst"
+      keep-vote:
+        title: "Gå tillbaka utan att ändra din röst"
+        label: "Tillbaka"
+      show-results:
+        title: "Visa omröstningsresultatet"
+        label: "Resultat"
+      show-tally:
+        title: "Visa röstresultat som antal röster"
+        label: "Visa röstantal"
+      show-percentage:
+        title: "Visa röstresultat i procent"
+        label: "Visa procent"
+      remove-vote:
+        title: "Ta bort din röst"
+        label: "Ångra röst"
+      hide-results:
+        title: "Tillbaka till dina röster"
+        label: "Rösta"
+      group-results:
+        title: "Gruppera röster baserat på användarfält"
+        label: "Visa uppdelning"
+      export-results:
+        title: "Exportera omröstningsresultatet"
+        label: "Exportera"
+      open:
+        title: "Öppna omröstningen"
+        label: "Öppna"
+        confirm: "Är du säker på att du vill öppna denna omröstning?"
+      close:
+        title: "Stäng omröstningen"
+        label: "Stäng"
+        confirm: "Är du säker på att du vill stänga denna omröstning?"
+      automatic_close:
+        closes_in: "Stänger om <strong>%{timeLeft}</strong>."
+        age: "Stängd <strong>%{age}</strong>"
+      breakdown:
+        title: "Resultat av omröstning"
+        votes: "%{count} röster"
+        breakdown: "Fördelning"
+        percentage: "Procent"
+        count: "Räkna"
+      ranked_choice:
+        title:
+          rounds: "Omgångar"
+          outcome: "Resultat"
+        none: "Ingen"
+        majority: "Majoritet"
+        eliminated: "Utslagna"
+        round: "Omgång"
+        winner:
+          one: "Efter en omgång vann %{winner}."
+          other: "Efter %{count} omgångar vann %{winner}."
+        tied:
+          one: "Efter en omgång blev resultatet oavgjort mellan följande alternativ:"
+          other: "Efter %{count} omgångar blev resultatet oavgjort mellan följande alternativ:"
+      options:
+        label: "Alternativ"
+        ranked_choice:
+          abstain: "Avstå"
+          highest_priority: "(högsta prioritet)"
+          lowest_priority: "(lägsta prioritet)"
+          login: "Logga in för att rösta!"
+      error_while_toggling_status: "Tyvärr uppstod det ett fel vid ändring av status för den här omröstningen."
+      error_while_casting_votes: "Tyvärr uppstod det ett fel vid röstningen."
+      error_while_fetching_voters: "Tyvärr uppstod det ett fel vid visningen av röster."
+      error_while_exporting_results: "Tyvärr uppstod det ett fel vid export av omröstningsresultatet."
+      ui_builder:
+        edit: Redigera omröstning
+        title: Skapa omröstning
+        insert: Lägg till omröstning
+        help:
+          options_min_count: Ange minst ett alternativ.
+          options_max_count: Ange högst %{count} alternativ.
+          invalid_min_value: Minsta värde måste vara minst 1.
+          invalid_max_value: Maximalt värde måste vara minst 1, men mindre än eller lika med antalet alternativ.
+          invalid_values: Minimivärde måste vara mindre än det maximala värdet.
+          min_step_value: Minsta stegintervall är 1
+        poll_type:
+          label: Typ
+          regular: Ett val
+          multiple: Flera val
+          ranked_choice: Rangordnat val
+          number: Sifferbetyg
+        poll_result:
+          label: Visa resultat...
+          always: Alltid synlig
+          vote: Endast efter omröstning
+          closed: När omröstningen är stängd
+          staff: Endast personal
+        poll_groups:
+          label: Begränsa röstning till dessa grupper
+        poll_chart_type:
+          label: Resultatdiagram
+          bar: Stapel
+          pie: Cirkel
+        poll_config:
+          max: Max antal val
+          min: Minsta antal val
+          step: Steg
+        poll_public:
+          label: Visa vem som röstat
+        poll_dynamic:
+          label: Tillåt att alternativ läggs till eller tas bort efter publicering
+        poll_title:
+          label: Titel (valfritt)
+          placeholder: Omröstningens titel
+        poll_options:
+          label: Alternativ (ett per rad)
+          add: Lägg till alternativ
+        automatic_close:
+          label: Stäng omröstning automatiskt

@@ -1,0 +1,405 @@
+@use "lib/viewport";
+
+.db-skeleton {
+  --db-skeleton-animation-rgb: #{hexToRGB($primary-50)};
+
+  &.--error &__body {
+    --retry-center: min(50%, 30svh);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  &.--error &__placeholder {
+    grid-area: 1 / 1;
+    opacity: 0.3;
+    mask-image: radial-gradient(
+      ellipse min(21rem, 75cqi) 8rem at center var(--retry-center),
+      transparent 55%,
+      var(--primary)
+    );
+    pointer-events: none;
+  }
+
+  &__error {
+    grid-area: 1 / 1;
+    place-self: start center;
+    position: relative;
+    top: var(--retry-center);
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__section,
+  &__placeholder {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  &__section-wrapper {
+    border: 1px solid var(--primary-low);
+    border-radius: var(--d-border-radius-large);
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    // negative margin offsets the wrapper padding so the row's top border spans full width
+    .db-skeleton__row {
+      margin-inline: calc(var(--space-4) * -1);
+    }
+  }
+
+  &__kpi {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  &__kpi &__kpi-value,
+  &__kpi &__kpi-delta {
+    block-size: 1lh;
+  }
+
+  &__kpi-value {
+    background: var(--primary-200);
+    border-radius: var(--d-border-radius);
+    width: 60%;
+    height: 28px;
+  }
+
+  &__kpi-label {
+    background: var(--primary-low);
+    border-radius: var(--d-border-radius);
+    width: 75%;
+    height: 12px;
+  }
+
+  &__kpi-delta {
+    background: var(--primary-low);
+    border-radius: var(--d-border-radius);
+    width: 30%;
+    height: 12px;
+  }
+
+  &__add-report {
+    border: 1px dashed var(--content-border-color);
+    border-radius: var(--d-border-radius-large);
+  }
+
+  &__manage {
+    background: var(--primary-low);
+    border-radius: var(--d-border-radius);
+    inline-size: 6rem;
+    block-size: 2rem;
+  }
+
+  &__report-card-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  &__report-card-title {
+    background: var(--primary-200);
+    border-radius: var(--d-border-radius);
+    width: 40%;
+    height: 14px;
+  }
+
+  &__report-card-label {
+    background: var(--primary-low);
+    border-radius: var(--d-border-radius);
+    width: 64px;
+    height: 14px;
+  }
+
+  &__report-card-chart {
+    background: var(--primary-low);
+    border-radius: var(--d-border-radius);
+    flex: 1;
+  }
+
+  &__subheader {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-8);
+
+    @include viewport.until(sm) {
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+  }
+
+  &__subintro {
+    flex: 1;
+    max-width: 60ch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  &__heading-line {
+    background: var(--primary-200);
+    border-radius: var(--d-border-radius);
+    width: 70%;
+    height: 16px;
+  }
+
+  &__text-line {
+    background: var(--primary-low);
+    border-radius: var(--d-border-radius);
+    width: 100%;
+    height: 10px;
+
+    &.--short {
+      width: 80%;
+    }
+  }
+
+  &__metric-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-4);
+  }
+
+  &__metric {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: flex-start;
+  }
+
+  &__metric-number {
+    background: var(--primary-200);
+    border-radius: var(--d-border-radius);
+    width: 60px;
+    height: 22px;
+  }
+
+  &__metric-label {
+    background: var(--primary-low);
+    border-radius: var(--d-border-radius);
+    width: 90px;
+    max-width: 100%;
+    height: 10px;
+  }
+
+  &__chart {
+    background: var(--primary-low);
+    border-radius: var(--d-border-radius);
+    height: 240px;
+    width: 100%;
+  }
+
+  &__system .db-system__block {
+    min-block-size: 12.3125rem;
+
+    // The storage breakdown wraps as the cards narrow.
+    @container dashboard-section (width < 56rem) {
+      min-block-size: 14.75rem;
+    }
+
+    @container dashboard-section (width < 34rem) {
+      min-block-size: 20rem;
+    }
+
+    @include viewport.until(sm) {
+      min-block-size: 14.75rem;
+
+      @container dashboard-section (width < 24rem) {
+        min-block-size: 17.5rem;
+      }
+
+      &:last-child {
+        min-block-size: 9.25rem;
+      }
+    }
+  }
+
+  &__system &__kpi-delta {
+    margin-block-start: auto;
+  }
+
+  @container dashboard-section (width < 40rem) {
+    &__subheader {
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+  }
+
+  &__traffic &__subheader {
+    min-block-size: clamp(3.375rem, 16rem - 24cqi, 6.25rem);
+
+    @include viewport.until(sm) {
+      min-block-size: 9.5rem;
+    }
+  }
+
+  &__traffic .db-section__footer {
+    align-items: center;
+    font-size: var(--font-down-1-rem);
+    min-block-size: 1lh;
+  }
+
+  &__section &__section-wrapper:has(> .db-skeleton__row) {
+    padding-block-end: 0;
+  }
+
+  &__search &__section-wrapper {
+    min-block-size: 30rem;
+
+    @include viewport.until(sm) {
+      min-block-size: 46rem;
+    }
+  }
+
+  &__engagement &__section-wrapper {
+    min-block-size: 44rem;
+
+    @container dashboard-section (width < 52rem) {
+      min-block-size: 59rem;
+    }
+
+    @include viewport.until(sm) {
+      min-block-size: 88rem;
+    }
+  }
+
+  &__search,
+  &__engagement {
+    .db-skeleton__row,
+    .db-skeleton__list {
+      flex: 1;
+      justify-content: space-around;
+    }
+  }
+
+  &__traffic &__chart {
+    height: 360px;
+  }
+
+  &__traffic &__list-row {
+    font-size: var(--font-down-1-rem);
+    min-height: 1lh;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--space-4);
+    border-top: 1px solid var(--primary-low);
+
+    @include viewport.until(sm) {
+      flex-direction: column;
+    }
+  }
+
+  &__row-block {
+    flex: 1;
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+
+    &:not(:last-child) {
+      border-inline-end: 1px solid var(--primary-low);
+
+      @include viewport.until(sm) {
+        border-inline-end: 0;
+        border-block-end: 1px solid var(--primary-low);
+      }
+    }
+  }
+
+  &__row-block-title {
+    background: var(--primary-200);
+    border-radius: var(--d-border-radius);
+    width: 35%;
+    height: 14px;
+  }
+
+  &__list {
+    @include unstyled-list;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  &__list-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  &__list-name {
+    background: var(--primary-low);
+    border-radius: var(--d-border-radius);
+    height: 12px;
+    flex: 0 1 60%;
+  }
+
+  &__list-value {
+    background: var(--primary-low);
+    border-radius: var(--d-border-radius);
+    height: 12px;
+    width: 50px;
+  }
+
+  &.--animation
+    :is(
+      .db-skeleton__kpi-value,
+      .db-skeleton__kpi-label,
+      .db-skeleton__kpi-delta,
+      .db-skeleton__manage,
+      .db-skeleton__report-card-title,
+      .db-skeleton__report-card-label,
+      .db-skeleton__report-card-chart,
+      .db-skeleton__heading-line,
+      .db-skeleton__text-line,
+      .db-skeleton__metric-number,
+      .db-skeleton__metric-label,
+      .db-skeleton__chart,
+      .db-skeleton__row-block-title,
+      .db-skeleton__list-name,
+      .db-skeleton__list-value
+    ) {
+    position: relative;
+    overflow: hidden;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(
+        90deg,
+        rgb(var(--db-skeleton-animation-rgb), 0) 0,
+        rgb(var(--db-skeleton-animation-rgb), 0.3) 50%,
+        rgb(var(--db-skeleton-animation-rgb), 0) 100%
+      );
+      content: "";
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: db-skeleton-shimmer 1.25s infinite;
+      }
+    }
+
+    @keyframes db-skeleton-shimmer {
+      100% {
+        transform: translateX(100%);
+      }
+    }
+  }
+}

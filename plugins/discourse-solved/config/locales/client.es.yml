@@ -1,0 +1,224 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+es:
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          discourse_solved: "Discourse resuelto"
+      dashboard:
+        highlights:
+          kpi:
+            accepted_solutions:
+              label: "Soluciones aceptadas"
+              tooltip: "El número de temas que tenían una publicación marcada como solución."
+        sections:
+          support:
+            title: "Soporte"
+            fetch_error: "No se han podido cargar los datos de soporte."
+            save_error: "No se ha podido guardar tu selección para la próxima vez."
+            headline:
+              titles:
+                insufficient_activity: "Todavía no hay suficiente actividad de soporte"
+                resolution_rate_and_first_reply_time_improved: "La tasa de resolución y el tiempo hasta la primera respuesta han mejorado en el periodo seleccionado"
+                resolution_rate_improved: "La tasa de resolución ha mejorado en el periodo seleccionado"
+                first_reply_time_decreased: "El tiempo hasta la primera respuesta se ha reducido en el periodo seleccionado"
+                resolution_rate_and_first_reply_time_declined: "La tasa de resolución y el tiempo hasta la primera respuesta han empeorado en el periodo seleccionado"
+                resolution_rate_decreased: "La tasa de resolución ha disminuido en el periodo seleccionado"
+                first_reply_time_increased: "El tiempo hasta la primera respuesta ha aumentado en el periodo seleccionado"
+                support_steady: "El soporte se mantiene estable en el periodo seleccionado"
+              summaries:
+                insufficient_activity: "Todavía no hay actividad de soporte en este periodo. Cuando lleguen temas, verás cómo los gestiona tu comunidad."
+                more_answers_and_faster_replies: "Se están resolviendo más preguntas, y cada vez más rápido."
+                more_answers_but_slower_replies: "Se están resolviendo más preguntas, pero el tiempo hasta la primera respuesta ha aumentado."
+                more_answers_first_reply_time_flat: "Se están resolviendo más preguntas, pero el tiempo hasta la primera respuesta no ha cambiado."
+                faster_replies_but_lower_resolution_rate: "Los miembros reciben respuestas más rápidas, pero la tasa de resolución ha disminuido."
+                faster_replies_resolution_rate_steady: "Los miembros reciben respuestas más rápidas, pero la tasa de resolución no ha cambiado."
+                fewer_answers_and_slower_replies: "Los miembros obtienen menos soluciones y esperan más tiempo su primera respuesta."
+                fewer_answers_first_reply_time_steady: "Los miembros obtienen menos soluciones, pero el tiempo hasta la primera respuesta se mantiene estable."
+                slower_replies_resolution_rate_steady: "Los miembros esperan más tiempo su primera respuesta, pero la tasa de resolución se mantiene estable."
+                resolution_rate_and_first_reply_time_steady: "No hay cambios significativos en la tasa de resolución ni en el tiempo hasta la primera respuesta."
+                more_answers: "Se están resolviendo más preguntas."
+                fewer_answers: "Los miembros están obteniendo menos soluciones."
+                resolution_rate_steady: "No hay cambios significativos en la tasa de resolución."
+                faster_replies: "Los miembros están recibiendo respuestas más rápidas."
+                slower_replies: "Los miembros están esperando más tiempo su primera respuesta."
+                first_reply_time_steady: "No hay cambios significativos en el tiempo hasta la primera respuesta."
+              cta:
+                unanswered: "Echa un vistazo a los temas sin respuesta para ver cuáles puedes atender."
+                in_progress: "Echa un vistazo a los temas en curso para ver si hay respuestas que deberían marcarse como solución."
+                in_progress_and_unanswered: "Revisa los temas en curso y sin respuesta para asegurarte de que los miembros reciben respuestas a tiempo."
+            kpi:
+              resolution_rate:
+                label: "Tasa de resolución"
+                tooltip: "El porcentaje de temas de soporte abiertos que se han resuelto."
+              staff_involvement:
+                label: "Participación del personal"
+                tooltip: "El porcentaje de temas de soporte abiertos en los que un miembro del personal publicó la primera respuesta."
+              avg_first_reply:
+                label: "Media de primera respuesta"
+                tooltip: "El tiempo medio entre la publicación de un tema de soporte y la recepción de su primera respuesta."
+            outcomes:
+              title: "Resultados de los temas"
+              resolved:
+                label: "Resueltos"
+                tooltip: "El número de temas marcados como resueltos."
+              in_progress:
+                label: "En curso"
+                tooltip: "El número de temas con al menos una respuesta."
+              unanswered:
+                label: "Sin respuesta"
+                tooltip: "El número de temas sin respuestas."
+            answerers:
+              title: "¿Quién responde?"
+              empty: "No hay respuestas en este periodo."
+              staff: "Personal"
+              leader: "Líderes"
+              regular: "Habituales"
+              member: "Miembros"
+              basic: "Básico"
+            response_time:
+              title: "Distribución del tiempo de respuesta"
+              buckets:
+                lt_1h: "< 1 hora"
+                "1_4h": "1–4 horas"
+                "4_24h": "4–24 horas"
+                gt_24h: "> 24 horas"
+              trend:
+                faster: "%{duration} más rápido"
+                slower: "%{duration} más lento"
+                tooltip: "La tendencia del tiempo medio de respuesta."
+  js:
+    discourse_workflows:
+      node_unavailable:
+        requires_solved: "Requiere que el plugin Solved esté activado"
+      nodes:
+        "trigger:solution_changed": "Solución cambiada"
+      node_descriptions:
+        "trigger:solution_changed": "Se activa cuando se acepta una respuesta como solución o se retira su aceptación"
+      solution_changed:
+        changes: "Cambios"
+        changes_description: "Deja en blanco para que coincida con cualquier cambio."
+        changes_accepted: "Aceptada"
+        changes_removed: "Eliminado"
+        changes_placeholder: "Cualquier cambio"
+        tag_names: "Etiquetas"
+        tag_names_description: "Activar solo para temas que tengan al menos una de estas etiquetas"
+    notifications:
+      alt:
+        solved:
+          accepted_notification: "aceptado"
+          topic_solved_notification: "solucionado"
+    solutions: "Soluciones"
+    solved:
+      title: "Solucionado"
+      notify_on_solved: "Recibir notificaciones cuando se resuelva un tema que estoy siguiendo o vigilando. Solo se aplica a temas de categorías que permiten soluciones."
+      allow_accepted_answers: "Permitir al propietario del tema y al staff marcar una respuesta como la solución"
+      solved_topics_auto_close_hours: "Cierre automático del tema (n) horas después de la última respuesta una vez que el tema se haya marcado como solucionado."
+      notify_on_staff_accept_solved: "Notificar al creador del tema cuando el personal marque una solución"
+      empty_box_on_unsolved: "Mostrar el estado de tema sin resolver en la lista de temas para los temas compatibles"
+      accept_answer: "Seleccionar si esta respuesta resuelve el problema"
+      accepted_description: "Esta es la solución aceptada para este tema"
+      has_no_accepted_answer: "Este tema no tiene una solución"
+      unaccept_answer: "Deseleccionar si esta respuesta ya no resuelve el problema"
+      accepted_answer: "Solución"
+      solution: "Solución"
+      solution_summary:
+        one: "solución"
+        other: "soluciones"
+      accepted_answer_solver_info: "por %{user} en %{post}"
+      accepted_answer_post_number: "publicación %{post_number}"
+      accepted_notification: "<p><span>%{username}</span> %{description}</p>"
+      topic_status_filter:
+        all: "todos"
+        solved: "solucionado"
+        unsolved: "sin solución"
+      no_solved_topics_title: "Todavía no has resuelto ningún tema"
+      no_solved_topics_title_others: "%{username} no ha resuelto ningún tema todavía"
+      no_solved_topics_body: "Cuando proporcionas una respuesta útil a un tema, el propietario del tema o el personal pueden seleccionar tu respuesta como la solución."
+      marked_solved_by: "aceptado por %{user}"
+      confirm_move_solution_title: "Mover publicación de solución"
+      confirm_move_solution:
+        one: "La publicación que has seleccionado está marcada como solución para este tema. Si la mueves, el tema se actualizará a sin resolver."
+        other: "Una de las publicaciones que has seleccionado está marcada como solución para este tema. Si la mueves, el tema se actualizará a sin resolver."
+      move_post_confirm:
+        one: "Mover publicación"
+        other: "Mover publicaciones"
+      move_post_cancel: "Cancelar"
+      dont_show_again: "De acuerdo, no volver a mostrar"
+      confirm_solved_removal_title: "La solución se eliminará"
+      confirm_solved_removal: "Este cambio desactivará las soluciones para este tema y eliminará la solución aceptada."
+      confirm_solved_removal_confirm: "Confirmar"
+      confirm_solved_removal_cancel: "Cancelar"
+      confirm_bulk_solved_removal_title: "Las soluciones se eliminarán"
+      confirm_bulk_solved_removal:
+        one: "%{count} de los temas seleccionados tiene una solución aceptada. Si lo mueves a esta categoría, se desactivarán las soluciones en él y se eliminará la solución aceptada."
+        other: "%{count} de los temas seleccionados tienen soluciones aceptadas. Si los mueves a esta categoría, se desactivarán las soluciones en ellos y se eliminarán sus soluciones aceptadas."
+      shared_issue:
+        label: "A mí también"
+        label_with_count: "%{label} (%{count})"
+        title: "Yo también tengo este problema"
+        author_title: "Has creado este tema"
+        closed_title: "Este tema está cerrado"
+        archived_title: "Este tema está archivado"
+      no_answer:
+        title: '¿Se ha respondido a tu pregunta?'
+        description: "Destaca la respuesta y ayuda a los demás utilizando el botón de solución que hay debajo de la respuesta correcta."
+      topic_solved_notification: "<p><span>%{username}</span> %{description}</p>"
+      notification:
+        title: "tu publicación se ha marcado como solución"
+        topic_solved_title: "Tema resuelto"
+      topic_notifications:
+        tracking:
+          description: "Recibirás una notificación si alguien menciona tu @nombre, te responde o cuando el tema se resuelva. Se mostrará un recuento de las respuestas nuevas de este tema."
+        watching:
+          description: "Recibirás una notificación de cada respuesta nueva de este tema y cuando el tema se resuelva. Se mostrará un recuento de las respuestas nuevas de este tema."
+      category_type_support:
+        title: "Soporte"
+    topic_statuses:
+      solved:
+        help: "Este tema tiene una solución"
+    search:
+      advanced:
+        statuses:
+          solved: "están resueltos"
+          unsolved: "están sin resolver"
+    admin:
+      reports:
+        related_items:
+          solved_topics:
+            title: "Temas solucionados"
+            description: "Temas marcados como solucionados entre el %{startDate} y el %{endDate}, los más recientes primero."
+          labels:
+            topic: "Tema"
+            solved_by: "Solucionado por"
+            category: "Categoría"
+          table_summary:
+            solved_topics_title: "Temas solucionados el %{date}"
+      web_hooks:
+        solved_event:
+          group_name: "Evento resuelto"
+          accepted_solution: "Cuando un usuario marca una publicación como la respuesta aceptada"
+          unaccepted_solution: "Cuando un usuario marca una publicación como la respuesta no aceptada"
+      api:
+        scopes:
+          descriptions:
+            solved:
+              answer: Aceptar/No aceptar una solución.
+    discourse_automation:
+      triggerables:
+        first_accepted_solution:
+          max_trust_level:
+            tl1: < NC1
+            tl2: < NC2
+            tl3: < NC3
+            tl4: < NC4
+            any: Cualquiera
+          fields:
+            maximum_trust_level:
+              label: Nivel de confianza
+              description: Los usuarios bajo este Nivel de confianza activarán esta automatización

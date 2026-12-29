@@ -1,0 +1,317 @@
+# frozen_string_literal: true
+
+describe "Edit AI post image captions" do
+  fab!(:admin) { Fabricate(:admin, composition_mode: UserOption.composition_mode_types[:markdown]) }
+  fab!(:first_cat_upload) { create_image_upload("100x100.jpg", "first-cat.jpg") }
+  fab!(:second_cat_upload) do
+    create_image_upload("An image of discobot in action.png", "second-cat.png")
+  end
+
+  fab!(:caption_model) { Fabricate(:fake_model, vision_enabled: true) }
+
+  fab!(:cat_topic) { Fabricate(:topic, title: "A topic about cats", user: admin, locale: "en") }
+
+  fab!(:first_post) do
+    Fabricate(
+      :post,
+      topic: cat_topic,
+      user: admin,
+      post_number: 1,
+      locale: "en",
+      raw: "No image in this post",
+    ).tap { |post| prepare_post(post) }
+  end
+
+  fab!(:second_post) do
+    Fabricate(
+      :post,
+      topic: cat_topic,
+      user: admin,
+      post_number: 2,
+      locale: "en",
+      raw:
+        "Two cats here\n\n" \
+          "![first cat|200x200](#{first_cat_upload.short_url})\n\n" \
+          "![second cat|200x200](#{second_cat_upload.short_url})",
+    ).tap { |post| prepare_post(post, image_upload: first_cat_upload) }
+  end
+
+  fab!(:third_post) do
+    Fabricate(
+      :post,
+      topic: cat_topic,
+      user: admin,
+      post_number: 3,
+      locale: "en",
+      raw: "The same second cat\n\n![second cat again|200x200](#{second_cat_upload.short_url})",
+    ).tap { |post| prepare_post(post, image_upload: second_cat_upload) }
+  end
+
+  let(:topic_page) { PageObjects::Pages::Topic.new }
+  let(:composer) { PageObjects::Components::Composer.new }
+  let(:edit_localized_post_dialog) { PageObjects::Components::Dialog.new }
+  let(:translation_preview) { PageObjects::Components::DEditorOriginalTranslationPreview.new }
+  let(:captions) { PageObjects::Components::AiPostImageCaptions.new }
+
+  let(:first_cat_caption) { "An old caption for the first cat" }
+  let(:second_cat_caption) { "An old caption for the shared second cat" }
+  let(:edited_second_cat_caption) { "An edited caption for only the second post cat" }
+  let(:japanese_first_cat_caption) { "一匹目の猫の古い説明" }
+  let(:japanese_second_cat_caption) { "共有された二匹目の猫の古い説明" }
+
+  before do
+    enable_current_plugin
+    SiteSetting.default_locale = "en"
+    SiteSetting.content_localization_enabled = false
+    configure_valid_caption_agent
+    SiteSetting.ai_post_image_captions_enabled = true
+    SearchIndexer.enable
+    Jobs.run_immediately!
+  end
+
+  it "lets the user edit one reused cat caption", :aggregate_failures do
+    seed_english_descriptions
+
+    sign_in(admin)
+    topic_page.visit_topic(cat_topic)
+
+    expect(captions).to have_post_image_count(first_post, count: 0)
+    expect(captions).to have_post_image_count(second_post, count: 2)
+    expect(captions).to have_post_image_count(third_post, count: 1)
+    expect(captions).to have_image_caption(second_post, image: 2, description: second_cat_caption)
+    expect(captions).to have_image_caption(third_post, image: 1, description: second_cat_caption)
+
+    edit_post_in_composer
+    expect(composer).to have_markdown_editor_active
+    expect(captions).to have_preview_caption_buttons(count: 2)
+
+    captions.edit_preview_image_caption(alt: "second cat", description: edited_second_cat_caption)
+    composer.close
+    expect(composer).to be_closed
+
+    topic_page.visit_topic(cat_topic)
+
+    expect(captions).to have_image_caption(
+      second_post,
+      image: 2,
+      description: edited_second_cat_caption,
+    )
+    expect(captions).to have_image_caption(third_post, image: 1, description: second_cat_caption)
+  end
+
+  it "keeps rich-text alt edits in the draft and saves AI edits separately" do
+    seed_english_descriptions
+    admin.user_option.update!(composition_mode: UserOption.composition_mode_types[:rich])
+    sign_in(admin)
+    topic_page.visit_topic(cat_topic)
+    edit_post_in_composer
+    expect(composer).to have_rich_editor_active
+
+    captions.select_rich_image(alt: "second cat", upload: second_cat_upload)
+    expect(captions).to have_rich_image_toolbar
+    captions.zoom_out_rich_image
+    expect(captions).to have_rich_image(alt: "second cat", scale: 75)
+    captions.open_rich_image_descriptions(alt: "second cat")
+    expect(captions).to have_descriptions(alt: "second cat", description: second_cat_caption)
+    captions.fill_in_alt_text("A new second cat alt text")
+    captions.fill_in_description(edited_second_cat_caption)
+    captions.apply_descriptions
+
+    expect(captions).to have_rich_image(alt: "A new second cat alt text")
+    expect(captions).to have_post_image_with_alt(second_post, alt: "second cat")
+
+    captions.open_rich_image_descriptions(alt: "A new second cat alt text")
+    expect(captions).to have_descriptions(description: edited_second_cat_caption)
+    captions.cancel_descriptions
+
+    composer.submit
+    expect(composer).to be_closed
+    topic_page.visit_topic(cat_topic)
+    expect(captions).to have_post_image_with_alt(second_post, alt: "A new second cat alt text")
+    expect(captions).to have_image_caption(
+      second_post,
+      image: 2,
+      description: edited_second_cat_caption,
+    )
+  end
+
+  it "explains the pending state and keeps Markdown resize and remove actions inline" do
+    sign_in(admin)
+    topic_page.visit_topic(cat_topic)
+    edit_post_in_composer
+    expect(composer).to have_markdown_editor_active
+
+    composer.toggle_rich_editor
+    expect(captions).to have_rich_image(alt: "first cat")
+    composer.toggle_rich_editor
+
+    expect(captions).to have_preview_image_controls(alt: "first cat")
+    captions.open_preview_image_descriptions(alt: "first cat")
+    expect(captions).to have_pending_description
+    captions.fill_in_alt_text("Draft cat description")
+    captions.apply_descriptions
+
+    expect(captions).to have_preview_image(alt: "Draft cat description")
+    captions.resize_preview_image(alt: "Draft cat description", scale: 75)
+    expect(captions).to have_preview_image(alt: "Draft cat description", scale: 75)
+
+    captions.remove_preview_image(alt: "Draft cat description")
+    expect(captions).to have_no_preview_image(alt: "Draft cat description")
+    expect(captions).to have_preview_image(alt: "second cat")
+  end
+
+  it "keeps the original controls in both editors when AI captions are disabled" do
+    SiteSetting.ai_post_image_captions_enabled = false
+    sign_in(admin)
+    topic_page.visit_topic(cat_topic)
+    edit_post_in_composer
+    expect(composer).to have_markdown_editor_active
+
+    expect(captions).to have_original_preview_alt_text_controls(count: 2)
+
+    composer.toggle_rich_editor
+    captions.select_rich_image(alt: "first cat", upload: first_cat_upload)
+    expect(captions).to have_original_rich_image_controls(alt: "first cat")
+  end
+
+  it "shows, edits, and falls back from locale-specific image captions", :aggregate_failures do
+    SiteSetting.allowed_user_locales = "all"
+    SiteSetting.content_localization_enabled = true
+    SiteSetting.content_localization_allowed_groups = Group::AUTO_GROUPS[:admins]
+    SiteSetting.content_localization_supported_locales = "en|ja"
+    admin.update!(locale: "ja")
+    admin.user_option.update!(automatically_translate: true)
+    Fabricate(:topic_localization, topic: cat_topic, locale: "ja", fancy_title: "猫についての話題")
+    create_japanese_localization(second_post)
+    seed_english_descriptions
+    seed_image_caption(second_post, first_cat_upload, japanese_first_cat_caption, locale: "ja")
+    seed_image_caption(second_post, second_cat_upload, japanese_second_cat_caption, locale: "ja")
+    process_description_cooked(post_id: second_post.id, locale: "ja")
+
+    sign_in(admin)
+    topic_page.visit_topic(cat_topic)
+
+    expect(captions).to have_image_caption(
+      second_post,
+      image: 2,
+      description: japanese_second_cat_caption,
+    )
+
+    topic_page.expand_post_actions(second_post)
+    topic_page.click_post_action_button(second_post, :edit)
+    expect(edit_localized_post_dialog).to be_open
+    edit_localized_post_dialog.click_no
+    expect(composer).to be_opened
+
+    translation_preview.click_translation_tab
+    expect(translation_preview).to have_rendered_preview_image(alt: "二匹目の猫")
+    expect(captions).to have_preview_caption_buttons(count: 2, translated: true)
+
+    edited_japanese_caption = "翻訳された二匹目の猫だけの新しい説明"
+    captions.edit_preview_image_caption(
+      alt: "二匹目の猫",
+      description: edited_japanese_caption,
+      translated: true,
+    )
+    composer.close
+    expect(composer).to be_closed
+
+    topic_page.visit_topic(cat_topic)
+
+    expect(captions).to have_image_caption(
+      second_post,
+      image: 2,
+      description: edited_japanese_caption,
+    )
+
+    admin.user_option.update!(automatically_translate: false)
+    topic_page.visit_topic(cat_topic)
+
+    expect(captions).to have_image_caption(second_post, image: 2, description: second_cat_caption)
+  end
+
+  def edit_post_in_composer
+    topic_page.expand_post_actions(second_post)
+    topic_page.click_post_action_button(second_post, :edit)
+    expect(composer).to be_opened
+  end
+
+  def create_image_upload(filename, original_filename)
+    UploadCreator.new(
+      file_from_fixtures(
+        filename,
+        "images",
+        Rails.root.join("plugins/discourse-ai/spec/fixtures").to_s,
+      ),
+      original_filename,
+    ).create_for(Discourse.system_user.id)
+  end
+
+  def prepare_post(post, image_upload: nil)
+    post.update_column(:cooked, post.cook(post.raw, topic_id: post.topic_id))
+    post.link_post_uploads
+    post.update_column(:image_upload_id, image_upload.id) if image_upload
+  end
+
+  def configure_valid_caption_agent
+    SiteSetting.ai_default_llm_model = caption_model.id
+    caption_agent =
+      AiAgent.find_by(id: SiteSetting.ai_image_caption_agent.to_i) ||
+        Fabricate(:ai_agent, id: SiteSetting.ai_image_caption_agent.to_i)
+    caption_agent.update!(enabled: true, vision_enabled: true, default_llm_id: caption_model.id)
+  end
+
+  def seed_english_descriptions
+    seed_image_caption(second_post, first_cat_upload, first_cat_caption)
+    seed_image_caption(second_post, second_cat_upload, second_cat_caption)
+    seed_image_caption(third_post, second_cat_upload, second_cat_caption)
+
+    process_description_cooked(post_id: second_post.id, locale: "en")
+    process_description_cooked(post_id: third_post.id, locale: "en")
+  end
+
+  def seed_image_caption(post, upload, description, locale: "en")
+    AiPostImageCaption.create!(
+      post_id: post.id,
+      upload_id: upload.id,
+      base62_sha1: upload.base62_sha1,
+      locale: locale,
+      description: description,
+      attempts: 0,
+    )
+  end
+
+  def create_japanese_localization(post)
+    raw =
+      "翻訳された猫の投稿\n\n" \
+        "![一匹目の猫|200x200](#{first_cat_upload.short_url})\n\n" \
+        "![二匹目の猫|200x200](#{second_cat_upload.short_url})"
+
+    Fabricate(
+      :post_localization,
+      post: post,
+      locale: "ja",
+      raw: raw,
+      cooked: post.cook(raw, topic_id: post.topic_id),
+    )
+  end
+
+  def process_description_cooked(post_id:, locale:)
+    post = Post.find(post_id)
+    locale = locale.presence || DiscourseAi::PostImageCaptions.original_locale(post)
+
+    if locale == DiscourseAi::PostImageCaptions.original_locale(post)
+      Jobs::ProcessPost.new.execute(post_id: post.id, bypass_bump: true)
+    else
+      PostLocalization
+        .where(post_id: post.id, locale: locale)
+        .pluck(:id)
+        .each do |post_localization_id|
+          Jobs::ProcessLocalizedCooked.new.execute(
+            post_localization_id: post_localization_id,
+            recook: true,
+          )
+        end
+    end
+  end
+end

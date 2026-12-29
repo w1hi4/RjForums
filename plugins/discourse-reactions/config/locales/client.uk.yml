@@ -1,0 +1,78 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+uk:
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          discourse_reactions: "Реакції Discourse"
+  js:
+    discourse_reactions:
+      reactions_title: "Реакції"
+      reaction:
+        forbidden: "Ви не маєте права реагувати або змінювати свою реакцію на цей пост."
+      picker:
+        react_with: "Відреагувати на цей пост: %{reaction}"
+        cant_remove_reaction: "Ви більше не можете видалити вашу реакцію"
+        remove_reaction: "Видалити цю реакцію %{reaction}"
+      users_popup:
+        all: "Всі"
+        title:
+          one: "%{count} Реакція"
+          few: "%{count} Реакції"
+          many: "%{count} Реакцій"
+          other: "%{count} Реакцій"
+      counter:
+        aria_label:
+          one: "%{count} реакція"
+          few: "%{count} реакції"
+          many: "%{count} реакцій"
+          other: "%{count} реакцій"
+      main_reaction:
+        add: "Мені подобається цей допис"
+        remove: "Видалити цей лайк"
+        cant_remove: "Ви більше не можете видалити свій лайк"
+        unauthenticated: "Будь ласка, зареєструйтесь або увійдіть, щоб поставити лайк цій публікації"
+    discourse_workflows:
+      node_unavailable:
+        requires_reactions: "Потрібно, щоб плагін Reactions був увімкнений"
+      nodes:
+        "action:post_reaction": "Відповісти на допис"
+        "trigger:post_reaction_changed": "Змінено реакцію на допис"
+      node_descriptions:
+        "action:post_reaction": "Додати або прибрати реакцію до публікації"
+        "trigger:post_reaction_changed": "Спрацьовує, коли реакція на публікацію додається, замінюється або видаляється. Користувач – це автор; актор – той, хто відреагував."
+        "trigger:post_reaction_changed_v1": "Спрацьовує, коли реакція на публікацію додається, замінюється або видаляється. Користувачем вважається той, хто відреагував, а не автор."
+      post_reaction:
+        operations:
+          add: "Додати реакцію"
+          remove: "Видалити реакцію"
+        reaction: "Реакція"
+        if_exists: "Якщо користувач вже відреагував"
+        if_exists_description: "Користувачі можуть мати лише одну реакцію на публікацію"
+        if_exists_keep: "Зберігайте їхню реакцію"
+        if_exists_replace: "Замінити їхню реакцію"
+      post_reaction_changed:
+        changes_added: "Додано"
+        changes_replaced: "Замінено"
+        changes_removed: "Вилучені"
+        reaction: "Реакція"
+        reaction_description: "Спрацьовувати лише тоді, коли цю реакцію додано, замінено або видалено. Залиште поле порожнім, щоб відповідати будь-якій реакції."
+    notifications:
+      reaction_1_user_multiple_posts:
+        one: "відреагував(-ла) на %{count} ваш допис"
+        few: "відреагував(-ла) на %{count} ваші дописи"
+        many: "відреагував(-ла) на %{count} ваших дописів"
+        other: "відреагував(-ла) на %{count} ваших дописів"
+      reaction_2_users: "%{username}, %{username2}"
+      reaction_multiple_users:
+        one: "%{username} і ще %{count}"
+        few: "%{username} та %{count} інших"
+        many: "%{username} та %{count} інших"
+        other: "%{username} та %{count} інших"
+      titles:
+        reaction: "нова реакція"

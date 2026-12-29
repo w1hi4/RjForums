@@ -1,0 +1,19 @@
+.d-date-time-input {
+  display: flex;
+  box-sizing: border-box;
+  position: relative;
+
+  .date-picker {
+    max-width: unset;
+  }
+
+  .d-date-time-input {
+    margin-left: auto;
+    flex: 1 1 auto;
+  }
+
+  .d-date-input + .time-input,
+  .time-input + .d-date-input {
+    margin-left: 1px;
+  }
+}

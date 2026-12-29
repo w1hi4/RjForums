@@ -1,0 +1,134 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+fr:
+  site_settings:
+    data_explorer_enabled: "Activer Data Explorer"
+    data_explorer_ai_queries_enabled: "Activer la génération de requêtes par l'IA dans Data Explorer"
+  discourse_ai:
+    ai_bot:
+      agents:
+        ai_query_generator:
+          name: "Générateur de requêtes pour Data Explorer"
+          description: "Génère des requêtes SQL pour Data Explorer à partir d'instructions en langage naturel"
+      tool_help:
+        find_queries: "Recherche des requêtes Data Explorer existantes susceptibles de servir d'exemples utiles"
+        run_sql: "Exécute une requête SQL et renvoie les résultats"
+        submit_query: "Envoie la requête générée finale"
+      tool_summary:
+        find_queries: "Recherche de requêtes d'exemple"
+        run_sql: "Exécution de la requête SQL"
+        submit_query: "Envoi de la requête générée"
+      tool_description:
+        find_queries: "Requêtes d'exemple trouvées pour %{search}"
+        run_sql: "Requête SQL exécutée"
+        submit_query: "Requête générée %{name} envoyée"
+    tools:
+      catalog_names:
+        get_query: "Obtenir une requête Data Explorer"
+        run_query: "Exécuter une requête Data Explorer"
+        create_query: "Créer une requête Data Explorer"
+        update_query: "Mettre à jour une requête Data Explorer"
+        delete_query: "Supprimer une requête Data Explorer"
+  discourse_data_explorer:
+    admin_assistant:
+      generating: "Génération et test d'une requête"
+      not_allowed: "Seuls les administrateurs peuvent générer des requêtes Data Explorer."
+      invalid_request: "La demande de requête est vide ou trop longue. Veuillez fournir une description plus courte."
+      generation_failed: "La requête n'a pas pu être générée. Réessayez ou précisez votre demande."
+      unavailable_prompt: "La génération de requêtes Data Explorer n'est pas disponible dans cette conversation. Raison : %{reason} Lorsqu'un administrateur vous demande d'écrire une requête Data Explorer, indiquez-lui cette raison. Ne vous contentez pas de dire qu'il vous manque un outil et ne le renvoyez pas vers Data Explorer sans expliquer pourquoi."
+      availability:
+        available: "La génération de requêtes Data Explorer est disponible. L'enregistrement nécessite une approbation explicite."
+        restricted: "La génération de requêtes Data Explorer n'est pas disponible sur ce site."
+        disabled: "Data Explorer ou Discourse AI est désactivé. Un administrateur doit activer les extensions requises avant de pouvoir générer des requêtes."
+        generation_disabled: "La génération de requêtes par IA est désactivée. Un administrateur doit l'activer avant de pouvoir générer des requêtes via le chat."
+        unconfigured: "Le modèle d'IA de génération de requêtes de Data Explorer n'est pas configuré ou n'est pas utilisable."
+    agent_tools:
+      not_allowed: "Vous n'êtes pas autorisé à effectuer cette action sur les requêtes Data Explorer."
+      approval_required: "La modification d'une requête Data Explorer nécessite l'approbation d'une personne."
+      database_error: "Data Explorer n'a pas pu effectuer cette opération en raison d'une erreur de base de données."
+      no_groups: "Aucun (supprime l'accès des groupes)"
+      legacy_request: "Cette demande a été faite avant une mise à jour de Data Explorer et ne peut pas être enregistrée. Rejetez-la et posez à nouveau la question à l'assistant."
+      discourse_get_query:
+        help: "Lire une requête Data Explorer enregistrée"
+        summary: "Lire une requête Data Explorer"
+      discourse_run_query:
+        help: "Exécuter une requête Data Explorer enregistrée"
+        summary: "A exécuté une requête Data Explorer"
+      discourse_create_query:
+        help: "Enregistrer une nouvelle requête Data Explorer"
+        summary: "Enregistrer cette requête Data Explorer ?"
+      discourse_update_query:
+        help: "Modifier une requête Data Explorer enregistrée"
+        summary: "Modifier cette requête Data Explorer ?"
+      discourse_delete_query:
+        help: "Supprimer une requête Data Explorer enregistrée"
+        summary: "Supprimer cette requête Data Explorer ?"
+    mcp:
+      query_failed: "La requête n'a pas pu être exécutée : %{message}"
+      query_not_found: "Requête introuvable"
+      groups_not_found: "Un ou plusieurs groupes n'existent pas."
+      no_changes: "Indiquez au moins un champ de la requête à mettre à jour."
+      invalid_fields: "Les champs de la requête ne peuvent pas contenir de caractères nuls. Le nom et le SQL ne doivent pas être vides."
+    ai:
+      error_agent_not_configured: "L'agent d'IA n'est pas configuré. Vérifiez les paramètres des fonctionnalités d'IA."
+      error_no_sql_returned: "L'IA n'a pas renvoyé de requête SQL valide. Réessayez ou rédigez la requête manuellement."
+    errors:
+      query_execution_failed: "Impossible d'exécuter la requête."
+      tags_contain_comma: "ne peuvent pas contenir de virgules"
+      tags_exceed_count: "sont limitées à %{max} par requête, sans compter les étiquettes automatiques"
+      tags_exceed_length: "sont limitées à %{max} caractères chacune"
+      tags_include_custom_tag: "ne peuvent pas inclure l'étiquette custom, qui est réservée aux requêtes créées par les utilisateurs"
+      tags_include_default_tag: "ne peuvent pas inclure l'étiquette default, qui est réservée aux requêtes système"
+      tool_not_allowed: "Vous ne pouvez pas utiliser cet outil."
+    discourse_workflows:
+      sql_action:
+        no_query_selected: "Aucune requête sélectionnée."
+        no_sql_provided: "Aucune requête SQL fournie."
+  discourse_automation:
+    scriptables:
+      recurring_data_explorer_result_pm:
+        title: Planifier un MP avec les résultats de l'explorateur de données
+        description: Recevez des rapports planifiés dans vos messages
+        no_csv_allowed: "Lors de l'utilisation du champ `attach_csv`, `csv` doit être ajouté à la liste des extensions autorisées dans les paramètres du site."
+      recurring_data_explorer_result_topic:
+        title: Planifier une publication dans un sujet avec les résultats de l'explorateur de données
+        description: Recevoir des rapports planifiés sur un sujet spécifique
+  data_explorer:
+    admin_dashboard_label: "Explorateur de données"
+    report_generator:
+      private_message:
+        title: "Rapport planifié pour %{query_name}"
+        body: |
+          Bonjour %{recipient_name},
+
+          Votre rapport Data Explorer est prêt.
+
+          Nom de la requête :
+          %{query_name}
+
+          Voici les résultats :
+          %{table}
+
+          <a href='%{base_url}/admin/plugins/discourse-data-explorer/queries/%{query_id}'>Afficher la requête dans Data Explorer</a>
+
+          Rapport créé le %{created_at} (%{timezone})
+      post:
+        body: |
+          ### Rapport planifié pour %{query_name}
+
+          Voici les résultats :
+          %{table}
+
+          <a href='%{base_url}/admin/plugins/discourse-data-explorer/queries/%{query_id}'>Afficher la requête dans Data Explorer</a>
+
+          Rapport créé le %{created_at} (%{timezone})
+      upload_appendix: "Annexe : [%{filename}|pièce jointe](%{short_url})"
+  mcp:
+    oauth:
+      scopes:
+        mcp_data_explorer_read: "Voir et exécuter des requêtes Data Explorer"
+        mcp_data_explorer_write: "Créer, modifier et supprimer des requêtes Data Explorer"

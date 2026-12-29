@@ -1,0 +1,10 @@
+.form-kit__field-custom {
+  .form-kit__control-custom {
+    width: 100%;
+  }
+
+  // A menu or tooltip rendered in place sizes itself.
+  .form-kit__control-custom > :not(.fk-d-menu, .fk-d-tooltip__content) {
+    width: 100% !important;
+  }
+}

@@ -1,0 +1,84 @@
+@use "lib/viewport";
+
+.form-kit__control-color {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.form-kit__control-color-input {
+  --color-button-height: var(--space-9);
+  --color-button-width: var(--space-9);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.form-kit__control-color-swatches-btn {
+  width: var(--color-button-width);
+  height: var(--color-button-height);
+}
+
+.form-kit__control-color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em;
+
+  @include viewport.from(sm) {
+    // 10 swatches per row on larger screens
+    max-width: calc((var(--space) * 9) + (var(--space-5) * 10));
+  }
+
+  &-label {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .color-swatches-menu-content & {
+    padding: var(--space-2);
+  }
+}
+
+// The control can sit in a modal, or in a menu raised above one.
+.fk-d-menu.color-swatches-menu-content {
+  z-index: z("modal", "dialog");
+}
+
+// The mobile sheet opens from inside such a menu, so it must cover it.
+.fk-d-menu-modal.color-swatches-menu-content {
+  z-index: calc(z("modal", "dialog") + 1);
+}
+
+.color-swatches-menu-content {
+  .fk-d-menu__inner-content {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.form-kit__control-color-swatch {
+  width: var(--space-5);
+  height: var(--space-5);
+  padding: 0;
+  border: 1px solid var(--primary-medium);
+  border-radius: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}

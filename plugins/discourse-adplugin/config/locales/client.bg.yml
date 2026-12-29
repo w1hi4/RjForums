@@ -1,0 +1,27 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+bg:
+  admin_js:
+    admin:
+      adplugin:
+        house_ads:
+          new: "Нов"
+          settings: "Настройки"
+          save: "Запазване"
+          delete: "Изтрий"
+          html: "HTML"
+          categories: "Категории"
+          groups: "Групи"
+          preview: "Преглед"
+          name: "Име"
+          edit: "Редактирай"
+          tabs:
+            settings: "Настройки"
+        dfp_settings:
+          category: "Категория"
+          not_set: "Не е зададено"
+          save: "Запазване"

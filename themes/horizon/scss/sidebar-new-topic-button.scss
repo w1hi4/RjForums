@@ -1,0 +1,49 @@
+@use "lib/viewport";
+
+.has-ai-conversations-sidebar {
+  .sidebar-new-topic-button__wrapper {
+    display: none;
+  }
+}
+
+.sidebar-new-topic-button {
+  flex: 1 1 auto;
+
+  &__wrapper {
+    box-sizing: border-box;
+    margin: var(--space-1) var(--space-1) 0 var(--space-1);
+    position: relative;
+
+    @include viewport.from(lg) {
+      &:not(:hover, :focus-visible) {
+        &::after {
+          content: "";
+          width: 100%;
+          height: var(--space-4);
+          position: absolute;
+          bottom: calc(var(--space-4) * -1);
+          background: linear-gradient(
+            to top,
+            transparent 0,
+            var(--background-color) 100%
+          );
+          z-index: 1;
+        }
+      }
+    }
+
+    .d-combo-button-menu {
+      --d-combo-button-divider-color: var(--background-color);
+    }
+  }
+}
+
+li.sidebar-section-link-wrapper[data-list-item-name="New Topic"] {
+  display: none;
+}
+
+.has-full-page-chat {
+  .sidebar-new-topic-button__wrapper {
+    display: none;
+  }
+}

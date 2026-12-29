@@ -1,0 +1,22 @@
+import Component from "@glimmer/component";
+import { action } from "@ember/object";
+import DButton from "discourse/ui-kit/d-button";
+
+export default class PlaceholdersList extends Component {
+  <template>
+    <div class="placeholders-list">
+      {{#each @placeholders as |placeholder|}}
+        <DButton
+          class="placeholder-item"
+          @action={{fn this.copyPlaceholder placeholder}}
+          @translatedLabel={{placeholder}}
+        />
+      {{/each}}
+    </div>
+  </template>
+
+  @action
+  copyPlaceholder(placeholder) {
+    this.args.onCopy(`${this.args.currentValue || ""}{{${placeholder}}}`);
+  }
+}

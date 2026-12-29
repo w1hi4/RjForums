@@ -1,0 +1,91 @@
+@use "lib/viewport";
+
+.select-kit {
+  &.combo-box {
+    &.tag-drop {
+      min-width: auto;
+
+      .tag-drop-header,
+      .selected-name {
+        color: var(--primary-high);
+      }
+
+      @include viewport.until(sm) {
+        .tag-drop-header {
+          font-size: var(--font-0);
+
+          .d-icon {
+            font-size: var(--font-0);
+          }
+        }
+      }
+
+      .select-kit-row {
+        &[data-value="all-tags"],
+        &[data-value="no-tags"] {
+          color: var(--tertiary);
+          font-weight: 700;
+        }
+
+        @include viewport.until(sm) {
+          font-weight: normal;
+        }
+      }
+
+      .angle-icon {
+        color: var(--primary-high);
+      }
+
+      &.has-selection {
+        .tag-drop-header {
+          color: var(--d-nav-border-color--active);
+          border-color: var(--d-nav-border-color--active);
+        }
+      }
+    }
+  }
+}
+
+.d-tag-drop {
+  &__selection {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--primary-high);
+  }
+
+  &__shortcut {
+    color: var(--tertiary);
+    font-weight: 700;
+  }
+}
+
+.d-select__content.--kind-select-tag-filter {
+  @include viewport.until(sm) {
+    .d-tag-drop__shortcut {
+      font-weight: normal;
+    }
+  }
+}
+
+.d-select-tag-filter:not(.--multiple) {
+  min-width: auto;
+  color: var(--primary-high);
+
+  :is(.d-select__placeholder, .d-select__caret) {
+    color: var(--primary-high);
+  }
+
+  &.d-select__trigger {
+    &[aria-expanded="true"],
+    &:focus,
+    &:active {
+      @include default-focus;
+    }
+
+    &.--filtering {
+      color: var(--d-nav-border-color--active);
+      border-color: var(--d-nav-border-color--active);
+    }
+  }
+}

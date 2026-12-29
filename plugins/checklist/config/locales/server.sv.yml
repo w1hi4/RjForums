@@ -1,0 +1,13 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+sv:
+  site_settings:
+    checklist_enabled: "Aktivera insticksmodulen checklist?"
+  checklist:
+    checkboxes_changed: "Inlägget har ändrats sedan det lästes in. Ladda om sidan och försök igen."
+    checkbox_locked: "Det går inte att ändra den här punkten i checklistan."
+    revision_failed: "Det gick inte att uppdatera kryssrutan."

@@ -1,0 +1,32 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "suspend_until": {
+      "type": "string",
+      "example": "2121-02-22"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "reason_key": {
+      "type": "string",
+      "description": "Key of a preset reason, for example `combative`. The reason is translated into the recipient’s language and replaces `reason`."
+    },
+    "message": {
+      "type": "string",
+      "description": "Will send an email with this message when present"
+    },
+    "post_action": {
+      "type": "string",
+      "example": "delete"
+    }
+  },
+  "required": [
+    "suspend_until"
+  ],
+  "anyOf": [
+    { "required": ["reason"] },
+    { "required": ["reason_key"] }
+  ]
+}
+

@@ -1,0 +1,22 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+sv:
+  js:
+    github:
+      pr_status:
+        draft: "Utkast"
+        open: "Öppen"
+        approved: "Godkända"
+        merged: "Sammanfogad"
+        closed: "Stängda"
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          discourse_github: "Discourse GitHub"
+  replace_github_link:
+    edit_reason: "Github-länken ersattes med en permanent länk"

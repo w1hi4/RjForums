@@ -1,0 +1,265 @@
+# frozen_string_literal: true
+
+RSpec.describe "Glimmer Header" do
+  let(:header) { PageObjects::Pages::Header.new }
+  let(:login_page) { PageObjects::Pages::Login.new }
+  let(:signup_page) { PageObjects::Pages::Signup.new }
+  let(:user_menu) { PageObjects::Components::UserMenu.new }
+
+  fab!(:current_user, :user)
+  fab!(:topic)
+
+  it "renders anonymous header controls across default, password reset, dropdown menu, and login required states" do
+    visit "/"
+    expect(page).to have_css("header.d-header")
+    expect(page).to have_css("#site-logo")
+    expect(page).to have_css("button.sign-up-button")
+    expect(page).to have_css("button.login-button")
+
+    signup_page.open_from_header
+    expect(signup_page).to be_open
+
+    page.go_back
+    expect(page).to have_current_path("/")
+    expect(page).to have_css("button.sign-up-button")
+    expect(page).to have_css("button.login-button")
+
+    login_page.open_from_header
+    expect(login_page).to be_open
+
+    email_token =
+      current_user.email_tokens.create!(
+        email: current_user.email,
+        scope: EmailToken.scopes[:password_reset],
+      )
+    visit "/u/password-reset/#{email_token.token}"
+    expect(page).not_to have_css("button.login-button")
+    expect(page).not_to have_css("button.sign-up-button")
+    expect(page).not_to have_css(".search-dropdown #search-button")
+
+    SiteSetting.navigation_menu = "header dropdown"
+    visit "/"
+    find("#toggle-hamburger-menu").click
+    expect(page).to have_selector(".panel-body")
+    first_link = find(".panel-body a", match: :first)
+    first_link_href = first_link[:href]
+    focused_element_href = evaluate_script("document.activeElement.href")
+    expect(focused_element_href).to eq(first_link_href)
+
+    SiteSetting.navigation_menu = "sidebar"
+    SiteSetting.login_required = true
+    visit "/"
+    expect(page).to have_css("button.login-button")
+    expect(page).to have_css("button.sign-up-button")
+    expect(page).not_to have_css("#search-button")
+    expect(page).not_to have_css("button.btn-sidebar-toggle")
+  end
+
+  it "updates header height css property, do-not-disturb icon, and logged-in login-required controls" do
+    sign_in(current_user)
+    visit "/"
+    header.resize_element(".d-header", 90)
+    wait_for(timeout: 100) do
+      header.get_computed_style_value(".d-header", "--header-offset") == "90px"
+    end
+    expect(header.get_computed_style_value(".d-header", "--header-offset")).to eq("90px")
+
+    header.resize_element(".d-header", 60)
+    wait_for(timeout: 100) do
+      header.get_computed_style_value(".d-header", "--header-offset") == "60px"
+    end
+    expect(header.get_computed_style_value(".d-header", "--header-offset")).to eq("60px")
+
+    expect(page).to have_no_css(".d-header .do-not-disturb-background")
+
+    current_user.publish_do_not_disturb(ends_at: 1.hour.from_now)
+    try_until_success(reason: "Relies on messagebus updates") do
+      expect(page).to have_css(".d-header .do-not-disturb-background")
+    end
+
+    current_user.publish_do_not_disturb(ends_at: 1.second.from_now)
+    expect(page).to have_no_css(".d-header .do-not-disturb-background")
+
+    SiteSetting.login_required = true
+    Fabricate(:theme_site_setting_with_service, name: "enable_welcome_banner", value: false)
+    visit "/"
+    expect(page).not_to have_css("button.login-button")
+    expect(page).not_to have_css("button.sign-up-button")
+    expect(page).to have_css("#search-button")
+    expect(page).to have_css("button.btn-sidebar-toggle")
+    expect(page).to have_css("#current-user")
+  end
+
+  it "cycles through the reduced menu, selects bookmarks, and dismisses the menu by click or keyboard" do
+    sign_in(current_user)
+    visit "/"
+    user_menu.open
+    expect(page).to have_selector(".user-menu.revamped")
+    find("header.d-header").click
+    expect(page).to have_no_selector(".user-menu.revamped")
+
+    user_menu.open
+    expect(page).to have_selector(".user-menu.revamped")
+    find("##{header.active_element_id}").send_keys(%i[shift tab])
+    expect(page).to have_no_selector(".user-menu.revamped")
+
+    user_menu.open
+    expect(user_menu).to have_focused_tab("all-notifications")
+
+    %w[bookmarks profile all-notifications].each do |tab|
+      user_menu.press_key(:down)
+      expect(user_menu).to have_focused_tab(tab)
+    end
+    %w[profile bookmarks].each do |tab|
+      user_menu.press_key(:up)
+      expect(user_menu).to have_focused_tab(tab)
+    end
+    user_menu.press_key(:enter)
+    expect(user_menu).to have_selected_tab("bookmarks")
+  end
+
+  it "moves focus between user menu tabs with arrow keys for reduced likes and full notification menus" do
+    Fabricate(:notification, user: current_user, notification_type: Notification.types[:liked])
+
+    sign_in(current_user)
+    visit "/"
+    user_menu.open
+    expect(user_menu).to have_focused_tab("all-notifications")
+
+    %w[likes bookmarks profile all-notifications].each do |tab|
+      user_menu.press_key(:down)
+      expect(user_menu).to have_focused_tab(tab)
+    end
+    %w[profile bookmarks].each do |tab|
+      user_menu.press_key(:up)
+      expect(user_menu).to have_focused_tab(tab)
+    end
+    user_menu.press_key(:enter)
+    expect(user_menu).to have_selected_tab("bookmarks")
+
+    %i[replied mentioned edited].each do |type|
+      Fabricate(:notification, user: current_user, notification_type: Notification.types[type])
+    end
+    SiteSetting.enable_user_menu_mentions_tab = true
+
+    visit "/"
+    find(".header-dropdown-toggle.current-user").click
+    expect(header.active_element_id).to eq("user-menu-button-all-notifications")
+
+    find("##{header.active_element_id}").send_keys(:down)
+    expect(header.active_element_id).to eq("user-menu-button-replies")
+
+    find("##{header.active_element_id}").send_keys(:down)
+    expect(header.active_element_id).to eq("user-menu-button-mentions")
+
+    4.times { find("##{header.active_element_id}").send_keys(:down) }
+    expect(header.active_element_id).to eq("user-menu-button-profile")
+
+    find("##{header.active_element_id}").send_keys(:down)
+    expect(header.active_element_id).to eq("user-menu-button-all-notifications")
+
+    find("##{header.active_element_id}").send_keys(:up)
+    expect(header.active_element_id).to eq("user-menu-button-profile")
+  end
+
+  it "prioritizes header notification bubbles from regular notifications to reviewables to personal messages" do
+    Fabricate.times(
+      3,
+      :notification,
+      user: current_user,
+      high_priority: true,
+      read: false,
+      created_at: 8.minutes.ago,
+    )
+
+    sign_in(current_user)
+    visit "/"
+    expect(page).to have_selector(
+      ".header-dropdown-toggle.current-user .badge-notification.unread-notifications",
+      text: "3",
+    )
+    expect(
+      find(".header-dropdown-toggle.current-user .badge-notification.unread-notifications")[:title],
+    ).to eq(I18n.t("js.notifications.tooltip.regular", count: 3))
+    expect(page).not_to have_selector(
+      ".header-dropdown-toggle.current-user .badge-notification.with-icon.new-reviewables",
+    )
+    expect(page).not_to have_selector(
+      ".header-dropdown-toggle.current-user .badge-notification.with-icon.new-pms",
+    )
+
+    current_user.update!(admin: true)
+    Fabricate(:reviewable)
+
+    visit "/"
+    # sidebar navigation (the default) never shows the hamburger reviewables count
+    expect(page).not_to have_selector(".hamburger-dropdown .badge-notification")
+    expect(page).not_to have_selector(
+      ".header-dropdown-toggle.current-user .badge-notification.unread-notifications",
+    )
+    expect(page).to have_selector(
+      ".header-dropdown-toggle.current-user .badge-notification.with-icon.new-reviewables",
+    )
+    expect(page).not_to have_selector(
+      ".header-dropdown-toggle.current-user .badge-notification.with-icon.new-pms",
+    )
+
+    Fabricate(:private_message_notification, user: current_user)
+
+    visit "/"
+    expect(page).not_to have_selector(
+      ".header-dropdown-toggle.current-user .badge-notification.unread-notifications",
+    )
+    expect(page).not_to have_selector(
+      ".header-dropdown-toggle.current-user .badge-notification.with-icon.new-reviewables",
+    )
+    expect(page).to have_selector(
+      ".header-dropdown-toggle.current-user .badge-notification.with-icon.new-pms",
+    )
+    expect(page).to have_css(".d-icon-envelope")
+    expect(
+      find(".header-dropdown-toggle.current-user .badge-notification.with-icon.new-pms")[:title],
+    ).to eq(I18n.t("js.notifications.tooltip.new_message_notification", count: 1))
+  end
+
+  describe "mobile topic-info" do
+    fab!(:topic)
+    fab!(:posts) { Fabricate.times(21, :post, topic: topic) }
+
+    it "shows when navigating directly to a later post with focus outlines and toggles on scroll or jump",
+       mobile: true do
+      topic.update!(category: Fabricate(:category))
+      visit "/t/#{topic.slug}/#{topic.id}/4"
+
+      expect(page).not_to have_css("header.d-header .auth-buttons .login-button") # No header buttons
+      expect(page).to have_css("header.d-header .title-wrapper .topic-link") # Title is shown in header
+
+      page.send_keys(:tab)
+      header.focus_topic_info_link(:title)
+      expect(header).to have_inset_topic_info_focus_outline(:title)
+      header.focus_topic_info_link(:category)
+      expect(header).to have_inset_topic_info_focus_outline(:category)
+
+      visit "/t/#{topic.slug}/#{topic.id}"
+
+      expect(page).to have_css("#topic-title") # Main topic title
+      expect(page).to have_css("header.d-header .auth-buttons .login-button") # header buttons visible when no topic-info in header
+
+      page.execute_script("document.querySelector('#post_4').scrollIntoView()")
+
+      expect(page).not_to have_css("header.d-header .auth-buttons .login-button") # No header buttons
+      expect(page).to have_css("header.d-header .title-wrapper .topic-link") # Title is shown in header
+
+      page.execute_script("window.scrollTo(0, 0)")
+      expect(page).to have_css("#topic-title") # Main topic title
+      expect(page).to have_css("header.d-header .auth-buttons .login-button") # header buttons visible when no topic-info in header
+
+      page.execute_script("Discourse.visit('/t/#{topic.slug}/#{topic.id}/21');")
+
+      expect(page).to have_css("#post_21")
+
+      expect(page).not_to have_css("header.d-header .auth-buttons .login-button") # No header buttons
+      expect(page).to have_css("header.d-header .title-wrapper .topic-link") # Title is shown in header
+    end
+  end
+end

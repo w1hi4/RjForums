@@ -1,0 +1,68 @@
+.select-kit {
+  &.tag-chooser,
+  &.mini-tag-chooser,
+  &.tag-drop {
+    border-radius: var(--d-input-border-radius);
+
+    .select-kit-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+
+      .discourse-tag-count {
+        margin-left: 5px;
+      }
+
+      .synonym-hint {
+        margin-left: 0.5em;
+        color: var(--primary-medium);
+      }
+
+      &.disabled {
+        opacity: 1;
+
+        .discourse-tag {
+          opacity: 0.5;
+        }
+
+        .disabled-reason {
+          width: 100%;
+          font-size: var(--font-down-1);
+          color: var(--primary-medium);
+          font-style: italic;
+        }
+      }
+    }
+  }
+}
+
+// The tag gives way first: it truncates while its count stays on the same line.
+.d-tag-option {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+
+  .discourse-tag {
+    min-width: 0;
+  }
+
+  .discourse-tag-count {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+.d-select__option {
+  .discourse-tag-count {
+    margin-inline-start: var(--space-1);
+  }
+
+  .synonym-hint {
+    margin-inline-start: var(--space-2);
+    color: var(--primary-medium);
+  }
+
+  &[aria-disabled="true"] .discourse-tag {
+    opacity: 0.5;
+  }
+}

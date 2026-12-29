@@ -1,0 +1,431 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+ca:
+  admin_js:
+    admin:
+      dashboard:
+        ask_ai:
+          date: "Data"
+          outcomes:
+            failed: "Fallits"
+        reports:
+          filters:
+            sort_by:
+              label: "Ordena per"
+  js:
+    discourse_automation:
+      scriptables:
+        llm_report:
+          fields:
+            topic_id:
+              label: "ID de tema"
+            title:
+              label: "Títol"
+            categories:
+              label: "Categories"
+            tags:
+              label: "Etiquetes"
+        llm_triage:
+          fields:
+            category:
+              label: "Categoria"
+            tags:
+              label: "Etiquetes"
+            canned_reply:
+              label: "Respon"
+    discourse_ai:
+      review_assessment:
+        show_details: "Detalls"
+        action: "Acció"
+        outcome_spam: "Brossa"
+        outcome_inappropriate: "Inapropiat"
+      review_bulk:
+        refresh: "Actualitza"
+      review_scan:
+        all: "Tots"
+        pagination:
+          previous: "Previ"
+          next: "Següent"
+      copied: "Copiat"
+      ai_decoded_transcript:
+        type: "Tipus"
+        error: "Error"
+        response: "Reacció"
+      post_image_captions:
+        image_descriptions:
+          apply: "Aplica"
+      discourse_workflows:
+        ai_tool:
+          list_item: "Element de llista"
+        classify:
+          text: "Text"
+          upload_ids: "Imatges"
+          name: "Nom"
+          type: "Tipus"
+          type_score: "Puntuació"
+      ai_tool_approval:
+        loading: "Carregant..."
+        tool: "Acció"
+        user: "Usuari"
+        approve: "Aprova"
+        reject: "Rebutja"
+        approved: "Aprovat"
+        rejected: "Rebutjat"
+      llm_selector:
+        none: "Cap"
+      features:
+        table:
+          status: "Estat"
+          enabled: "Activat"
+          groups: "Grups"
+        chatbot:
+          places:
+            none: "No disponible"
+        no_groups: "Cap"
+        edit: "Configuració"
+        nav:
+          enabled: "Activat"
+        filters:
+          reset: "Restableix"
+        sentiment:
+          enabled: "Activat"
+        search:
+          name: "Cerca"
+        review_queue:
+          setting_groups:
+            settings: "Configuració"
+        image_caption:
+          setting_groups:
+            settings: "Configuració"
+        spam:
+          name: "Brossa"
+      modals:
+        select_option: "Trieu una opció..."
+      translations:
+        title: "Traduccions"
+        settings:
+          ai_translation_category_scope:
+            label: "Categories"
+          ai_translation_personal_messages:
+            choices:
+              none: "Cap"
+              all: "Tots"
+          content_localization_language_switcher:
+            choices:
+              none: "Ningú"
+              all: "Tothom"
+        model_progress:
+          detail:
+            columns:
+              pending: "Pendents"
+              total: "Total"
+          targets:
+            post:
+              title: "Publicacions"
+            topic:
+              title: "Temes"
+            category:
+              title: "Categories"
+            tag:
+              title: "Etiquetes"
+        admin_actions:
+          enabled: "Activat"
+        stats:
+          eta_minutes:
+            one: "%{count} minut"
+            other: "%{count} minuts"
+          eta_hours:
+            one: "%{count} hora"
+            other: "%{count} hores"
+          eta_days:
+            one: "%{count} dia"
+            other: "%{count} dies"
+        progress_chart:
+          bar_done:
+            one: "%{count} publicació"
+            other: "%{count} publicacions"
+      spam:
+        short_title: "Brossa"
+        no_llm_selected: "Cap"
+        no_decision_model_selected: "Cap"
+        last_seven_days: "Els darrers 7 dies"
+        enable: "Activa"
+        test_modal:
+          spam: "Brossa"
+      usage:
+        summary: "Resum"
+        username: "Nom d'usuari "
+        total_requests: "Total de peticions"
+        total: "Total"
+        periods:
+          last_day: "Últimes 24 hores"
+      logs:
+        short_title: "Registres"
+        apply: "Aplica"
+        successful: "Amb èxit"
+        failed: "Fallits"
+        unknown: "Desconegut"
+        time: "Hora"
+        when: "Quan"
+        request: "Sol·licita"
+        provider: "Proveïdor"
+        user: "Usuari"
+        context: "Context"
+        topic: "Tema"
+        post: "Publicació"
+        post_short: "Publicació %{id}"
+        duration: "Duració"
+        actions: "Accions"
+        view_details: "Detalls"
+        periods:
+          day: "Últimes 24 hores"
+          week: "Els darrers 7 dies"
+          custom: "Personalitzat"
+        detail:
+          request: "Sol·licita"
+          response: "Reacció"
+          context: "Context"
+        retention:
+          summary_stage: "Resum"
+          deleted_stage: "Suprimit"
+          save: "Desa"
+      ai_agent:
+        external:
+          replies: "Respostes:"
+          access: "Accés"
+          status: "Estat"
+          no_groups: "Cap"
+          list_status:
+            disabled: "Desactivat"
+            active: "Actiu"
+          setup:
+            roles:
+              title:
+                admin: "Administració"
+                moderator: "Moderador"
+        tool_groups:
+          moderation: "Moderació"
+          appearance: "Aparença"
+          users: "Usuaris"
+        tool_summary:
+          more: "+%{count} més"
+          fewer: "Mostra'n menys"
+        tools_modal:
+          description: "Descripció"
+          group: "Grup"
+          selected: "seleccionat (%{count})"
+          all_groups: "Tots els grups"
+          group_count: "%{name} (%{count})"
+          selected_count_label: "seleccionat"
+          mcp_server_assigned: "Assignat"
+          mcp_server_unassigned: "No assignat"
+        name: "Nom"
+        edit: "Edita"
+        export: "Exporta"
+        import: "Importa"
+        description: "Descripció"
+        user: Usuari
+        save: "Desa"
+        enabled: "Activat?"
+        delete: "Suprimeix"
+        thinking_effort_options:
+          none: "Cap"
+          low: "Baixa"
+          medium: "Mitjana"
+          high: "Alta"
+          max: "Màxim"
+        response_format:
+          open_modal: "Edita"
+          modal:
+            key_title: "Clau"
+        filters:
+          reset: "Restableix"
+      rag:
+        uploads:
+          title: "Càrregues"
+          uploading: "Carregant..."
+      tools:
+        export: "Exporta"
+        import: "Importa"
+        name: "Nom"
+        description: "Descripció"
+        summary: "Resum"
+        select_credential: "selecciona"
+        done: "Fet"
+        save: "Desa"
+        remove_parameter: "Elimina"
+        parameter_required: "Necessari"
+        edit: "Edita"
+        test: "Test"
+        delete: "Suprimeix"
+      secrets:
+        short_title: "Credencials"
+        name: "Nom"
+        secret: "Valor"
+        save: "Desa"
+        edit: "Edita"
+        delete: "Suprimeix"
+        embedding: "Incrustant"
+      concepts:
+        edit: "Edita"
+        seed:
+          refresh: "Actualitza"
+        delete: "Suprimeix"
+        columns:
+          status: "Estat"
+          topics: "Temes"
+          posts: "Publicacions"
+        statuses:
+          active: "Actiu"
+        form:
+          name: "Nom"
+          description: "Descripció"
+          status: "Estat"
+        shared_topics_count:
+          one: "%{count} tema"
+          other: "%{count} temes"
+        tagged_topics: "Temes etiquetats"
+        topic_columns:
+          topic: "Tema"
+          relevance: "Importància"
+        activity:
+          posts: "Publicacions"
+          topics: "Temes"
+          neutral: "Neutre"
+          top_topics: "Temes principals"
+          participant_posts:
+            one: "%{count} publicació"
+            other: "%{count} publicacions"
+        hierarchy:
+          topics_count:
+            one: "%{count} tema"
+            other: "%{count} temes"
+          columns:
+            level: "Nivell"
+          tree:
+            preset_label: "Mostra"
+      decision_models:
+        no_preset: "Cap"
+        display_name: "Nom"
+        provider: "Proveïdor"
+        edit: "Edita"
+        delete: "Suprimeix"
+      mcp_servers:
+        name: "Nom"
+        description: "Descripció"
+        url: "URL"
+        oauth_statuses:
+          connected: "Connectat"
+        oauth_connect: "Connecta"
+        enabled: "Activat"
+        save: "Desa"
+        edit: "Edita"
+        delete: "Suprimeix"
+        tools_modal:
+          required: "Necessari"
+      models:
+        name: "Nom"
+        type: "Tipus"
+        provider: "Proveïdor"
+        edit: "Edita"
+        types:
+          embedding: "Incrustant"
+        filters:
+          all: "Tots els tipus"
+      llms:
+        display_name: "Nom"
+        provider: "Proveïdor"
+        vision_modes:
+          disabled:
+            title: "Desactivat"
+        save: "Desa"
+        edit: "Edita"
+        delete: Suprimeix
+        quotas:
+          group: "Grup"
+          duration: "Duració"
+          hours: "hores"
+        usage:
+          ai_spam: "Brossa"
+        next:
+          title: "Següent"
+        tests:
+          success: "Èxit!"
+        providers:
+          fake: "Personalitzat"
+      ai_helper:
+        context_menu:
+          cancel: "Cancel·la"
+          confirm: "Confirma"
+          discard: "Descarta"
+        post_options_menu:
+          close: "Tanca"
+          copy: "Còpia"
+          copied: "Copiat!"
+          cancel: "Cancel·la"
+        thumbnail_suggestions:
+          try_again: "Torna-ho a intentar"
+      embeddings:
+        save: "Desa"
+        delete: "Suprimeix"
+        edit: "Edita"
+        tests:
+          success: "Èxit!"
+        display_name: "Nom"
+        provider: "Proveïdor"
+        providers:
+          google: "Google"
+          fake: "Personalitzat"
+      ai_artifact:
+        editor:
+          version: "Versió"
+          default: "Per defecte"
+          apply: "Aplica"
+        share: "Comparteix"
+        filter_all: "Tots"
+      ai_bot:
+        debug_ai_modal:
+          duration_label: "Duració:"
+          request: "Sol·licita"
+          response: "Reacció"
+          next_log: "Següent"
+          previous_log: "Previ"
+        invite_ai_conversation:
+          button: "Convida"
+        share_modal:
+          copy: "Còpia"
+        conversations:
+          today: "Avui"
+          last_7_days: "Els darrers 7 dies"
+          last_30_days: "Els darrers 30 dies"
+      sentiments:
+        sentiment_analysis:
+          filter_types:
+            all: "Tots"
+            neutral: "Neutre"
+          group_types:
+            category: "Categoria"
+          table:
+            total_count: "Total"
+      summarization:
+        chat:
+          panel_title: "Resum"
+      ai_search:
+        related_replies:
+          one: "%{count} resposta"
+          other: "%{count} respostes"
+        tabs:
+          topics: "Temes"
+          messages: "Missatges"
+      discobot_discoveries:
+        legacy:
+          regular_results: "Temes"
+          collapse: "Redueix"
+          tooltip:
+            actions:
+              disable: "Desactiva"
+        search_messages: "Missatges"

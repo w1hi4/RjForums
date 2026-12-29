@@ -1,0 +1,105 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+uk:
+  site_settings:
+    data_explorer_enabled: "Увімкнути оглядач даних"
+    data_explorer_ai_queries_enabled: "Увімкнути генерацію запитів ШІ в Data Explorer"
+  discourse_ai:
+    ai_bot:
+      agents:
+        ai_query_generator:
+          name: "Генератор запитів Data Explorer"
+          description: "Генерує SQL-запити для Data Explorer з природної мови"
+      tool_help:
+        find_queries: "Знаходить існуючі запити в Data Explorer, які можуть стати корисними прикладами"
+        run_sql: "Запускає SQL-запит і повертає результати"
+        submit_query: "Надсилає остаточний згенерований запит"
+      tool_summary:
+        find_queries: "Пошук прикладів запитів"
+        run_sql: "Виконання SQL-запиту"
+        submit_query: "Надсилання створеного запиту"
+      tool_description:
+        find_queries: "Знайдено приклади запитів для %{search}"
+        run_sql: "Виконав SQL-запит"
+        submit_query: "Надіслано сформований запит %{name}"
+    tools:
+      catalog_names:
+        create_query: "Створити запит у Data Explorer"
+        update_query: "Оновити запит у Data Explorer"
+        delete_query: "Видалити запит Data Explorer"
+  discourse_data_explorer:
+    admin_assistant:
+      invalid_request: "Запит порожній або занадто довгий. Будь ласка, надайте коротший опис."
+      generation_failed: "Не вдалося згенерувати запит. Будь ласка, спробуйте ще раз або уточніть свій запит."
+      availability:
+        unconfigured: "Модель штучного інтелекту для генерації запитів у Data Explorer не налаштована та не придатна для використання."
+    agent_tools:
+      discourse_create_query:
+        summary: "Зберегти цей запит у Data Explorer?"
+    mcp:
+      query_failed: "Не вдалося виконати запит: %{message}"
+      query_not_found: "Запит не знайдено"
+      groups_not_found: "Одна або декілька груп не існують."
+      no_changes: "Надайте принаймні одне поле запиту для оновлення."
+      invalid_fields: "Поля запиту не можуть містити нульові символи. Ім'я та SQL не повинні бути порожніми."
+    ai:
+      error_agent_not_configured: "ШІ-агент не налаштований. Будь ласка, перевірте налаштування функцій ШІ."
+      error_no_sql_returned: "ШІ не повернув правильний SQL-запит. Будь ласка, спробуйте ще раз або напишіть запит вручну."
+    errors:
+      query_execution_failed: "Не вдалося виконати запит."
+      tags_contain_comma: "не може містити коми"
+      tags_exceed_count: "обмежені до %{max} на запит, не враховуючи автоматичні теги"
+      tags_exceed_length: "обмежені %{max} символами кожен"
+      tags_include_custom_tag: "не можна включати користувацький тег, який зарезервовано для запитів, створених користувачем"
+      tags_include_default_tag: "не можна включати тег за замовчуванням, який зарезервовано для системних запитів"
+      tool_not_allowed: "Ви не маєте права використовувати цей інструмент"
+    discourse_workflows:
+      sql_action:
+        no_query_selected: "Запит не обрано."
+        no_sql_provided: "SQL-запит не надано."
+  discourse_automation:
+    scriptables:
+      recurring_data_explorer_result_pm:
+        title: Заплануйте ПП з результатами Провідника даних
+        description: Отримуйте заплановані звіти на свої повідомлення
+        no_csv_allowed: "Під час використання поля `attach_csv`, `csv` необхідно додати до списку авторизованих розширень у налаштуваннях сайту."
+      recurring_data_explorer_result_topic:
+        title: Запланувати публікацію в темі за допомогою результатів Data Explorer
+        description: Отримуйте заплановані звіти, опубліковані на певну тему
+  data_explorer:
+    admin_dashboard_label: "Data Explorer"
+    report_generator:
+      private_message:
+        title: "Запланований звіт для %{query_name}"
+        body: |
+          Привіт %{recipient_name}, ваш звіт Data Explorer готовий.
+
+          Ім’я запиту:
+          %{query_name}
+
+          Ось результати:
+          %{table}
+
+          <a href='%{base_url}/admin/plugins/explorer/queries/%{query_id}'>Перегляд запиту в Data Explorer</a>
+
+          Звіт створено о %{created_at} (%{timezone})
+      post:
+        body: |
+          ### Запланований звіт для %{query_name}
+
+          Ось результати:
+          %{table}
+
+          <a href='%{base_url}/admin/plugins/discourse-data-explorer/queries/%{query_id}'>Перегляд запиту в Data Explorer</a>
+
+          Звіт створено за адресою %{created_at} (%{timezone})
+      upload_appendix: "Додаток: [%{filename}|вкладення](%{short_url})"
+  mcp:
+    oauth:
+      scopes:
+        mcp_data_explorer_read: "Перегляд і виконання запитів Data Explorer"
+        mcp_data_explorer_write: "Створення, редагування та видалення запитів у Data Explorer"

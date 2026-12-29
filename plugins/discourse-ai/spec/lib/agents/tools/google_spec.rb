@@ -1,0 +1,111 @@
+#frozen_string_literal: true
+
+RSpec.describe DiscourseAi::Agents::Tools::Google do
+  fab!(:llm_model)
+  fab!(:bot_user, :admin)
+  let(:llm) { DiscourseAi::Completions::Llm.proxy(llm_model) }
+  let(:progress_blk) { Proc.new {} }
+  let(:search) { described_class.new({ query: "some search term" }, bot_user: bot_user, llm: llm) }
+
+  include_context "with AI bot enabled"
+
+  before do
+    SiteSetting.ai_google_custom_search_api_key = "abc"
+    SiteSetting.ai_google_custom_search_cx = "cx"
+  end
+
+  describe "#process" do
+    it "uses the configured endpoint" do
+      SiteSetting.ai_google_custom_search_url = "https://search.example.com/customsearch/v1"
+      json_text = { searchInformation: { totalResults: "0" } }.to_json
+
+      stub_request(
+        :get,
+        "https://search.example.com/customsearch/v1?cx=cx&key=abc&num=10&q=some%20search%20term",
+      ).to_return(status: 200, body: json_text, headers: {})
+
+      search.invoke(&progress_blk)
+
+      expect(search.results_count).to eq(0)
+    end
+
+    it "refuses to fetch an internal address" do
+      FinalDestination::TestHelper.stub_to_fail do
+        expect { search.invoke(&progress_blk) }.to raise_error(
+          FinalDestination::SSRFDetector::DisallowedIpError,
+        )
+      end
+    end
+
+    it "refuses to fetch a non-standard port on the site's own host" do
+      SiteSetting.ai_google_custom_search_url = "http://#{Discourse.current_hostname}:9100/metrics"
+
+      expect(search.invoke(&progress_blk)).to eq(described_class::ERROR_MESSAGE)
+    end
+
+    it "supports base_query" do
+      base_query = "site:discourse.org"
+
+      search =
+        described_class.new(
+          { query: "some search term" },
+          bot_user: bot_user,
+          llm: llm,
+          agent_options: {
+            "base_query" => base_query,
+          },
+        )
+
+      json_text = { searchInformation: { totalResults: "0" } }.to_json
+
+      stub =
+        stub_request(
+          :get,
+          "https://www.googleapis.com/customsearch/v1?cx=cx&key=abc&num=10&q=site:discourse.org%20some%20search%20term",
+        ).to_return(status: 200, body: json_text, headers: {})
+
+      search.invoke(&progress_blk)
+
+      expect(stub).to have_been_requested
+    end
+
+    it "can generate correct info" do
+      json_text = {
+        searchInformation: {
+          totalResults: "2",
+        },
+        items: [
+          {
+            title: "title1",
+            link: "link1",
+            snippet: "snippet1",
+            displayLink: "displayLink1",
+            formattedUrl: "formattedUrl1",
+            oops: "do no include me ... oops",
+          },
+          {
+            title: "title2",
+            link: "link2",
+            displayLink: "displayLink1",
+            formattedUrl: "formattedUrl1",
+            oops: "do no include me ... oops",
+          },
+        ],
+      }.to_json
+
+      stub_request(
+        :get,
+        "https://www.googleapis.com/customsearch/v1?cx=cx&key=abc&num=10&q=some%20search%20term",
+      ).to_return(status: 200, body: json_text, headers: {})
+
+      info = search.invoke(&progress_blk).to_json
+
+      expect(search.results_count).to eq(2)
+      expect(info).to include("title1")
+      expect(info).to include("snippet1")
+      expect(info).to include("some+search+term")
+      expect(info).to include("title2")
+      expect(info).to_not include("oops")
+    end
+  end
+end

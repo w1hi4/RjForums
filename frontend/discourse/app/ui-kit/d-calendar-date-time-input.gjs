@@ -1,0 +1,141 @@
+import Component from "@glimmer/component";
+import { tracked } from "@glimmer/tracking";
+import { Input } from "@ember/component";
+import { action } from "@ember/object";
+import didInsert from "@ember/render-modifiers/modifiers/did-insert";
+import didUpdate from "@ember/render-modifiers/modifiers/did-update";
+import { waitForPromise } from "@ember/test-waiters";
+import { isEmpty } from "@ember/utils";
+import { basePikadayOptions } from "discourse/lib/pikaday";
+import dIcon from "discourse/ui-kit/helpers/d-icon";
+
+export default class DCalendarDateTimeInput extends Component {
+  /** @type {{ setDate: (date: Date | string | null, preventOnSelect?: boolean) => void, setMinDate: (date: Date | null) => void, destroy: () => void } | null} */
+  #picker = null;
+
+  @tracked _time;
+  _timeFormat = this.args.timeFormat || "HH:mm:ss";
+  _dateFormat = this.args.dateFormat || "YYYY-MM-DD";
+
+  _dateTimeFormat = this.args.dateTimeFormat || "YYYY-MM-DD HH:mm:ss";
+
+  willDestroy() {
+    super.willDestroy();
+    this.#picker?.destroy();
+    this.#picker = null;
+  }
+
+  @action
+  setupInternalDateTime() {
+    this._time = this.args.time;
+  }
+
+  @action
+  async setupPikaday(element) {
+    const { default: Pikaday } = await waitForPromise(this._loadPicker());
+    if (this.isDestroying) {
+      return;
+    }
+
+    this.#picker = this.#createPicker(Pikaday, element);
+    this.changeMinDate();
+    this.changeDate();
+  }
+
+  @action
+  onChangeTime(event) {
+    this._time = event.target.value;
+    this.args.onChangeTime(this._time);
+  }
+
+  @action
+  changeDate() {
+    if (!this.#picker) {
+      return;
+    }
+
+    const date = this.args.date;
+    if (moment(date, this._dateFormat).isValid()) {
+      this.#picker.setDate(
+        // using the format YYYY-MM-DD returns the previous day for some timezones
+        moment.utc(date).format("YYYY/MM/DD"),
+        true
+      );
+    } else {
+      this.#picker.setDate(null);
+    }
+  }
+
+  @action
+  changeTime() {
+    if (isEmpty(this.args.time)) {
+      this._time = null;
+      return;
+    }
+
+    if (/^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/.test(this.args.time)) {
+      this._time = this.args.time;
+    }
+  }
+
+  @action
+  changeMinDate() {
+    if (!this.#picker) {
+      return;
+    }
+
+    const minDate = moment(this.args.minDate, this._dateFormat);
+    this.#picker.setMinDate(minDate.isValid() ? minDate.toDate() : null);
+  }
+
+  #createPicker(Pikaday, element) {
+    const options = {
+      ...basePikadayOptions(),
+      field: element.querySelector(".fake-input"),
+      container: element.querySelector(
+        `#picker-container-${this.args.datePickerId}`
+      ),
+      bound: false,
+      format: "YYYY-MM-DD",
+      reposition: false,
+      setDefaultDate: true,
+      onSelect: (date) => {
+        const formattedDate = moment(date).format("YYYY-MM-DD");
+        this.args.onChangeDate(formattedDate);
+      },
+    };
+
+    return new Pikaday(options);
+  }
+
+  _loadPicker() {
+    return import("pikaday");
+  }
+
+  <template>
+    <div
+      class="calendar-date-time-input"
+      {{didInsert this.setupInternalDateTime}}
+      {{didInsert this.setupPikaday}}
+      {{didUpdate this.changeMinDate @minDate}}
+      {{didUpdate this.changeDate @date}}
+      {{didUpdate this.changeTime @time}}
+    >
+      <Input class="fake-input" />
+
+      <div class="date-picker" id="picker-container-{{@datePickerId}}"></div>
+
+      <div class="time-pickers">
+        {{dIcon "far-clock"}}
+        <Input
+          class="time-picker"
+          maxlength={{5}}
+          placeholder="hh:mm"
+          @type="time"
+          @value={{this._time}}
+          {{on "input" this.onChangeTime}}
+        />
+      </div>
+    </div>
+  </template>
+}

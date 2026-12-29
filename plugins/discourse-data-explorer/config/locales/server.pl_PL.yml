@@ -1,0 +1,132 @@
+# WARNING: Never edit this file.
+# It will be overwritten when translations are pulled from Crowdin.
+#
+# To work with us on translations, join this project:
+# https://translate.discourse.org/
+
+pl_PL:
+  site_settings:
+    data_explorer_enabled: "Włącz eksplorator danych"
+    data_explorer_ai_queries_enabled: "Włącz generowanie zapytań AI w Eksploratorze danych"
+  discourse_ai:
+    ai_bot:
+      agents:
+        ai_query_generator:
+          name: "Generator zapytań Eksploratora danych"
+          description: "Generuje zapytania SQL dla Eksploratora danych z języka naturalnego"
+      tool_help:
+        find_queries: "Znajduje istniejące zapytania Eksploratora danych, które mogą być przydatnymi przykładami"
+        run_sql: "Uruchamia zapytanie SQL i zwraca wyniki"
+        submit_query: "Przesyła ostatecznie wygenerowane zapytanie"
+      tool_summary:
+        find_queries: "Znajdowanie przykładowych zapytań"
+        run_sql: "Uruchamianie zapytania SQL"
+        submit_query: "Wysyłanie wygenerowanego zapytania"
+      tool_description:
+        find_queries: "Znaleziono przykładowe zapytania dla %{search}"
+        run_sql: "Uruchomiono zapytanie SQL"
+        submit_query: "Wysłano wygenerowane zapytanie %{name}"
+    tools:
+      catalog_names:
+        get_query: "Pobierz zapytanie Eksploratora danych"
+        run_query: "Uruchom zapytanie Eksploratora danych"
+        create_query: "Utwórz zapytanie Eksploratora danych"
+        update_query: "Aktualizuj zapytanie Eksploratora danych"
+        delete_query: "Usuń zapytanie Eksploratora danych"
+  discourse_data_explorer:
+    admin_assistant:
+      generating: "Generowanie i testowanie zapytania"
+      not_allowed: "Tylko administratorzy mogą generować zapytania Eksploratora danych."
+      invalid_request: "Zapytanie jest puste lub zbyt długie. Podaj krótszy opis."
+      generation_failed: "Nie udało się wygenerować zapytania. Spróbuj ponownie lub doprecyzuj swoje żądanie."
+      unavailable_prompt: "Generowanie zapytań Eksploratora danych nie jest dostępne w tej rozmowie. Powód: %{reason} Gdy administrator poprosi Cię o napisanie zapytania Eksploratora danych, podaj mu ten powód. Nie tylko mów, że brakuje Ci narzędzia lub wysyłaj je do Eksploratora danych bez wyjaśnienia dlaczego."
+      availability:
+        available: "Dostępne jest generowanie zapytań Eksploratora danych. Zapisywanie wymaga wyraźnej zgody."
+        restricted: "Generowanie zapytań za pomocą Eksploratora danych jest niedostępne w tym serwisie."
+        disabled: "Eksplorator danych lub Discourse AI jest wyłączony. Administrator musi włączyć wymagane wtyczki przed wygenerowaniem zapytań."
+        generation_disabled: "Generowanie zapytań AI jest wyłączone. Administrator musi je włączyć przed generowaniem zapytań za pośrednictwem czatu."
+        unconfigured: "Model AI generujący zapytania w Eksploratorze danych nie jest skonfigurowany ani użyteczny."
+    agent_tools:
+      not_allowed: "Nie możesz tego robić w przypadku zapytań Eksploratora danych."
+      approval_required: "Zmiana zapytania Eksploratora danych wymaga zgody danej osoby."
+      database_error: "Eksplorator danych nie mógł tego ukończyć z powodu błędu bazy danych."
+      no_groups: "Brak (usuwa dostęp do grupy)"
+      legacy_request: "To żądanie zostało wysłane przed aktualizacją Eksploratora danych i nie można go zapisać. Odrzuć je i ponownie zapytaj asystenta."
+      discourse_get_query:
+        help: "Odczytaj zapisane zapytanie Eksploratora danych"
+        summary: "Odczyt zapytania Eksploratora danych"
+      discourse_run_query:
+        help: "Uruchom zapisane zapytanie Eksploratora danych"
+        summary: "Uruchomiono zapytanie w Eksploratorze danych"
+      discourse_create_query:
+        help: "Zapisz nowe zapytanie Eksploratora danych"
+        summary: "Zapisać to zapytanie w Eksploratorze danych?"
+      discourse_update_query:
+        help: "Zmień zapisane zapytanie Eksploratora danych"
+        summary: "Czy zmienić to zapytanie w Eksploratorze danych?"
+      discourse_delete_query:
+        help: "Usuń zapisane zapytanie Eksploratora danych"
+        summary: "Usuń to zapytanie Eksploratora danych?"
+    mcp:
+      query_failed: "Nie udało się wykonać zapytania: %{message}"
+      query_not_found: "Nie znaleziono zapytania"
+      groups_not_found: "Jedna lub więcej grup nie istnieje."
+      no_changes: "Podaj co najmniej jedno pole zapytania do zaktualizowania."
+      invalid_fields: "Pola zapytania nie mogą zawierać znaków null. Nazwa i kod SQL nie mogą być puste."
+    ai:
+      error_agent_not_configured: "Agent AI nie jest skonfigurowany. Sprawdź ustawienia funkcji AI."
+      error_no_sql_returned: "Sztuczna inteligencja nie zwróciła prawidłowego zapytania SQL. Spróbuj ponownie lub wpisz zapytanie ręcznie."
+    errors:
+      query_execution_failed: "Nie udało się uruchomić zapytania."
+      tags_contain_comma: "nie może zawierać przecinków"
+      tags_exceed_count: "są ograniczone do %{max} na zapytanie, nie licząc automatycznych tagów"
+      tags_exceed_length: "są ograniczone do %{max} znaków każdy"
+      tags_include_custom_tag: "nie może zawierać tagu niestandardowego, który jest zarezerwowany dla zapytań tworzonych przez użytkowników"
+      tags_include_default_tag: "nie może zawierać domyślnego znacznika, który jest zarezerwowany dla zapytań systemowych"
+      tool_not_allowed: "Nie masz uprawnień do korzystania z tego narzędzia"
+    discourse_workflows:
+      sql_action:
+        no_query_selected: "Nie wybrano zapytania."
+        no_sql_provided: "Nie podano zapytania SQL."
+  discourse_automation:
+    scriptables:
+      recurring_data_explorer_result_pm:
+        title: Zaplanuj PW z wynikami eksploratora danych
+        description: Otrzymuj zaplanowane raporty wysyłane na Twoje wiadomości
+        no_csv_allowed: "W przypadku korzystania z pola `attach_csv` należy dodać `csv` do listy autoryzowanych rozszerzeń w ustawieniach witryny."
+      recurring_data_explorer_result_topic:
+        title: Zaplanuj post w temacie z wynikami eksploratora danych
+        description: Otrzymuj zaplanowane raporty publikowane w określonym temacie
+  data_explorer:
+    admin_dashboard_label: "Eksplorator danych"
+    report_generator:
+      private_message:
+        title: "Zaplanowany raport dla %{query_name}"
+        body: |
+          Cześć, %{recipient_name}. Twój raport eksploratora danych jest gotowy.
+
+          Nazwa zapytania:
+          %{query_name}
+
+          Oto wyniki:
+          %{table}
+
+          <a href='%{base_url}/admin/plugins/discourse-data-explorer/queries/%{query_id}'>Wyświetl zapytanie w eksploratorze danych</a>
+
+          Raport utworzony o %{created_at} (%{timezone})
+      post:
+        body: |
+          ### Zaplanowany raport dla %{query_name}
+
+          Oto wyniki:
+          %{table}
+
+          <a href='%{base_url}/admin/plugins/discourse-data-explorer/queries/%{query_id}'>Wyświetl zapytanie w eksploratorze danych</a>
+
+          Raport utworzony o %{created_at} (%{timezone})
+      upload_appendix: "Dodatek: [%{filename}|załącznik](%{short_url})"
+  mcp:
+    oauth:
+      scopes:
+        mcp_data_explorer_read: "Wyświetlaj i uruchamiaj zapytania w Eksploratorze danych"
+        mcp_data_explorer_write: "Tworzenie, edytowanie i usuwanie zapytań Eksploratora danych"

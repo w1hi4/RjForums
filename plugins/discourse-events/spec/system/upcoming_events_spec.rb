@@ -1,0 +1,516 @@
+# frozen_string_literal: true
+
+describe "Upcoming Events" do
+  fab!(:admin)
+  fab!(:category)
+
+  let(:post_event_page) { PageObjects::Pages::DiscourseEvents::PostEvent.new }
+  let(:upcoming_events) { PageObjects::Pages::DiscourseEvents::UpcomingEvents.new }
+
+  before do
+    SiteSetting.discourse_events_enabled = true
+    SiteSetting.discourse_post_event_enabled = true
+    SiteSetting.calendar_upcoming_events_default_view = "month"
+    sign_in(admin)
+  end
+
+  describe "popup invitees on recurring events" do
+    fab!(:going_recurring_user, :user)
+    fab!(:going_once_user, :user)
+    let(:invitees_modal) { PageObjects::Modals::DiscourseEvents::Invitees.new }
+
+    it "filters non-recurring goings out of future occurrences",
+       time: Time.utc(2026, 5, 12, 12, 0) do
+      set_subfolder "/discuss"
+
+      post =
+        create_post(
+          user: admin,
+          category:,
+          title: "Weekly stand-up event",
+          raw:
+            "[event status='public' start='2026-05-14 14:00' timezone='Australia/Brisbane' showLocalTime=true recurrence='every_week']\n[/event]",
+        )
+      event = DiscourseEvents::Events::Event.find(post.id)
+      DiscourseEvents::Events::Invitee.create_attendance!(
+        going_recurring_user.id,
+        event.id,
+        :going,
+        recurring: true,
+      )
+      DiscourseEvents::Events::Invitee.create_attendance!(going_once_user.id, event.id, :going)
+
+      upcoming_events.visit("/discuss")
+      upcoming_events.click_event_on("2026-05-14")
+
+      expect(post_event_page).to have_going_count(2)
+      expect(post_event_page).to have_invitee_avatar(going_recurring_user.username)
+      expect(post_event_page).to have_invitee_avatar(going_once_user.username)
+      expect(post_event_page).to have_title_link_href(post.relative_url)
+
+      post_event_page.close_popup
+      upcoming_events.click_event_on("2026-05-21")
+
+      expect(post_event_page).to have_going_count(1)
+      expect(post_event_page).to have_invitee_avatar(going_recurring_user.username)
+      expect(post_event_page).to have_no_invitee_avatar(going_once_user.username)
+
+      post_event_page.open_invitees_modal
+      expect(invitees_modal).to have_attendee(going_recurring_user)
+      expect(invitees_modal).to have_no_attendee(going_once_user)
+      expect(invitees_modal).to have_selected_scope(:this_event)
+
+      invitees_modal.show_first_event_only
+      expect(invitees_modal).to have_attendee(going_once_user)
+      expect(invitees_modal).to have_no_attendee(going_recurring_user)
+    end
+  end
+
+  describe "recurring events on the My events calendar" do
+    it "shows a single occurrence when the user RSVPed to only the next event",
+       time: Time.utc(2026, 6, 11, 12, 0) do
+      post =
+        create_post(
+          user: admin,
+          category:,
+          title: "Daily team sync",
+          raw:
+            "[event status='public' start='2026-06-11 18:00' end='2026-06-11 18:30' recurrence='every_day']\n[/event]",
+        )
+      event = DiscourseEvents::Events::Event.find(post.id)
+
+      DiscourseEvents::Events::Invitee.create_attendance!(
+        admin.id,
+        event.id,
+        :going,
+        recurring: false,
+      )
+
+      visit("/upcoming-events/mine/month/2026/6/1")
+
+      expect(upcoming_events).to have_calendar
+      expect(upcoming_events).to have_event(post.topic.title)
+      expect(upcoming_events).to have_event_count(1)
+    end
+  end
+
+  describe "event display and descriptions" do
+    it "displays events, expands long popup descriptions, and shows matching timezone times normally",
+       time: Time.utc(2025, 9, 10, 12, 0) do
+      admin.user_option.update!(timezone: "America/New_York")
+      long_description =
+        "Join us for a <b>great</b> event :tada: with **bold text** and more details! " * 10
+      post =
+        create_post(
+          user: admin,
+          category:,
+          title: "A great event to join",
+          raw: "[event  start=\"2025-09-11 08:05\" end=\"2025-09-11 10:05\"]\n[/event]",
+        )
+      create_post(
+        user: admin,
+        category:,
+        title: "Event with long description",
+        raw:
+          "[event start=\"2025-09-11 08:05\" end=\"2025-09-11 10:05\"]\n#{long_description}\n[/event]",
+      )
+      create_post(
+        user: admin,
+        category:,
+        title: "Event with short description",
+        raw: "[event start=\"2025-09-11 08:05\" end=\"2025-09-11 10:05\"]\nBrief sync.\n[/event]",
+      )
+      create_post(
+        user: admin,
+        category:,
+        title: "Same timezone event",
+        raw:
+          "[event showLocalTime=true timezone=\"America/New_York\" start=\"2025-09-12 08:05\" end=\"2025-09-12 09:05\"]\n[/event]",
+      )
+
+      upcoming_events.visit
+      expect(upcoming_events).to have_content_in_calendar(post.topic.title)
+
+      upcoming_events.open_year_view
+
+      upcoming_events.open_list_occurrence("Event with short description")
+      expect(post_event_page).to have_popup_title("Event with short description")
+      expect(post_event_page).to have_description("Brief sync.")
+      expect(post_event_page).to have_no_description_toggle
+      post_event_page.close_popup
+
+      upcoming_events.open_list_occurrence("Event with long description")
+      expect(post_event_page).to have_popup_title("Event with long description")
+      expect(post_event_page).to have_description_clamped
+      expect(post_event_page).to have_description("Join us for a great event")
+      expect(post_event_page).to have_description("with bold text and more details!")
+      expect(post_event_page).to have_description_toggle
+      post_event_page.click_description_toggle
+      expect(post_event_page).to have_description_expanded
+      post_event_page.close_popup
+
+      expect(upcoming_events).to have_event_with_time("Same timezone event", "8:05am - 9:05am")
+      upcoming_events.open_list_occurrence("Same timezone event")
+      expect(page).to have_css(".event__section.event-dates", text: "Fri, Sep 12 8:05 AM → 9:05 AM")
+    end
+
+    describe "in a different browser timezone" do
+      before { admin.user_option.update!(timezone: "America/New_York") }
+
+      it "formats non-recurring and recurring local-time and viewer-timezone events on list and popups",
+         timezone: "Australia/Brisbane",
+         time: Time.utc(2025, 9, 10, 12, 0) do
+        create_post(
+          user: admin,
+          category:,
+          title: "Local time event",
+          raw:
+            "[event showLocalTime=true timezone=CET start=\"2025-09-11 08:05\" end=\"2025-09-11 10:05\"]\n[/event]",
+        )
+        create_post(
+          user: admin,
+          category:,
+          title: "Event with CET time",
+          raw: "[event timezone=CET start=\"2025-09-11 19:00\" end=\"2025-09-11 21:00\"]\n[/event]",
+        )
+
+        cases = [
+          {
+            title: "Recurring local event",
+            attributes:
+              'showLocalTime=true timezone=CET start="2025-09-11 08:05" end="2025-09-11 10:05"',
+            list_title: "Recurring local event (Local time)",
+            list_time: "8:05am - 10:05am",
+            popup_times: [
+              "Thu, Sep 11 8:05 AM (CET) → 10:05 AM (CET)",
+              "Thu, Sep 18 8:05 AM (CET) → 10:05 AM (CET)",
+            ],
+          },
+          {
+            title: "Recurring CET event",
+            attributes: 'timezone=CET start="2025-09-11 19:00" end="2025-09-11 20:00"',
+            list_time: "1:00pm - 2:00pm",
+            popup_times: ["Tomorrow 1:00 PM → 2:00 PM (New York)", "Thu, Sep 18 1:00 PM → 2:00 PM"],
+          },
+          {
+            title: "Recurring same TZ event",
+            attributes:
+              'showLocalTime=true timezone="America/New_York" start="2025-09-12 08:05" end="2025-09-12 10:05"',
+            list_time: "8:05am - 10:05am",
+            popup_times: [
+              "Fri, Sep 12 8:05 AM → 10:05 AM (New York)",
+              "Fri, Sep 19 8:05 AM → 10:05 AM",
+            ],
+          },
+        ]
+        # Two dated occurrences per event are sufficient to exercise first/later formatting.
+        cases.each do |variant|
+          create_post(
+            user: admin,
+            category:,
+            title: variant[:title],
+            raw:
+              "[event recurrence=every_week recurrenceUntil=2025-09-21 #{variant[:attributes]}]\n[/event]",
+          )
+        end
+
+        upcoming_events.visit
+        upcoming_events.open_year_view
+
+        expect(upcoming_events).to have_event_with_time(
+          "Local time event (Local time)",
+          "8:05am - 10:05am",
+        )
+        expect(upcoming_events).to have_event_with_time("Event with CET time", "1:00pm - 3:00pm")
+
+        upcoming_events.open_list_occurrence("Local time event (Local time)")
+        expect(post_event_page).to have_popup_title("Local time event")
+        expect(post_event_page).to have_popup_dates("Thu, Sep 11 8:05 AM (CET) → 10:05 AM (CET)")
+        post_event_page.close_popup
+
+        upcoming_events.open_list_occurrence("Event with CET time")
+        expect(post_event_page).to have_popup_title("Event with CET time")
+        expect(post_event_page).to have_popup_dates("Tomorrow 1:00 PM → 3:00 PM")
+        post_event_page.close_popup
+
+        cases.each do |variant|
+          expect(upcoming_events).to have_event_with_time(
+            variant.fetch(:list_title, variant[:title]),
+            variant[:list_time],
+            occurrences: 2,
+          )
+        end
+
+        cases.each do |variant|
+          variant[:popup_times].each_with_index do |text, index|
+            upcoming_events.open_list_occurrence(
+              variant.fetch(:list_title, variant[:title]),
+              index:,
+            )
+            expect(post_event_page).to have_popup_title(variant[:title])
+            expect(post_event_page).to have_popup_dates(text)
+            post_event_page.close_popup
+          end
+        end
+      end
+    end
+
+    describe "recurring events with an end date" do
+      it "displays recurring events until the specified end date",
+         time: Time.utc(2025, 6, 2, 19, 00) do
+        admin.user_option.update!(timezone: "America/New_York")
+        post =
+          create_post(
+            user: admin,
+            category:,
+            title: "A recurring post event",
+            raw:
+              "[event recurrenceUntil=\"#{30.days.from_now.iso8601}\" timezone=\"Australia\/Brisbane\" recurrence=\"every_week\" status=\"public\" start=\"2025-06-11 08:05\"]\n[/event]",
+          )
+
+        upcoming_events.visit
+
+        upcoming_events.expect_event_count(4)
+        upcoming_events.expect_event_at_position(post.topic.title, row: 3, col: 2)
+        upcoming_events.expect_event_at_position(post.topic.title, row: 4, col: 2)
+        upcoming_events.expect_event_at_position(post.topic.title, row: 5, col: 2)
+        upcoming_events.expect_event_at_position(post.topic.title, row: 6, col: 2)
+      end
+    end
+  end
+
+  describe "event filtering" do
+    it "loads the correct range of dates", time: Time.utc(2025, 9, 1, 12, 0) do
+      create_post(
+        user: admin,
+        category:,
+        title: "going to the zoo",
+        raw:
+          "[event start=\"2025-09-07 18:30\" status=\"public\" timezone=\"Europe/Prague\" end=\"2025-09-07 21:00\"]\n[/event]",
+      )
+
+      visit("/upcoming-events/week/2025/9/1")
+
+      upcoming_events.expect_event_visible("zoo")
+    end
+
+    it "shows only events the user is attending when filtered",
+       time: Time.utc(2025, 6, 2, 19, 00) do
+      attending_event =
+        create_post(
+          user: admin,
+          category:,
+          title: "Attending post event",
+          raw: "[event status=\"public\" start=\"2025-06-11 08:05\"]\n[/event]",
+        )
+      create_post(
+        user: admin,
+        category:,
+        title: "Non attending post event",
+        raw: "[event start=\"2025-06-12 08:05\"]\n[/event]",
+      )
+      DiscourseEvents::Events::Event.find(attending_event.id).create_invitees(
+        [{ user_id: admin.id, status: 0 }],
+      )
+
+      upcoming_events.visit
+
+      upcoming_events.expect_event_visible("Attending post event")
+      upcoming_events.expect_event_visible("Non attending post event")
+
+      upcoming_events.open_mine_events
+
+      upcoming_events.expect_event_visible("Attending post event")
+      upcoming_events.expect_event_not_visible("Non attending post event")
+    end
+  end
+
+  describe "calendar navigation and views" do
+    it "navigates month, week, and day views and switches month to week on the same day",
+       time: Time.utc(2025, 6, 2, 19, 00) do
+      visit("/upcoming-events/month/2025/8/1")
+      upcoming_events.today
+      upcoming_events.expect_to_be_on_path("/upcoming-events/month/2025/6/1")
+
+      visit("/upcoming-events/month/2025/8/1")
+      upcoming_events.next
+      expect(page).to have_content("September 2025")
+      upcoming_events.expect_to_be_on_path("/upcoming-events/month/2025/9/1")
+
+      upcoming_events.prev
+      expect(page).to have_content("August 2025")
+      upcoming_events.expect_to_be_on_path("/upcoming-events/month/2025/8/1")
+
+      upcoming_events.prev
+      expect(page).to have_content("July 2025")
+      upcoming_events.expect_to_be_on_path("/upcoming-events/month/2025/7/1")
+
+      visit("/upcoming-events/week/2025/8/4")
+      upcoming_events.next
+      expect(page).to have_content("Aug 11 – 17, 2025")
+      upcoming_events.expect_to_be_on_path("/upcoming-events/week/2025/8/11")
+
+      upcoming_events.prev
+      expect(page).to have_content("Aug 4 – 10, 2025")
+      upcoming_events.expect_to_be_on_path("/upcoming-events/week/2025/8/4")
+
+      upcoming_events.prev
+      expect(page).to have_content("Jul 28 – Aug 3, 2025")
+      upcoming_events.expect_to_be_on_path("/upcoming-events/week/2025/7/28")
+
+      visit("/upcoming-events/day/2025/8/1")
+      upcoming_events.prev
+      expect(page).to have_content("July 31, 2025")
+      upcoming_events.expect_to_be_on_path("/upcoming-events/day/2025/7/31")
+
+      visit("/upcoming-events/month/2025/9/16")
+      upcoming_events.open_week_view
+      upcoming_events.expect_content("Sep 15 – 21, 2025")
+      upcoming_events.expect_to_be_on_path("/upcoming-events/week/2025/9/15")
+    end
+
+    context "in different timezone", timezone: "Europe/London" do
+      fab!(:admin) { Fabricate(:admin, timezone: "Europe/London") }
+
+      it "navigates today, next, and previous across day, week, and month views",
+         time: Time.utc(2025, 6, 2, 19, 00) do
+        visit("/upcoming-events/day/2025/8/1")
+        upcoming_events.today
+        upcoming_events.expect_to_be_on_path("/upcoming-events/day/2025/6/2")
+
+        visit("/upcoming-events/day/2025/8/4")
+        upcoming_events.next
+        expect(page).to have_content("August 5, 2025")
+        upcoming_events.expect_to_be_on_path("/upcoming-events/day/2025/8/5")
+
+        visit("/upcoming-events/week/2025/8/4")
+        upcoming_events.next
+        expect(page).to have_content("Aug 11 – 17, 2025")
+        upcoming_events.expect_to_be_on_path("/upcoming-events/week/2025/8/11")
+
+        upcoming_events.prev
+        expect(page).to have_content("Aug 4 – 10, 2025")
+        upcoming_events.expect_to_be_on_path("/upcoming-events/week/2025/8/4")
+
+        upcoming_events.prev
+        expect(page).to have_content("Jul 28 – Aug 3, 2025")
+        upcoming_events.expect_to_be_on_path("/upcoming-events/week/2025/7/28")
+
+        visit("/upcoming-events/day/2025/8/1")
+        upcoming_events.prev
+        expect(page).to have_content("July 31, 2025")
+        upcoming_events.expect_to_be_on_path("/upcoming-events/day/2025/7/31")
+
+        visit("/upcoming-events/month/2025/8/1")
+        upcoming_events.prev
+        expect(page).to have_content("July 2025")
+        upcoming_events.expect_to_be_on_path("/upcoming-events/month/2025/7/1")
+      end
+    end
+
+    describe "event duration display" do
+      it "displays recurring and non-recurring events with appropriate visual height in time grid view",
+         time: Time.utc(2025, 6, 2, 19, 00) do
+        create_post(
+          user: admin,
+          category:,
+          title: "Short recurring meeting",
+          raw:
+            "[event recurrence=\"every_week\" start=\"2025-06-03 10:00\" end=\"2025-06-03 11:00\"]\n[/event]",
+        )
+        create_post(
+          user: admin,
+          category:,
+          title: "Long recurring workshop",
+          raw:
+            "[event recurrence=\"every_week\" start=\"2025-06-03 14:00\" end=\"2025-06-03 17:00\"]\n[/event]",
+        )
+        create_post(
+          user: admin,
+          category:,
+          title: "Short one-off meeting",
+          raw: "[event start=\"2025-06-04 10:00\" end=\"2025-06-04 11:00\"]\n[/event]",
+        )
+        create_post(
+          user: admin,
+          category:,
+          title: "Long one-off workshop",
+          raw: "[event start=\"2025-06-04 14:00\" end=\"2025-06-04 17:00\"]\n[/event]",
+        )
+
+        visit("/upcoming-events/week/2025/6/2")
+
+        expect(upcoming_events).to have_event_height("Short recurring meeting", 47)
+        expect(upcoming_events).to have_event_height("Long recurring workshop", 143)
+        expect(upcoming_events).to have_event_height("Short one-off meeting", 47)
+        expect(upcoming_events).to have_event_height("Long one-off workshop", 143)
+      end
+    end
+
+    describe "configurable view" do
+      before { SiteSetting.calendar_upcoming_events_default_view = "day" }
+
+      it "default view is controlled by calendar_upcoming_events_default_view setting",
+         time: Time.utc(2025, 9, 15) do
+        upcoming_events.visit
+
+        upcoming_events.expect_content("September 15, 2025")
+        upcoming_events.expect_to_be_on_path("/upcoming-events/day/2025/9/15")
+      end
+    end
+  end
+
+  describe "event rendering settings", time: Time.utc(2025, 6, 2, 19, 00) do
+    it "renders block or dot display according to calendar_event_display" do
+      create_post(
+        user: admin,
+        category:,
+        title: "This is a short meeting",
+        raw:
+          "[event recurrence=\"every_week\" start=\"2025-06-03 10:00\" end=\"2025-06-03 11:00\"]\n[/event]",
+      )
+
+      SiteSetting.calendar_event_display = "block"
+      visit("/upcoming-events/month/2025/9/16")
+      expect(page).to have_selector(".fc-daygrid-block-event")
+
+      SiteSetting.calendar_event_display = "auto"
+      visit("/upcoming-events/month/2025/9/16")
+      expect(page).to have_selector(".fc-daygrid-dot-event")
+    end
+
+    it "displays events with configured tag and category colors" do
+      SiteSetting.map_events_to_color = [
+        { type: "tag", color: "rgb(231, 76, 60)", slug: "awesome-tag" },
+        { type: "category", color: "rgb(46, 204, 113)", slug: "awesome-category" },
+      ].to_json
+
+      create_post(
+        user: admin,
+        category:,
+        topic:
+          Fabricate(
+            :topic,
+            title: "Tagged short meeting",
+            tags: [Fabricate(:tag, name: "awesome-tag")],
+          ),
+        raw: "[event start=\"2025-06-03 10:00\" end=\"2025-06-03 11:00\"]\n[/event]",
+      )
+      create_post(
+        user: admin,
+        category: Fabricate(:category, slug: "awesome-category"),
+        title: "Categorized short meeting",
+        raw: "[event start=\"2025-06-04 10:00\" end=\"2025-06-04 11:00\"]\n[/event]",
+      )
+
+      visit("/upcoming-events/month/2025/6/16")
+
+      tag_dot =
+        find(".fc-daygrid-event", text: "Tagged short meeting").find(".fc-daygrid-event-dot")
+      cat_dot =
+        find(".fc-daygrid-event", text: "Categorized short meeting").find(".fc-daygrid-event-dot")
+      expect(get_rgb_color(tag_dot, "borderColor")).to eq("rgb(231, 76, 60)")
+      expect(get_rgb_color(cat_dot, "borderColor")).to eq("rgb(46, 204, 113)")
+    end
+  end
+end

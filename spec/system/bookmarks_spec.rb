@@ -1,0 +1,243 @@
+# frozen_string_literal: true
+
+describe "Bookmarking posts and topics" do
+  fab!(:topic)
+  fab!(:topic_2, :topic)
+  fab!(:current_user) { Fabricate(:user, refresh_auto_groups: true) }
+  fab!(:post) { Fabricate(:post, topic: topic, raw: "This is some post to bookmark") }
+  fab!(:post_2) { Fabricate(:post, topic: topic, raw: "Some interesting post content") }
+  fab!(:post_3) { Fabricate(:post, topic: topic_2, raw: "Check out this [topic](/t/#{topic.id})") }
+
+  let(:timezone) { "Australia/Brisbane" }
+  let(:cdp) { PageObjects::CDP.new }
+  let(:topic_page) { PageObjects::Pages::Topic.new }
+  let(:bookmark_modal) { PageObjects::Modals::Bookmark.new }
+  let(:bookmark_menu) { PageObjects::Components::BookmarkMenu.new }
+
+  before do
+    current_user.user_option.update!(timezone: timezone)
+    sign_in(current_user)
+  end
+
+  def visit_topic_and_open_bookmark_menu(post, expand_actions: true)
+    topic_page.visit_topic(topic)
+    open_bookmark_menu(post, expand_actions: expand_actions)
+  end
+
+  def open_bookmark_menu(post, expand_actions: true)
+    topic_page.expand_post_actions(post) if expand_actions
+    topic_page.click_post_action_button(post, :bookmark)
+  end
+
+  it "bookmarks a post immediately, updates the footer, and lets the reader add a reminder" do
+    topic_page.visit_topic(topic)
+    expect(topic_page).to have_no_bookmarks(topic)
+    open_bookmark_menu(post)
+
+    expect(bookmark_menu).to be_open
+    expect(page).to have_content(I18n.t("js.bookmarks.bookmarked_success"))
+    expect(topic_page).to have_post_bookmarked(post, with_reminder: false)
+    expect(Bookmark.find_by(bookmarkable: post, user: current_user)).to be_truthy
+    expect(bookmark_menu).to have_topic_bookmark_button_label(
+      I18n.t("js.bookmarked.edit_bookmark", count: 1),
+    )
+
+    bookmark_menu.click_menu_option("tomorrow")
+
+    expect(topic_page).to have_post_bookmarked(post, with_reminder: true)
+    expect(page).to have_no_css(".bookmark-menu-content.-expanded")
+    expect(Bookmark.find_by(bookmarkable: post, user: current_user).reminder_at).not_to be_blank
+  end
+
+  it "can set a reminder from the bookmark modal using the custom bookmark menu option" do
+    visit_topic_and_open_bookmark_menu(post)
+    bookmark_menu.click_menu_option("custom")
+    bookmark_modal.select_preset_reminder(:tomorrow)
+    expect(topic_page).to have_post_bookmarked(post, with_reminder: true)
+    expect(Bookmark.find_by(bookmarkable: post, user: current_user).reminder_at).not_to be_blank
+  end
+
+  it "allows choosing a different auto_delete_preference to the user preference and remembers it when reopening the modal" do
+    current_user.user_option.update!(
+      bookmark_auto_delete_preference: Bookmark.auto_delete_preferences[:on_owner_reply],
+    )
+    visit_topic_and_open_bookmark_menu(post_2)
+    bookmark_menu.click_menu_option("custom")
+    expect(bookmark_modal).to be_open
+
+    expect(bookmark_modal).to have_auto_delete_preference(
+      Bookmark.auto_delete_preferences[:on_owner_reply],
+    )
+    bookmark_modal.select_auto_delete_preference(Bookmark.auto_delete_preferences[:clear_reminder])
+    bookmark_modal.save
+    expect(topic_page).to have_post_bookmarked(post_2, with_reminder: false)
+    topic_page.click_post_action_button(post_2, :bookmark)
+    bookmark_menu.click_menu_option("edit")
+    expect(bookmark_modal).to have_auto_delete_preference(
+      Bookmark.auto_delete_preferences[:clear_reminder],
+    )
+  end
+
+  describe "topic level bookmarks" do
+    it "bookmarks a topic, saves modal edits, and keeps buttons topic specific" do
+      topic_page.visit_topic(topic_2)
+      topic_page.click_topic_bookmark_button
+      expect(topic_page).to have_topic_bookmarked(topic_2)
+
+      # transition to another topic w/o refreshing the page
+      find("a[href='/t/#{topic.id}']").click
+      expect(topic_page).to have_no_bookmarks(topic)
+
+      topic_page.click_topic_bookmark_button
+      expect(topic_page).to have_topic_bookmarked(topic)
+      bookmark = Bookmark.find_by!(bookmarkable: topic, user: current_user)
+
+      topic_page.visit_topic(topic)
+      topic_page.click_topic_bookmark_button
+      bookmark_menu.click_menu_option("edit")
+      expect(bookmark_modal).to be_open
+      expect(bookmark_modal).to be_editing_id(bookmark.id)
+      bookmark_modal.fill_name("something important")
+      bookmark_modal.click_primary_button
+
+      expect(bookmark.reload.name).to eq("something important")
+    end
+
+    shared_examples "setting a relative time" do
+      it "allows to set a relative time" do
+        bookmark = Fabricate(:bookmark, bookmarkable: topic, user: current_user)
+        topic_page.visit_topic(topic)
+        topic_page.click_topic_bookmark_button
+        bookmark_menu.click_menu_option("edit")
+        bookmark_modal.select_relative_time_duration(10)
+        bookmark_modal.select_relative_time_interval("days")
+
+        expect(bookmark_modal.custom_time_picker.value).to eq(
+          bookmark.reminder_at_in_zone(timezone).strftime("%H:%M"),
+        )
+      end
+    end
+
+    include_examples "setting a relative time"
+
+    context "with the new select controls" do
+      with_select_controls(true)
+
+      include_examples "setting a relative time"
+    end
+
+    it "updates the topic status and footer button when using the keyboard shortcut" do
+      topic_page.visit_topic(topic)
+      expect(topic_page).to have_no_topic_status_bookmark
+      expect(topic_page).to have_no_bookmarks(topic)
+
+      send_keys("b")
+      expect(bookmark_modal).to be_open
+      send_keys(:enter)
+      expect(bookmark_modal).to be_closed
+
+      expect(topic_page).to have_topic_status_bookmark
+      expect(topic_page).to have_topic_bookmarked(topic)
+      expect(Bookmark.exists?(bookmarkable: topic, user: current_user)).to eq(true)
+    end
+  end
+
+  describe "topic footer bookmark button with post bookmarks" do
+    it "manages single and grouped topic and post bookmarks from the footer menu" do
+      Fabricate(:bookmark, bookmarkable: post_2, user: current_user)
+      topic_page.visit_topic(topic)
+
+      expect(bookmark_menu).to have_topic_bookmark_button_label(
+        I18n.t("js.bookmarked.edit_bookmark", count: 1),
+      )
+      bookmark_menu.click_topic_bookmark_button
+      expect(bookmark_menu).to have_post_bookmark_option(post_2.post_number)
+      expect(bookmark_menu).to have_bookmark_topic_option
+      bookmark_menu.click_post_bookmark(post_2.post_number)
+      expect(bookmark_menu).to have_post_submenu
+      bookmark_menu.click_post_submenu_option("jump")
+
+      expect(page).to have_current_path(%r{/t/.*#{topic.id}/#{post_2.post_number}})
+
+      bookmark_menu.click_topic_bookmark_button
+      bookmark_menu.click_post_bookmark(post_2.post_number)
+      expect(bookmark_menu).to have_post_submenu
+      bookmark_menu.click_post_submenu_option("delete")
+
+      expect(topic_page).to have_no_bookmarks(topic)
+      expect(Bookmark.where(user: current_user, bookmarkable: post_2)).not_to exist
+
+      topic_page.click_topic_bookmark_button
+      expect(topic_page).to have_topic_bookmarked(topic)
+      open_bookmark_menu(post_2)
+      expect(topic_page).to have_post_bookmarked(post_2, with_reminder: false)
+
+      topic_page.visit_topic(topic)
+      expect(bookmark_menu).to have_topic_bookmark_button_label(
+        I18n.t("js.bookmarked.edit_bookmark", count: 2),
+      )
+      expect(bookmark_menu).to have_topic_bookmark_button_title(
+        I18n.t("js.bookmarked.edit_bookmark", count: 2),
+      )
+
+      bookmark_menu.click_topic_bookmark_button
+      expect(bookmark_menu).to have_post_bookmark_option(post_2.post_number)
+      expect(bookmark_menu).to have_edit_topic_bookmark_option
+      expect(bookmark_menu).to have_delete_topic_bookmark_option
+      expect(bookmark_menu).to have_clear_all_option
+    end
+  end
+
+  describe "editing existing bookmarks" do
+    fab!(:bookmark) do
+      Fabricate(
+        :bookmark,
+        bookmarkable: post_2,
+        user: current_user,
+        name: "test name",
+        reminder_at: 10.days.from_now,
+      )
+    end
+
+    it "prefills fields, does not save cancelled edits, and deletes with confirmation from the modal" do
+      visit_topic_and_open_bookmark_menu(post_2, expand_actions: false)
+      bookmark_menu.click_menu_option("edit")
+      expect(bookmark_modal.name.value).to eq("test name")
+      expect(bookmark_modal.existing_reminder_alert).to have_content(
+        bookmark_modal.existing_reminder_alert_message(bookmark),
+      )
+      expect(bookmark_modal.custom_date_picker.value).to eq(
+        bookmark.reminder_at_in_zone(timezone).strftime("%Y-%m-%d"),
+      )
+      expect(bookmark_modal.custom_time_picker.value).to eq(
+        bookmark.reminder_at_in_zone(timezone).strftime("%H:%M"),
+      )
+      expect(bookmark_modal).to have_active_preset("custom")
+
+      bookmark_modal.fill_name("something important")
+      bookmark_modal.cancel
+      topic_page.click_post_action_button(post_2, :bookmark)
+      bookmark_menu.click_menu_option("edit")
+      expect(bookmark_modal.name.value).to eq("something important")
+      expect(bookmark.reload.name).to eq("test name")
+
+      bookmark_modal.delete
+      bookmark_modal.confirm_delete
+      expect(topic_page).to have_no_post_bookmarked(post_2)
+    end
+
+    it "can clear the bookmark reminder" do
+      visit_topic_and_open_bookmark_menu(post_2, expand_actions: false)
+      bookmark_menu.click_menu_option("clear-reminder")
+      expect(page).to have_content(I18n.t("js.bookmarks.reminder_clear_success"))
+      expect(topic_page).to have_post_bookmarked(post_2, with_reminder: false)
+      expect(bookmark.reload.reminder_at).to be_nil
+    end
+
+    it "can delete the bookmark from within the menu" do
+      visit_topic_and_open_bookmark_menu(post_2, expand_actions: false)
+      bookmark_menu.click_menu_option("delete")
+      expect(topic_page).to have_no_post_bookmarked(post_2)
+    end
+  end
+end
