@@ -18,8 +18,11 @@ site_settings:
   rj_college_attempt_window_minutes: 15
 
 translation_overrides:
+  title: "RJC Connect — Department of Information Technology"
+  wizard.title: "RJC Connect — IT Department Setup"
   js.powered_by_discourse: "RJC Connect — IT Department, RJ College"
   powered_by_html: "RJC Connect — Department of Information Technology, RJ College"
+  js.browser_update: "Your browser is outdated. Please switch to a modern browser to use RJC Connect."
   js.login.title: "Sign in to RJC Connect (IT Dept)"
   js.create_account.header_title: "Join RJC Connect (IT Dept)"
   js.user.email.instructions: "Use your @rjcollege.edu.in college email address (IT Department)."
@@ -44,10 +47,15 @@ color_scheme:
 
 branding:
   logo: "rjc-logo-header.png"
+  logo_dark: "rjc-logo-header.png"
   logo_small: "rjc-logo-small.png"
+  logo_small_dark: "rjc-logo-small.png"
   mobile_logo: "rjc-logo-header.png"
+  mobile_logo_dark: "rjc-logo-header.png"
   favicon: "rjc-favicon.png"
   apple_touch_icon: "rjc-logo-small.png"
+  large_icon: "rjc-connect-emblem.png"
+  push_notifications_icon: "rjc-logo-small.png"
   digest_logo: "rjc-logo-header.png"
   opengraph_image: "rjc-connect-emblem.png"
   manifest_icon: "rjc-connect-emblem.png"
