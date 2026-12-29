@@ -72,12 +72,17 @@ if config["color_scheme"].is_a?(Hash)
   end
 end
 
-puts "Ensuring categories exist with RJC palette..."
+puts "Ensuring categories exist with Ashnora palette..."
 config["categories"].each do |attrs|
+  parent = attrs["parent_slug"] ? Category.find_by(slug: attrs["parent_slug"]) : nil
   cat = Category.find_by(slug: attrs["slug"]) || Category.find_by(name: attrs["name"])
   if cat
-    cat.update!(color: attrs["color"], text_color: "FFFFFF") if cat.color != attrs["color"]
-    puts "  Category ready: #{cat.name} (##{cat.color})"
+    updates = {}
+    updates[:color] = attrs["color"] if cat.color != attrs["color"]
+    updates[:text_color] = "FFFFFF" if cat.text_color != "FFFFFF"
+    updates[:parent_category_id] = parent.id if parent && cat.parent_category_id != parent.id
+    cat.update!(updates) if updates.any?
+    puts "  Category ready: #{cat.name} (##{cat.color}#{parent ? ", under #{parent.name}" : ""})"
   else
     cat =
       Category.create!(
@@ -86,9 +91,10 @@ config["categories"].each do |attrs|
         color: attrs["color"],
         text_color: "FFFFFF",
         description: attrs["description"],
+        parent_category_id: parent&.id,
         user: system_user,
       )
-    puts "  Created category: #{cat.name} (id=#{cat.id}, ##{cat.color})"
+    puts "  Created category: #{cat.name} (id=#{cat.id}, ##{cat.color}#{parent ? ", under #{parent.name}" : ""})"
   end
 end
 
