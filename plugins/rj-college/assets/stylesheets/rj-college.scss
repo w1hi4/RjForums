@@ -117,13 +117,19 @@ $rj-error-fg: #991b1b;
 }
 
 .rj-college-admin {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
   padding: 0.75rem 0 0;
 }
 
 .rj-college-admin__header {
+  box-sizing: border-box;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -132,9 +138,9 @@ $rj-error-fg: #991b1b;
   padding-bottom: 0.25rem;
 
   h2 {
-    margin: 0 0 0.25rem;
+    margin: 0 0 0.2rem;
     color: #0f172a;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     font-weight: 800;
     letter-spacing: -0.02em;
   }
@@ -143,16 +149,16 @@ $rj-error-fg: #991b1b;
 .rj-college-admin__subtitle {
   margin: 0;
   color: #64748b;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .rj-college-admin__review-btn {
   white-space: nowrap;
-  padding: 0.6rem 1.1rem;
+  padding: 0.58rem 1.1rem;
   border-radius: 9px;
   background: #0e253d !important;
   color: #ffffff !important;
-  font-size: 0.87rem;
+  font-size: 0.86rem;
   font-weight: 600;
   text-decoration: none;
   border: none;
@@ -166,22 +172,24 @@ $rj-error-fg: #991b1b;
 .rj-college-admin__card {
   box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 1.35rem 1.5rem;
+  border-radius: 12px;
+  padding: 1.15rem 1.35rem;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 
   h3 {
-    margin: 0 0 0.45rem;
-    font-size: 1.02rem;
+    margin: 0 0 0.35rem;
+    font-size: 0.98rem;
     font-weight: 700;
     color: #0f172a;
   }
 
   > p {
-    margin: 0 0 1rem;
-    font-size: 0.88rem;
+    margin: 0 0 0.85rem;
+    font-size: 0.86rem;
     color: #64748b;
   }
 }

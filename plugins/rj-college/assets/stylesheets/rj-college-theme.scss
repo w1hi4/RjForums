@@ -771,6 +771,7 @@ body.activate-account-page {
   #main-outlet-wrapper {
     max-width: none;
     width: 100%;
+    min-width: 0;
     padding-left: 0;
     padding-right: 1.25rem;
     box-sizing: border-box;
@@ -779,7 +780,8 @@ body.activate-account-page {
 
   #main-outlet {
     width: 100%;
-    max-width: none;
+    max-width: 100%;
+    min-width: 0;
     background: var(--rj-surface);
     border: 1px solid var(--rj-border);
     border-radius: 14px;
@@ -787,12 +789,15 @@ body.activate-account-page {
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     margin: 0.9rem 0 1.5rem;
     box-sizing: border-box;
+    overflow: hidden;
   }
 
   .admin-plugin-config-page,
   .rj-college-admin,
   .rj-college-admin__card {
-    max-width: none;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
     width: 100%;
   }
 
