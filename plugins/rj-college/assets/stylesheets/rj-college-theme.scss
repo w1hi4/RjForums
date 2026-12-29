@@ -417,11 +417,15 @@ a {
       overflow: visible !important;
     }
 
-    .horizontal-overflow-nav__controls,
     .horizontal-overflow-nav__scroll-left,
     .horizontal-overflow-nav__scroll-right,
-    .d-overflow-controls {
+    .d-overflow-controls__btn {
       display: none !important;
+    }
+
+    .d-overflow-controls,
+    .horizontal-overflow-nav__controls {
+      overflow: visible !important;
     }
 
     ul.nav-pills {
