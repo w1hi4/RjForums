@@ -278,29 +278,8 @@ body.static-login {
     }
   }
 
-  .below-login-buttons-outlet {
-    order: 3;
-    width: 100%;
-    margin-top: 1.15rem;
-  }
-
   .rjc-footer {
     margin-top: 0;
-  }
-}
-
-.rjc-login-note {
-  order: 10;
-  margin: 1.2rem 0 0 !important;
-  max-width: none !important;
-  font-size: 0.79rem !important;
-  color: #64748b !important;
-  text-align: center;
-  white-space: nowrap;
-
-  strong {
-    color: #334155;
-    font-weight: 600;
   }
 }
 

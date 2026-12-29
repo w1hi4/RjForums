@@ -1,16 +1,6 @@
 import Component from "@glimmer/component";
-import { service } from "@ember/service";
 
+// Intentionally empty — keeps the login card minimal without an access-restriction banner.
 export default class RjcLoginNote extends Component {
-  @service siteSettings;
-
-  get domain() {
-    return this.siteSettings.rj_college_email_domain || "rjcollege.edu.in";
-  }
-
-  <template>
-    <p class="rjc-login-note">
-      Access restricted to verified <strong>@{{this.domain}}</strong> accounts.
-    </p>
-  </template>
+  <template></template>
 }

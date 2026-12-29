@@ -2,10 +2,10 @@
 # Applied idempotently by scripts/configure_college.rb.
 
 site_settings:
-  title: "Ashnora — IT Department"
+  title: "Ashnora"
   company_name: "Department of Information Technology, Ramniranjan Jhunjhunwala College (Empowered Autonomous)"
   site_description: "A private community for students, faculty, and alumni to exchange ideas, collaborate, and support one another."
-  short_site_description: "Ashnora — IT Department"
+  short_site_description: "IT Department"
   contact_url: "https://www.rjcollege.edu.in/"
   global_notice: ""
   enable_powered_by_discourse: false
@@ -19,7 +19,7 @@ site_settings:
   rj_college_attempt_window_minutes: 15
 
 translation_overrides:
-  title: "Ashnora — IT Department"
+  title: "Ashnora"
   wizard.title: "Ashnora — IT Department Setup"
   js.powered_by_discourse: "Ashnora — IT Department, RJ College"
   powered_by_html: "Ashnora — Department of Information Technology, RJ College"
