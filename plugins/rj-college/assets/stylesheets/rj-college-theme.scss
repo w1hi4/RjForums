@@ -228,6 +228,12 @@ a {
   border-right: 1px solid var(--rj-border);
 }
 
+.sidebar-footer-wrapper,
+.sidebar-footer-container {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
 .sidebar-section-header-wrapper .sidebar-section-header-text {
   font-size: 0.7rem;
   font-weight: 700;
@@ -391,6 +397,7 @@ section.user-main > section.about {
   }
 
   .primary-textual {
+    flex: 1 1 auto !important;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -425,22 +432,34 @@ section.user-main > section.about {
   }
 
   section.controls {
+    flex: 0 0 auto !important;
+    align-self: center !important;
     margin: 0 0 0 auto !important;
     padding: 0 !important;
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    width: auto !important;
 
     ul.user-profile-controls {
       margin: 0 !important;
       padding: 0 !important;
-      display: flex;
-      align-items: center;
+      display: flex !important;
+      align-items: center !important;
       gap: 0.5rem;
       list-style: none;
+
+      li {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
     }
 
     .user-profile-toggle-btn {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.4rem;
       padding: 0.42rem 0.9rem;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -448,7 +467,7 @@ section.user-main > section.about {
       color: #334155;
       font-size: 0.84rem;
       font-weight: 600;
-      margin: 0;
+      margin: 0 !important;
 
       .d-icon {
         color: #475569;
@@ -810,6 +829,19 @@ section.user-main > section.about {
 
       &:hover {
         color: #0f172a;
+      }
+    }
+
+    .pref-username .btn-default,
+    .pref-avatar .btn-default,
+    .pref-email .btn-default {
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 8px;
+
+      &:hover {
+        background: #f1f5f9 !important;
+        border-color: #94a3b8 !important;
       }
     }
 
