@@ -340,6 +340,11 @@ body.signup-page {
     padding-top: 1rem;
     border-top: 1px solid #e2e8f0;
     border-left: none !important;
+
+    &::before {
+      display: none !important;
+      content: none !important;
+    }
   }
 
   .code-login-form__email-actions {
@@ -616,8 +621,9 @@ body.signup-page {
   }
 }
 
-/* Hide dev-only request timing badge (rack-mini-profiler) for a clean UI */
-.profiler-results {
+/* Hide dev-only request timing badge (rack-mini-profiler) and floating dev toolbar for a clean UI */
+.profiler-results,
+.dev-tools-toolbar {
   display: none !important;
 }
 
