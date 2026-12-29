@@ -4,11 +4,11 @@ export default class RjcLoginHero extends Component {
   <template>
     <div class="rjc-hero">
       <img
-        src="/plugins/rj-college/images/rjc-emblem.png"
-        alt="RJ College Official Emblem"
+        src="/plugins/rj-college/images/rjc-connect-emblem.png"
+        alt="RJC Connect Logo"
         class="rjc-hero__emblem"
       />
-      <div class="rjc-hero__motto">विद्या अमृतं अश्नुते · ESTD. 1963</div>
+      <div class="rjc-hero__motto">RJC Connect · विद्या अमृतं अश्नुते</div>
       <div class="rjc-hero__trust">Hindi Vidya Prachar Samiti's</div>
       <h1 class="rjc-hero__college">
         Ramniranjan Jhunjhunwala College of Arts, Science &amp; Commerce

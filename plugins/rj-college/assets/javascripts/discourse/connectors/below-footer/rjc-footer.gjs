@@ -6,13 +6,13 @@ export default class RjcFooter extends Component {
       <div class="rjc-footer__inner">
         <div class="rjc-footer__brand">
           <img
-            src="/plugins/rj-college/images/rjc-emblem.png"
-            alt="RJC Emblem"
+            src="/plugins/rj-college/images/rjc-connect-emblem.png"
+            alt="RJC Connect Logo"
             class="rjc-footer__emblem"
           />
           <div>
             <div class="rjc-footer__title">
-              Ramniranjan Jhunjhunwala College (Empowered Autonomous) Forum
+              RJC Connect — Ramniranjan Jhunjhunwala College (Empowered Autonomous)
             </div>
             <div class="rjc-footer__sub">
               Hindi Vidya Prachar Samiti's · NAAC 'A' Grade · ESTD. 1963 · Ghatkopar, Mumbai
