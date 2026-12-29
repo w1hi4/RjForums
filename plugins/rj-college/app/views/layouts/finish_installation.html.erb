@@ -27,24 +27,24 @@
         padding: 2rem 1rem;
         font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
         color: var(--ash-ink);
-        background-color: #f6f8fb;
+        background-color: #f4f6fa;
         background-image:
-          radial-gradient(circle at 12% 18%, rgba(217, 30, 72, 0.10) 0%, transparent 40%),
-          radial-gradient(circle at 88% 82%, rgba(26, 78, 122, 0.14) 0%, transparent 45%),
-          linear-gradient(rgba(26, 78, 122, 0.04) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(26, 78, 122, 0.04) 1px, transparent 1px);
+          radial-gradient(circle at 14% 18%, rgba(217, 30, 72, 0.09) 0%, transparent 40%),
+          radial-gradient(circle at 86% 82%, rgba(26, 78, 122, 0.13) 0%, transparent 44%),
+          linear-gradient(rgba(26, 78, 122, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(26, 78, 122, 0.035) 1px, transparent 1px);
         background-size: auto, auto, 32px 32px, 32px 32px;
       }
 
       .ash-shell {
         width: 100%;
-        max-width: 630px;
+        max-width: 640px;
       }
 
       .ash-card {
         background: #ffffff;
         border: 1px solid rgba(26, 78, 122, 0.12);
-        border-radius: 20px;
+        border-radius: 22px;
         overflow: hidden;
         box-shadow: 0 24px 60px rgba(16, 47, 75, 0.12), 0 4px 16px rgba(16, 47, 75, 0.05);
       }
@@ -55,19 +55,22 @@
       }
 
       .ash-body {
-        padding: 2.5rem 2.5rem 2.25rem;
+        padding: 2.75rem 2.75rem 2.5rem;
+        text-align: center;
       }
 
       .ash-brand {
-        display: flex;
+        display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 0.9rem;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.35rem;
+        text-align: left;
       }
 
       .ash-mark {
-        width: 64px;
-        height: 64px;
+        width: 62px;
+        height: 62px;
         object-fit: contain;
         flex-shrink: 0;
       }
@@ -84,7 +87,7 @@
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
-        margin-top: 0.25rem;
+        margin-top: 0.2rem;
         font-size: 0.72rem;
         font-weight: 800;
         letter-spacing: 0.12em;
@@ -95,15 +98,29 @@
       .ash-dept::before {
         content: "";
         display: inline-block;
-        width: 20px;
+        width: 18px;
         height: 3px;
         border-radius: 2px;
         background: var(--ash-gold);
       }
 
+      .ash-status {
+        display: inline-block;
+        margin: 0 auto 1rem;
+        padding: 0.24rem 0.72rem;
+        border-radius: 999px;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #475569;
+      }
+
       .ash-body h1 {
-        margin: 0 0 0.65rem;
-        font-size: 1.75rem;
+        margin: 0 0 0.7rem;
+        font-size: 1.9rem;
         font-weight: 800;
         letter-spacing: -0.025em;
         color: var(--ash-navy-dark);
@@ -111,16 +128,17 @@
       }
 
       .ash-lead {
-        margin: 0 0 1.4rem;
+        max-width: 490px;
+        margin: 0 auto 1.35rem;
         font-size: 0.98rem;
-        line-height: 1.6;
+        line-height: 1.62;
         color: var(--ash-muted);
       }
 
       .ash-motto {
         display: inline-block;
-        margin-bottom: 1.6rem;
-        padding: 0.42rem 0.85rem;
+        margin: 0 auto 1.5rem;
+        padding: 0.4rem 0.95rem;
         border-radius: 999px;
         background: #fef9e7;
         border: 1px solid rgba(229, 169, 0, 0.4);
@@ -132,12 +150,13 @@
       .ash-pills {
         display: flex;
         flex-wrap: wrap;
+        justify-content: center;
         gap: 0.45rem;
-        margin: 0 0 1.75rem;
+        margin: 0 auto 2rem;
       }
 
       .ash-pill {
-        padding: 0.28rem 0.72rem;
+        padding: 0.3rem 0.78rem;
         border-radius: 999px;
         font-size: 0.78rem;
         font-weight: 600;
@@ -146,22 +165,30 @@
         border: 1px solid rgba(26, 78, 122, 0.14);
       }
 
+      .ash-actions {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
       .ash-cta,
       .wizard-container__button.btn-primary {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 0.55rem;
-        padding: 0.82rem 1.55rem;
+        min-width: 210px;
+        padding: 0.88rem 1.75rem;
         border: none;
-        border-radius: 10px;
+        border-radius: 12px;
         background: var(--ash-crimson);
         color: #ffffff;
-        font-size: 0.96rem;
+        font-size: 0.98rem;
         font-weight: 700;
         text-decoration: none;
         cursor: pointer;
-        box-shadow: 0 6px 18px rgba(217, 30, 72, 0.28);
+        box-shadow: 0 8px 22px rgba(217, 30, 72, 0.28);
         transition: background-color 0.15s ease, transform 0.12s ease;
       }
 
@@ -171,8 +198,15 @@
         transform: translateY(-1px);
       }
 
+      .ash-note {
+        margin: 1rem auto 0;
+        font-size: 0.78rem;
+        color: #64748b;
+      }
+
       .wizard-container__field {
         margin-bottom: 1rem;
+        text-align: left;
       }
 
       .wizard-container__label {
@@ -187,7 +221,7 @@
       .wizard-container__field input[type="email"],
       .wizard-container__field input[type="password"] {
         width: 100%;
-        padding: 0.7rem 0.85rem;
+        padding: 0.72rem 0.9rem;
         border: 1.5px solid #d1d5db;
         border-radius: 10px;
         font-size: 0.95rem;
@@ -201,7 +235,7 @@
       }
 
       .ash-foot {
-        padding: 0.95rem 2.5rem;
+        padding: 1rem 2.75rem;
         background: #f8fafc;
         border-top: 1px solid #e5e7eb;
         display: flex;
@@ -209,18 +243,18 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 0.5rem;
-        font-size: 0.78rem;
-        color: #6b7280;
+        font-size: 0.79rem;
+        color: #64748b;
       }
 
       .ash-foot strong {
         color: var(--ash-navy);
       }
 
-      @media (max-width: 520px) {
-        .ash-body { padding: 1.75rem 1.4rem; }
-        .ash-foot { padding: 0.85rem 1.4rem; }
-        .ash-body h1 { font-size: 1.45rem; }
+      @media (max-width: 560px) {
+        .ash-body { padding: 2rem 1.4rem; }
+        .ash-foot { padding: 0.9rem 1.4rem; justify-content: center; text-align: center; }
+        .ash-body h1 { font-size: 1.5rem; }
       }
     </style>
   </head>
