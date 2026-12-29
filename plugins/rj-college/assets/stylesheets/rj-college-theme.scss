@@ -350,106 +350,109 @@ a {
 }
 
 /* Unified clean Ashnora styling for User Profile & Preferences (/u/*/preferences/*) */
-.user-main {
-  .about.collapsed-info,
-  .about {
-    margin-bottom: 0.75rem;
-
-    .details {
-      padding: 0.85rem 0;
-    }
-
-    h1,
-    .username {
-      color: #0f172a;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-    }
-
-    .full-name {
-      color: #64748b;
-      font-weight: 500;
-    }
-  }
-
-  .user-primary-navigation {
-    background: transparent;
+.user-preferences-page .new-user-wrapper,
+.user-content-wrapper .new-user-wrapper,
+.new-user-wrapper {
+  .user-navigation.user-navigation-primary {
+    background: transparent !important;
     border-bottom: 1px solid var(--rj-border);
     margin: 0 0 0.75rem;
-    padding: 0;
-
-    .nav-pills {
-      gap: 0.25rem;
-
-      > li > a {
-        background: transparent !important;
-        color: #475569;
-        font-weight: 600;
-        font-size: 0.88rem;
-        padding: 0.65rem 1rem;
-        border-radius: 0;
-        border-bottom: 2px solid transparent;
-        transition: color 0.15s ease, border-color 0.15s ease;
-
-        .d-icon {
-          color: #64748b;
-        }
-
-        &:hover:not(.active) {
-          background: transparent !important;
-          color: #0f172a;
-
-          .d-icon {
-            color: #334155;
-          }
-        }
-
-        &.active {
-          background: transparent !important;
-          color: #0f172a;
-          border-bottom: 2px solid var(--rj-crimson);
-
-          .d-icon {
-            color: var(--rj-crimson);
-          }
-        }
-      }
-    }
-  }
-
-  .user-secondary-navigation {
-    background: transparent;
-    margin: 0 0 1rem;
     padding: 0;
 
     .horizontal-overflow-nav {
       border: none;
     }
 
-    .nav-pills {
-      display: flex;
-      flex-wrap: wrap;
+    ul.nav-pills.user-nav {
+      gap: 0.25rem;
+      border-bottom: none;
+
+      > li > a {
+        background: transparent !important;
+        color: #475569 !important;
+        font-weight: 600;
+        font-size: 0.88rem;
+        padding: 0.65rem 1rem;
+        border-radius: 0 !important;
+        border-bottom: 2px solid transparent;
+        transition: color 0.15s ease, border-color 0.15s ease;
+
+        &::after {
+          display: none !important;
+        }
+
+        .d-icon {
+          color: #64748b !important;
+        }
+
+        &:hover:not(.active) {
+          background: transparent !important;
+          color: #0f172a !important;
+
+          .d-icon {
+            color: #334155 !important;
+          }
+        }
+
+        &.active {
+          background: transparent !important;
+          color: #0f172a !important;
+          border-bottom: 2px solid var(--rj-crimson) !important;
+
+          .d-icon {
+            color: var(--rj-crimson) !important;
+          }
+        }
+      }
+    }
+  }
+
+  .user-navigation.user-navigation-secondary {
+    background: transparent !important;
+    margin: 0 0 1rem;
+    padding: 0;
+
+    .horizontal-overflow-nav {
+      border: none;
+      overflow: visible !important;
+    }
+
+    .horizontal-overflow-nav__controls,
+    .horizontal-overflow-nav__scroll-left,
+    .horizontal-overflow-nav__scroll-right,
+    .d-overflow-controls {
+      display: none !important;
+    }
+
+    ul.nav-pills {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      overflow: visible !important;
       gap: 0.3rem;
       border-bottom: none;
       padding: 0.15rem 0;
 
       > li > a {
-        background: transparent;
-        color: #475569;
+        background: transparent !important;
+        color: #475569 !important;
         font-weight: 500;
         font-size: 0.84rem;
         padding: 0.42rem 0.78rem;
-        border-radius: 8px;
-        border-bottom: none;
+        border-radius: 8px !important;
+        border-bottom: none !important;
         white-space: nowrap;
 
+        &::after {
+          display: none !important;
+        }
+
         .d-icon {
-          color: #64748b;
+          color: #64748b !important;
         }
 
         &:hover:not(.active) {
-          background: #f1f5f9;
-          color: #0f172a;
+          background: #f1f5f9 !important;
+          color: #0f172a !important;
         }
 
         &.active {
@@ -463,23 +466,19 @@ a {
         }
       }
     }
-
-    .horizontal-overflow-nav__scroll-left,
-    .horizontal-overflow-nav__scroll-right {
-      display: none !important;
-    }
   }
 
-  .user-content {
+  #user-content.user-content.user-preferences {
     background: #ffffff;
     border: 1px solid var(--rj-border);
     border-radius: 14px;
     padding: 1.5rem 2rem 1.75rem;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     box-sizing: border-box;
+    width: 100%;
     max-width: 100%;
 
-    .user-preferences {
+    form.form-vertical {
       max-width: 680px;
     }
 
@@ -489,7 +488,7 @@ a {
       border-bottom: 1px solid #f1f5f9;
 
       &:first-child {
-        padding-top: 0.25rem;
+        padding-top: 0.2rem;
       }
 
       &:last-of-type {
@@ -497,12 +496,7 @@ a {
       }
     }
 
-    .control-label,
-    .pref-username label,
-    .pref-avatar label,
-    .pref-email label,
-    .pref-name label,
-    .pref-data-export label {
+    label.control-label {
       display: block;
       margin-bottom: 0.4rem;
       font-size: 0.92rem;
@@ -512,26 +506,26 @@ a {
     }
 
     .instructions,
-    .controls p {
+    .controls > p {
       color: #64748b !important;
       font-size: 0.84rem;
       line-height: 1.5;
       margin: 0.35rem 0 0;
     }
 
-    .pref-email .primary {
+    .emails span.primary {
       display: inline-block;
       margin-top: 0.25rem;
       padding: 0.14rem 0.55rem;
       border-radius: 999px;
-      background: #dcfce7;
-      color: #166534;
+      background: #dcfce7 !important;
+      color: #166534 !important;
       font-size: 0.74rem;
       font-weight: 600;
       text-transform: lowercase;
     }
 
-    .pref-email .secondary {
+    .emails span.secondary {
       color: #475569;
     }
 
