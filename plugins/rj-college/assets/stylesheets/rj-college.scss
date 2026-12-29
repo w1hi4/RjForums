@@ -164,6 +164,8 @@ $rj-error-fg: #991b1b;
 }
 
 .rj-college-admin__card {
+  box-sizing: border-box;
+  width: 100%;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
