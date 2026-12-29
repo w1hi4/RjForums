@@ -7,6 +7,7 @@ site_settings:
   site_description: "Ashnora is the official community forum for the Department of Information Technology (M.Sc. IT & B.Sc. IT) at Ramniranjan Jhunjhunwala College, Ghatkopar, Mumbai — inspired by Vidya Amritam Ashnute."
   short_site_description: "Ashnora — IT Department Community Forum"
   contact_url: "https://www.rjcollege.edu.in/"
+  global_notice: ""
   enable_powered_by_discourse: false
   login_required: true
   must_approve_users: true
