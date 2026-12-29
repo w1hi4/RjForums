@@ -311,6 +311,19 @@
         box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12);
       }
 
+      .wizard-container__field input.ash-readonly-input {
+        background: #f8fafc;
+        border-color: var(--ash-line);
+        color: var(--ash-ink);
+        font-weight: 500;
+        cursor: default;
+      }
+
+      .wizard-container__field input.ash-readonly-input:focus {
+        border-color: var(--ash-line);
+        box-shadow: none;
+      }
+
       @media (max-width: 820px) {
         .ash-split { grid-template-columns: 1fr; }
         .ash-left { padding: 2rem 1.75rem 1.75rem; }
