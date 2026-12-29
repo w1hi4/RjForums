@@ -1,0 +1,18 @@
+en:
+  site_settings:
+    rj_college_enabled: "Enable RJ College email (and optional roll number) verification."
+    rj_college_require_roll_number: "Require students to enter a roll number on the signup form. Keep disabled for email-only signup."
+    rj_college_email_domain: "Required college email domain for new signups (for example: rjcollege.edu.in)."
+    rj_college_max_failed_attempts: "Maximum failed/unmatched signup attempts allowed per IP in the time window."
+    rj_college_attempt_window_minutes: "Time window (in minutes) for rate-limiting repeated wrong signup attempts."
+  rj_college:
+    errors:
+      invalid_email_domain: "Please register using a valid @%{domain} college email address."
+      roll_number_required: "Please enter your college roll number."
+      too_many_attempts: "Too many unsuccessful attempts. Please wait and try again later."
+      csv_missing: "Please select a CSV file to upload."
+      csv_invalid_headers: "CSV must include roll_number and course columns (optional email column)."
+      csv_parse_error: "Could not read the CSV file. Please check its formatting."
+      entry_claimed: "Cannot delete a roll number that is already linked to an account."
+    admin:
+      title: "RJ College Verification"

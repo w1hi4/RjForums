@@ -1,0 +1,18 @@
+# Secrets & local environment files (NEVER commit passwords or keys!)
+.env
+.env.*
+*.key
+*.pem
+config/secrets.local.yml
+
+# Local/real student CSV files (keep only dummy fixtures in Git!)
+data/
+*.local.csv
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+log/
+tmp/

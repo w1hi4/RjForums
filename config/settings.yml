@@ -1,0 +1,18 @@
+rj_college:
+  rj_college_enabled:
+    default: true
+    client: true
+  rj_college_require_roll_number:
+    default: false
+    client: true
+  rj_college_email_domain:
+    default: "rjcollege.edu.in"
+    client: true
+  rj_college_max_failed_attempts:
+    default: 5
+    min: 1
+    max: 50
+  rj_college_attempt_window_minutes:
+    default: 15
+    min: 1
+    max: 1440

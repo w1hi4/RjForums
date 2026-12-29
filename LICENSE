@@ -1,0 +1,7 @@
+This plugin (`rj-college`) is built on top of Discourse (https://github.com/discourse/discourse).
+
+Discourse is licensed under the GNU General Public License version 2.0 (GPL-2.0) or later.
+See the original Discourse repository LICENSE.txt for full terms.
+
+All additions in `plugins/rj-college` are distributed under the same GPL-2.0-or-later
+terms in compliance with Discourse's license notices.

@@ -1,0 +1,197 @@
+/* RJ College Forum plugin styles
+ * Feel free to customize colors, spacing, and fonts here!
+ * Changes are loaded automatically without editing Discourse core files.
+ */
+
+$rj-primary: #1e40af;
+$rj-primary-light: #eff6ff;
+$rj-success-bg: #dcfce7;
+$rj-success-fg: #166534;
+$rj-warning-bg: #fef3c7;
+$rj-warning-fg: #92400e;
+$rj-error-bg: #fee2e2;
+$rj-error-fg: #991b1b;
+
+.rj-college-signup-fields {
+  margin-top: 0.75rem;
+}
+
+.rj-college-email-hint {
+  font-size: 0.85em;
+  color: var(--primary-high);
+  margin: 0.25rem 0 0.75rem;
+}
+
+.rj-college-roll-number-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.rj-college-roll-label {
+  font-weight: 600;
+  font-size: 0.9em;
+  color: var(--primary);
+}
+
+.rj-college-roll-input {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--primary-low-mid);
+  border-radius: 6px;
+  font-size: 0.95em;
+  text-transform: uppercase;
+
+  &:focus {
+    outline: none;
+    border-color: $rj-primary;
+    box-shadow: 0 0 0 2px rgba($rj-primary, 0.15);
+  }
+}
+
+.rj-college-review-card {
+  background: $rj-primary-light;
+  border: 1px solid rgba($rj-primary, 0.25);
+  border-left: 4px solid $rj-primary;
+  border-radius: 6px;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.rj-college-review-card__title {
+  font-weight: 700;
+  color: $rj-primary;
+  margin-bottom: 0.6rem;
+}
+
+.rj-college-review-card__grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+
+  dt {
+    font-weight: 600;
+    color: var(--primary-high);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.rj-college-review-card__reminder {
+  margin: 0.6rem 0 0;
+  font-size: 0.85em;
+  color: var(--primary-high);
+  font-style: italic;
+}
+
+.rj-college-badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.8em;
+  font-weight: 600;
+  margin-left: 0.4rem;
+
+  &.--matched {
+    background: $rj-success-bg;
+    color: $rj-success-fg;
+  }
+
+  &.--warning {
+    background: $rj-warning-bg;
+    color: $rj-warning-fg;
+  }
+
+  &.--error {
+    background: $rj-error-bg;
+    color: $rj-error-fg;
+  }
+
+  &.--neutral {
+    background: var(--primary-very-low);
+    color: var(--primary-high);
+  }
+}
+
+.rj-college-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 0.5rem 0;
+}
+
+.rj-college-admin__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+
+  h2 {
+    margin: 0 0 0.25rem;
+    color: $rj-primary;
+  }
+}
+
+.rj-college-admin__subtitle {
+  margin: 0;
+  color: var(--primary-high);
+}
+
+.rj-college-admin__card {
+  background: var(--secondary);
+  border: 1px solid var(--primary-low);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+
+  h3 {
+    margin-top: 0;
+  }
+}
+
+.rj-college-upload-form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.rj-college-alert {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 6px;
+  font-size: 0.9em;
+
+  &.--success {
+    background: $rj-success-bg;
+    color: $rj-success-fg;
+  }
+
+  &.--warning {
+    background: $rj-warning-bg;
+    color: $rj-warning-fg;
+    list-style: disc;
+    padding-left: 1.8rem;
+  }
+}
+
+.rj-college-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.5rem 0.65rem;
+    border-bottom: 1px solid var(--primary-low);
+    text-align: left;
+    font-size: 0.9em;
+  }
+
+  th {
+    font-weight: 600;
+    background: var(--primary-very-low);
+  }
+}
