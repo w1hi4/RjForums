@@ -1,8 +1,8 @@
-# RjForums — RJ College Forum Project
+# Ashnora — IT Department Community Forum (RjForums)
 
-A complete, reproducible college forum project built on **[Discourse](https://github.com/discourse/discourse)** (GPL-2.0-or-later) for:
+**Ashnora** *(inspired by Ramniranjan Jhunjhunwala College's motto **"Vidya Amritam Ashnute"** — attaining timeless knowledge through community)* is a complete, reproducible **IT Department** forum built on **[Discourse](https://github.com/discourse/discourse)** (GPL-2.0-or-later) for:
 
-> **Hindi Vidya Prachar Samiti's RAMNIRANJAN JHUNJHUNWALA COLLEGE OF ARTS, SCIENCE & COMMERCE (EMPOWERED AUTONOMOUS) Forum**
+> **Department of Information Technology — Ramniranjan Jhunjhunwala College of Arts, Science & Commerce (Empowered Autonomous), Ghatkopar, Mumbai**
 
 All custom functionality lives cleanly in **`plugins/rj-college`** and declarative setup scripts — **no Discourse core files are edited**.
 

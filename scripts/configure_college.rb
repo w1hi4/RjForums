@@ -109,17 +109,19 @@ config["groups"].each do |attrs|
   end
 end
 
-# Refresh default welcome topic (if it still exists) to match RJC Connect IT Department branding
+# Refresh default welcome topic (if it still exists) to match Ashnora IT Department branding
 welcome_topic = Topic.where("title LIKE ?", "Welcome to %").first
 if welcome_topic && welcome_topic.first_post
-  welcome_topic.update!(title: "Welcome to RJC Connect — Department of Information Technology")
+  welcome_topic.update!(title: "Welcome to Ashnora — IT Department Community")
   welcome_topic.first_post.revise(
     system_user,
     {
       raw: <<~MD,
-        Welcome to **RJC Connect**, the exclusive forum for the **Department of Information Technology** at **Ramniranjan Jhunjhunwala College (Empowered Autonomous)**, Ghatkopar, Mumbai.
+        Welcome to **Ashnora**, the official community forum for the **Department of Information Technology** at **Ramniranjan Jhunjhunwala College (Empowered Autonomous)**, Ghatkopar, Mumbai.
 
-        ### IT Department Categories
+        *Inspired by our college motto: **Vidya Amritam Ashnute** ("Through knowledge, one attains timeless mastery").*
+
+        ### Where to Connect
         - **M.Sc. IT** — announcements, syllabus updates, and discussions
         - **B.Sc. IT** — announcements, syllabus updates, and discussions
         - **Practical Doubts** — lab practicals, code questions, and assignments
@@ -127,13 +129,13 @@ if welcome_topic && welcome_topic.first_post
         - **Internships** — internship leads, placement tips, and interview experiences
         - **Alumni** — connect with IT graduates and share career guidance
 
-        This forum is exclusively for IT Department students, faculty, and alumni. Please keep discussions respectful and focused on learning.
+        This community is exclusively for IT Department students, faculty, and alumni. Ask freely, help generously, and build together!
       MD
     },
     bypass_bump: true,
     bypass_rate_limiter: true,
   )
-  puts "Updated welcome topic to RJC Connect (IT Department)!"
+  puts "Updated welcome topic to Ashnora (IT Department)!"
 end
 
 puts "Done configuring RJ College Forum branding & setup!"

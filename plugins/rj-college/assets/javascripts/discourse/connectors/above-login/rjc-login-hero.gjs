@@ -4,14 +4,14 @@ export default class RjcLoginHero extends Component {
   <template>
     <div class="rjc-hero">
       <img
-        src="/plugins/rj-college/images/rjc-connect-emblem.png"
-        alt="RJC Connect Logo"
+        src="/plugins/rj-college/images/ashnora-mark.png"
+        alt="Ashnora Logo"
         class="rjc-hero__emblem"
       />
-      <div class="rjc-hero__motto">RJC Connect · Department of Information Technology</div>
-      <div class="rjc-hero__trust">Ramniranjan Jhunjhunwala College (Empowered Autonomous)</div>
+      <div class="rjc-hero__motto">Ashnora · विद्या अमृतं अश्नुते</div>
+      <div class="rjc-hero__trust">Department of Information Technology · RJ College</div>
       <h1 class="rjc-hero__college">
-        Official IT Department Forum
+        Where the IT Department Meets, Builds &amp; Grows
       </h1>
       <div class="rjc-hero__badges">
         <span class="rjc-pill --crimson">M.Sc. IT &amp; B.Sc. IT</span>

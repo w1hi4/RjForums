@@ -2,10 +2,10 @@
 # Applied idempotently by scripts/configure_college.rb.
 
 site_settings:
-  title: "RJC Connect — Department of Information Technology"
+  title: "Ashnora — IT Department"
   company_name: "Department of Information Technology, Ramniranjan Jhunjhunwala College (Empowered Autonomous)"
-  site_description: "RJC Connect is the exclusive academic forum for the Department of Information Technology (M.Sc. IT & B.Sc. IT) at Ramniranjan Jhunjhunwala College, Ghatkopar, Mumbai."
-  short_site_description: "RJC Connect — Official IT Department Forum (M.Sc. IT & B.Sc. IT)"
+  site_description: "Ashnora is the official community forum for the Department of Information Technology (M.Sc. IT & B.Sc. IT) at Ramniranjan Jhunjhunwala College, Ghatkopar, Mumbai — inspired by Vidya Amritam Ashnute."
+  short_site_description: "Ashnora — IT Department Community Forum"
   contact_url: "https://www.rjcollege.edu.in/"
   enable_powered_by_discourse: false
   login_required: true
@@ -18,18 +18,18 @@ site_settings:
   rj_college_attempt_window_minutes: 15
 
 translation_overrides:
-  title: "RJC Connect — Department of Information Technology"
-  wizard.title: "RJC Connect — IT Department Setup"
-  js.powered_by_discourse: "RJC Connect — IT Department, RJ College"
-  powered_by_html: "RJC Connect — Department of Information Technology, RJ College"
-  js.browser_update: "Your browser is outdated. Please switch to a modern browser to use RJC Connect."
-  js.login.title: "Sign in to RJC Connect (IT Dept)"
-  js.create_account.header_title: "Join RJC Connect (IT Dept)"
+  title: "Ashnora — IT Department"
+  wizard.title: "Ashnora — IT Department Setup"
+  js.powered_by_discourse: "Ashnora — IT Department, RJ College"
+  powered_by_html: "Ashnora — Department of Information Technology, RJ College"
+  js.browser_update: "Your browser is outdated. Please switch to a modern browser to use Ashnora."
+  js.login.title: "Sign in to Ashnora"
+  js.create_account.header_title: "Join Ashnora"
   js.user.email.instructions: "Use your @rjcollege.edu.in college email address (IT Department)."
-  finish_installation.congratulations: "Welcome to RJC Connect — IT Department"
+  finish_installation.congratulations: "Welcome to Ashnora — IT Department"
   finish_installation.register.title: "Create IT Department Admin Account"
-  finish_installation.register.help: "Register the administrator account for the Department of Information Technology forum to get started."
-  finish_installation.confirm_email.message: "<p>We sent an activation email to <b>%{email}</b>. Follow the link inside to activate your RJC Connect account.</p><p>If it doesn't arrive, check your spam folder or verify your SMTP settings.</p>"
+  finish_installation.register.help: "Register the administrator account for Ashnora (Department of Information Technology) to get started."
+  finish_installation.confirm_email.message: "<p>We sent an activation email to <b>%{email}</b>. Follow the link inside to activate your Ashnora account.</p><p>If it doesn't arrive, check your spam folder or verify your SMTP settings.</p>"
 
 color_scheme:
   name: "RJ College Official"
@@ -54,11 +54,11 @@ branding:
   mobile_logo_dark: "rjc-logo-header.png"
   favicon: "rjc-favicon.png"
   apple_touch_icon: "rjc-logo-small.png"
-  large_icon: "rjc-connect-emblem.png"
+  large_icon: "ashnora-mark.png"
   push_notifications_icon: "rjc-logo-small.png"
   digest_logo: "rjc-logo-header.png"
-  opengraph_image: "rjc-connect-emblem.png"
-  manifest_icon: "rjc-connect-emblem.png"
+  opengraph_image: "ashnora-mark.png"
+  manifest_icon: "ashnora-mark.png"
   x_summary_large_image: "rjc-logo-header.png"
 
 categories:

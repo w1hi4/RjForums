@@ -6,13 +6,13 @@ export default class RjcFooter extends Component {
       <div class="rjc-footer__inner">
         <div class="rjc-footer__brand">
           <img
-            src="/plugins/rj-college/images/rjc-connect-emblem.png"
-            alt="RJC Connect Logo"
+            src="/plugins/rj-college/images/ashnora-mark.png"
+            alt="Ashnora Logo"
             class="rjc-footer__emblem"
           />
           <div>
             <div class="rjc-footer__title">
-              RJC Connect — Department of Information Technology
+              Ashnora — Department of Information Technology
             </div>
             <div class="rjc-footer__sub">
               Ramniranjan Jhunjhunwala College (Empowered Autonomous) · M.Sc. IT &amp; B.Sc. IT · Ghatkopar, Mumbai
@@ -20,7 +20,7 @@ export default class RjcFooter extends Component {
           </div>
         </div>
         <div class="rjc-footer__meta">
-          © RJC Connect · IT Department, RJ College
+          © Ashnora · IT Department, RJ College
         </div>
       </div>
     </footer>

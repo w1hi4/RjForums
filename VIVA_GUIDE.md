@@ -43,10 +43,10 @@ Use this sheet to explain any file in your project during your M.Sc. IT viva.
 | `admin/assets/javascripts/discourse/templates/admin-plugins/show/rj-college.gjs` | Renders `RjCollegeAdminPanel` on the admin plugin page. |
 | `assets/stylesheets/rj-college.scss` | Styling for the plugin's signup hint, admin CSV page, and Review Queue verification card. |
 | `assets/stylesheets/rj-college-theme.scss` | Global RJ College Forum look & feel matching the official emblem (`#D91E48` Crimson, `#1A4E7A` Navy, `#E5A900` Gold) — header ribbon, buttons, cards, login hero, and footer — without editing Discourse core. |
-| `assets/javascripts/discourse/connectors/above-login/rjc-login-hero.gjs` | Branded welcome hero showing the official RJC emblem, motto, NAAC 'A' Grade badge, and college name above the login screen. |
-| `assets/javascripts/discourse/connectors/below-login-buttons/rjc-login-note.gjs` | Short `@rjcollege.edu.in` access & admin-approval notice beneath the login/signup buttons. |
-| `assets/javascripts/discourse/connectors/below-footer/rjc-footer.gjs` | Official RJ College footer with emblem, college details, and Discourse GPL-2.0 attribution. |
-| `public/images/rjc-*.png` | Official RJC emblem, generated horizontal header logo lockup, square small logo, and favicon. |
+| `assets/javascripts/discourse/connectors/above-login/rjc-login-hero.gjs` | Branded welcome hero showing the **Ashnora** logo mark, motto *"विद्या अमृतं अश्नुते"*, **Department of Information Technology**, and M.Sc. IT / B.Sc. IT / Faculty / Alumni badges. |
+| `assets/javascripts/discourse/connectors/below-login-buttons/rjc-login-note.gjs` | Short `@rjcollege.edu.in` IT Department access & admin-approval notice beneath the login/signup buttons. |
+| `assets/javascripts/discourse/connectors/below-footer/rjc-footer.gjs` | Branded **Ashnora** IT Department footer with logo mark and college details. |
+| `public/images/ashnora-mark.png`, `rjc-*.png` | Custom **Ashnora** geometric `A` mark (derived from *Vidya Amritam Ashnute*), **`Ashnora | IT DEPARTMENT`** horizontal header logo lockup, small/app icon, and favicon. |
 | `spec/fixtures/dummy_students.csv` | Dummy student rows used only for testing (no real student data). |
 | `spec/models/rj_college_roster_entry_spec.rb` | Model tests for normalization and uniqueness constraints. |
 | `spec/requests/rj_college_plugin_spec.rb` | Full request & lifecycle tests (16 examples covering CSV upload, admin-only access, email-only signup, anti-enumeration, no auto-approval, uniqueness, rate limiting, and signup → review → approval → login). |
