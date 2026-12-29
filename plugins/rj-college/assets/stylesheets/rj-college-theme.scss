@@ -11,53 +11,46 @@
  */
 
 :root {
-  --rj-crimson: #d91e48;
-  --rj-crimson-dark: #a61335;
+  --rj-crimson: #c81e45;
+  --rj-crimson-dark: #a61638;
   --rj-crimson-soft: #fff1f4;
-  --rj-navy: #1a4e7a;
-  --rj-navy-dark: #123756;
-  --rj-navy-soft: #eff6fb;
+  --rj-navy: #0e253d;
+  --rj-navy-mid: #16385b;
+  --rj-navy-dark: #0e253d;
+  --rj-navy-soft: #f1f5f9;
   --rj-gold: #e5a900;
   --rj-gold-soft: #fef9e7;
-  --rj-canvas: #f8f4f5;
+  --rj-canvas: #f8fafc;
   --rj-surface: #ffffff;
-  --rj-border: #eadfe2;
-  --rj-text: #1f2937;
-  --rj-muted: #4b5563;
+  --rj-border: #e2e8f0;
+  --rj-text: #0f172a;
+  --rj-muted: #64748b;
 }
 
 /* Global canvas */
 body {
   background-color: var(--rj-canvas);
   color: var(--rj-text);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Top header bar with official Crimson → Gold → Navy academic ribbon */
+/* Clean editorial top header bar (replaces loud rainbow bar) */
 .d-header {
-  background: var(--rj-surface);
-  border-bottom: 3px solid transparent;
-  border-image: linear-gradient(
-      90deg,
-      var(--rj-crimson) 0%,
-      var(--rj-crimson) 55%,
-      var(--rj-gold) 55%,
-      var(--rj-gold) 68%,
-      var(--rj-navy) 68%,
-      var(--rj-navy) 100%
-    )
-    1;
-  box-shadow: 0 2px 10px rgba(26, 78, 122, 0.08);
-  height: 4.5rem;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rj-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  height: 4.25rem;
 }
 
 .d-header .title .logo-big {
-  height: 3.1rem;
-  max-height: 3.1rem;
+  height: 2.55rem;
+  max-height: 2.55rem;
 }
 
 .d-header .title .logo-small {
-  height: 2.5rem;
-  max-height: 2.5rem;
+  height: 2.2rem;
+  max-height: 2.2rem;
 }
 
 /* Buttons */
@@ -763,19 +756,102 @@ body.activate-account-page {
   }
 }
 
-/* Match plugin components to RJC palette */
-.rj-college-review-card {
-  background: var(--rj-crimson-soft);
-  border-color: rgba(217, 30, 72, 0.25);
-  border-left-color: var(--rj-crimson);
+/* Unified clean styling for Admin dashboard, plugins, settings & Review Queue */
+.admin-interface {
+  background: var(--rj-canvas);
+
+  #main-outlet {
+    background: var(--rj-surface);
+    border: 1px solid var(--rj-border);
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem 2rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    margin: 1.25rem 0 2rem;
+  }
+
+  .d-page-header__title {
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: var(--rj-text);
+  }
+
+  .d-page-header__description {
+    color: var(--rj-muted);
+    font-size: 0.92rem;
+  }
+
+  .nav-pills {
+    border-bottom: 1px solid var(--rj-border);
+    padding-bottom: 0.65rem;
+    gap: 0.35rem;
+
+    > li > a {
+      border-radius: 8px;
+      padding: 0.48rem 0.95rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #475569;
+
+      &.active {
+        background-color: var(--rj-navy);
+        color: #ffffff;
+      }
+
+      &:hover:not(.active) {
+        background-color: #f1f5f9;
+        color: var(--rj-text);
+      }
+    }
+  }
+
+  .section.dashboard-stats,
+  .admin-report,
+  .dashboard-problems,
+  .admin-config-area-card {
+    background: var(--rj-surface);
+    border: 1px solid var(--rj-border);
+    border-radius: 12px;
+    box-shadow: none;
+  }
+
+  .site-settings-container .row.setting {
+    padding: 0.95rem 0.25rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .sidebar-section-link-wrapper .sidebar-section-link.active {
+    background: #f1f5f9;
+    color: var(--rj-navy);
+    font-weight: 600;
+    border-left: 3px solid var(--rj-crimson);
+    border-radius: 0 8px 8px 0;
+  }
 }
 
-.rj-college-review-card__title,
+/* Match plugin components to clean Ashnora palette */
+.rj-college-review-card {
+  background: #ffffff;
+  border: 1px solid var(--rj-border);
+  border-left: 4px solid var(--rj-navy);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.rj-college-review-card__title {
+  color: var(--rj-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
 .rj-college-admin__header h2 {
-  color: var(--rj-crimson);
+  color: var(--rj-text);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .rj-college-roll-input:focus {
-  border-color: var(--rj-crimson);
-  box-shadow: 0 0 0 2px rgba(217, 30, 72, 0.16);
+  border-color: var(--rj-navy-mid);
+  box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12);
 }
