@@ -18,6 +18,7 @@ site_settings:
   enable_discourse_workflows: false
   discourse_templates_enabled: false
   lazy_videos_enabled: false
+  discourse_local_dates_enabled: false
   topic_voting_enabled: false
   enable_markdown_footnotes: false
   spoiler_enabled: false

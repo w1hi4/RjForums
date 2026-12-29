@@ -864,6 +864,13 @@ body.activate-account-page {
     border-left: 3px solid var(--rj-crimson);
     border-radius: 0 8px 8px 0;
   }
+
+  /* Hide only unusable admin sidebar links (core routes untouched & reversible) */
+  .sidebar-section-link-wrapper[data-list-item-name="admin_mcp"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_embedding"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_experimental"] {
+    display: none;
+  }
 }
 
 /* Match plugin components to clean Ashnora palette */
