@@ -1,4 +1,9 @@
 en:
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          rj_college: "RJ College Verification"
   js:
     rj_college:
       signup:
@@ -25,6 +30,8 @@ en:
         reminder: "Matching never approves automatically. Review carefully before approving."
       admin:
         title: "RJ College"
+        roster_tab: "Student Roster (CSV)"
+        roster_tab_description: "Upload student roll numbers and inspect verification records."
         heading: "RJ College Student Roster & Verification"
         subtitle: "Upload a CSV of student roll numbers, courses, and optional college emails. Only admins can view this data."
         review_queue_link: "Open Pending Users Review Queue"

@@ -1,5 +1,6 @@
 import { tracked } from "@glimmer/tracking";
 import Component from "@glimmer/component";
+import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";

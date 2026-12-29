@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 # name: rj-college
-# about: College student verification plugin (CSV roll-number & @rjcollege.edu.in check) for RJ College Forum
+# about: College student verification plugin (CSV roll-number & @rjcollege.edu.in check) for Ashnora
 # version: 0.1.0
 # authors: M.Sc. IT Final Project
-# url: https://github.com/discourse/discourse
+# url: https://github.com/w1hi4/RjForums
 # required_version: 2.7.0
 
 enabled_site_setting :rj_college_enabled
