@@ -4,7 +4,7 @@
 site_settings:
   title: "Ashnora — IT Department"
   company_name: "Department of Information Technology, Ramniranjan Jhunjhunwala College (Empowered Autonomous)"
-  site_description: "A private community for IT Department students, faculty, and alumni to exchange ideas, collaborate, and support one another."
+  site_description: "A private community for students, faculty, and alumni to exchange ideas, collaborate, and support one another."
   short_site_description: "Ashnora — IT Department"
   contact_url: "https://www.rjcollege.edu.in/"
   global_notice: ""
@@ -31,6 +31,7 @@ translation_overrides:
   js.user.activate_account.action: "Activate Account"
   js.user.activate_account.please_continue: "Your email is verified and your account is now active."
   js.user.activate_account.approval_required: "Your email is verified. An IT Department administrator will review and approve your account before you can sign in."
+  login_required.welcome_message: "# Where IT minds meet, build, and grow."
   finish_installation.congratulations: "Welcome to Ashnora — IT Department"
   finish_installation.register.title: "Set Up Ashnora Admin Account"
   finish_installation.register.help: "Create the administrator account for Ashnora (Department of Information Technology) to continue."

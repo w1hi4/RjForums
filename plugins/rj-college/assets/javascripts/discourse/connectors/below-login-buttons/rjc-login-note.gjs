@@ -10,7 +10,7 @@ export default class RjcLoginNote extends Component {
 
   <template>
     <p class="rjc-login-note">
-      Access is restricted to verified <strong>@{{this.domain}}</strong> accounts.
+      Access restricted to verified <strong>@{{this.domain}}</strong> accounts.
     </p>
   </template>
 }

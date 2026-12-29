@@ -172,20 +172,23 @@ body.static-login {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: calc(100vh - 78px);
-    padding: 2rem 1.25rem;
+    min-height: calc(100vh - 80px);
+    padding: 1.5rem 1.25rem;
   }
 
   #main-outlet {
     width: 100%;
-    max-width: 520px;
+    max-width: 580px;
     padding: 0;
   }
 
   .login-welcome {
-    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 580px;
     margin: 0 auto;
-    padding: 2.75rem 2.5rem 2.25rem;
+    padding: 2.35rem 2.75rem 2rem;
     background: #ffffff;
     border: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 20px;
@@ -195,30 +198,38 @@ body.static-login {
     text-align: center;
   }
 
+  .login-content {
+    order: 1;
+    width: 100%;
+  }
+
   .login-welcome__image,
   .login-welcome img.logo-big,
-  .login-welcome .body-page img {
-    max-height: 52px;
+  .login-welcome .body-page img,
+  .login-welcome .site-logo {
+    max-height: 46px;
     width: auto;
-    margin: 0 auto 1.5rem;
+    margin: 0 auto 1.35rem;
     display: block;
   }
 
+  .login-welcome__title h1,
   .login-welcome h1,
   .login-welcome h2 {
     margin: 0 0 0.65rem;
-    font-size: 1.75rem;
+    font-size: 1.68rem;
     font-weight: 800;
     letter-spacing: -0.025em;
     line-height: 1.22;
     color: #0f172a;
   }
 
+  .login-welcome p.login-welcome__description,
   .login-welcome p {
-    margin: 0 auto 1.5rem;
-    max-width: 400px;
-    font-size: 0.95rem;
-    line-height: 1.6;
+    margin: 0 auto;
+    max-width: 440px;
+    font-size: 0.94rem;
+    line-height: 1.58;
     color: #475569;
   }
 
@@ -227,14 +238,15 @@ body.static-login {
   }
 
   .body-page-button-container {
+    order: 2;
     display: flex;
     justify-content: center;
     gap: 0.75rem;
-    margin: 1.5rem 0 0;
+    margin: 1.65rem 0 0;
 
     .btn {
-      min-width: 140px;
-      padding: 0.78rem 1.4rem;
+      min-width: 148px;
+      padding: 0.78rem 1.45rem;
       border-radius: 10px;
       font-size: 0.93rem;
       font-weight: 600;
@@ -266,16 +278,24 @@ body.static-login {
     }
   }
 
+  .below-login-buttons-outlet {
+    order: 3;
+    width: 100%;
+    margin-top: 1.15rem;
+  }
+
   .rjc-footer {
     margin-top: 0;
   }
 }
 
 .rjc-login-note {
-  margin: 1.35rem 0 0;
-  font-size: 0.8rem;
-  color: #64748b;
+  margin: 0 !important;
+  max-width: none !important;
+  font-size: 0.79rem !important;
+  color: #64748b !important;
   text-align: center;
+  white-space: nowrap;
 
   strong {
     color: #334155;
