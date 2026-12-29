@@ -1,6 +1,7 @@
 # Secrets & local environment files (NEVER commit passwords or keys!)
 .env
 .env.*
+!.env.example
 *.key
 *.pem
 config/secrets.local.yml

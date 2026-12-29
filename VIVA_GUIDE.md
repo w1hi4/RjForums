@@ -1,41 +1,54 @@
-# Viva Guide — Simple Explanation of Every File
+# Viva Guide — Simple Explanation of Every File in `RjForums`
 
-Use this sheet to explain any file in `rj-college` during your M.Sc. IT project viva.
+Use this sheet to explain any file in your project during your M.Sc. IT viva.
+
+## 1. Project-Level Setup & Automation
 
 | File | Simple Explanation |
 |---|---|
-| `plugin.rb` | The **entry point** of the plugin. Discourse reads this first. It loads our models/services, attaches our signup hook to `UsersController` (without editing Discourse core), adds the admin-only verification card data to `ReviewableUserSerializer`, and releases a roll number if a pending user is deleted. |
-| `config/settings.yml` | Defines the plugin settings admins can tweak in **Admin → Settings** (enable plugin, `rj_college_require_roll_number` currently `false` for email-only signup, allowed domain `rjcollege.edu.in`, max failed attempts, time window). |
-| `config/routes.rb` | Registers our admin-only URLs under `/admin/plugins/rj-college`. Every route uses `AdminConstraint.new`, so non-admins cannot access them. |
-| `config/locales/server.en.yml` | Stores server-side text/error messages (like *"Please register using a valid @rjcollege.edu.in college email address"*). All messages are intentionally generic so attackers cannot guess who is in the CSV. |
-| `config/locales/client.en.yml` | Stores frontend UI text shown on the signup form, Review Queue card, and Admin CSV upload page. |
-| `db/migrate/20261229000001_create_rj_college_tables.rb` | Creates two database tables: `rj_college_roster_entries` (imported CSV students, with a **unique index** on `roll_number` and `user_id` so one roll number belongs to only one account) and `rj_college_verifications` (stores each signup attempt's match status for admins). |
-| `lib/rj_college/engine.rb` | Creates an isolated Rails Engine namespace (`RjCollege`) so our plugin code stays cleanly separated from Discourse core. |
-| `lib/rj_college/users_controller_extension.rb` | Safely extends Discourse's `UsersController#create` using Ruby `prepend` (zero core edits). It checks the rate limit, enforces `@rjcollege.edu.in` and a required roll number, and saves the verification record on `finish_registration`. It never auto-approves anyone and never reveals CSV matches. |
-| `app/models/rj_college/roster_entry.rb` | Represents one row from the uploaded CSV. Cleans/normalizes roll numbers (uppercase, trimmed) and emails (lowercase), and enforces uniqueness. |
-| `app/models/rj_college/verification.rb` | Links a Discourse user account to the roll number they entered and records the match status (`matched`, `matched_roll_only`, `email_mismatch`, `already_claimed`, or `not_found`). |
-| `app/services/rj_college/csv_importer.rb` | Safely reads an uploaded CSV, validates headers (`roll_number`, `course`, optional `email`), skips bad/duplicate lines, and saves valid students inside a database transaction. |
-| `app/services/rj_college/verification_service.rb` | Contains the core business logic: domain check, Discourse `RateLimiter` for wrong attempts, atomic row-locked claiming of a roll number, releasing a roll number when a user is deleted, and building the admin-only summary. |
-| `app/controllers/rj_college/admin_controller.rb` | Admin-only backend API for uploading CSVs, listing roster entries, deleting unclaimed entries, and viewing verification logs. Uses `before_action :ensure_admin`. |
-| `assets/javascripts/discourse/lib/rj-college-state.js` | A tiny temporary variable that holds the roll number the student typed until the signup request is sent, then clears it. |
-| `assets/javascripts/discourse/initializers/rj-college-signup.js` | Uses Discourse's official `create-account` behavior transformer to attach `rj_college_roll_number` when the signup form submits. |
-| `assets/javascripts/discourse/connectors/create-account-after-email/rj-college-roll-number.gjs` | Adds the required **College Roll Number** input box and `@rjcollege.edu.in` hint right below the email box on Discourse's signup page. |
-| `assets/javascripts/discourse/connectors/reviewable-item-summary/rj-college-verification-card.gjs` | Displays the **Admin Only** blue verification card inside Discourse's Review Queue showing the student's email, roll number, course, and CSV match badge. |
-| `assets/javascripts/discourse/admin-rj-college-plugin-route-map.js` | Registers `/admin/plugins/rj-college` in Discourse's admin frontend router. |
-| `assets/javascripts/discourse/components/rj-college-admin-panel.gjs` | The Admin UI component: CSV upload form, import summary, roster table, delete button for unclaimed rows, and verification log table. |
-| `admin/assets/javascripts/discourse/routes/admin-plugins/show/rj-college.js` | Fetches the roster and verification JSON data when the admin opens `/admin/plugins/rj-college`. |
-| `admin/assets/javascripts/discourse/templates/admin-plugins/show/rj-college.gjs` | Renders `RjCollegeAdminPanel` on the admin plugin page. |
-| `assets/stylesheets/rj-college.scss` | All visual styling (colors, badges, table layout, signup input). Change colors here anytime to customize the look! |
-| `spec/fixtures/dummy_students.csv` | Dummy student rows used only for automated testing (no real student data). |
-| `spec/models/rj_college_roster_entry_spec.rb` | Automated model tests for normalization and uniqueness constraints. |
-| `spec/requests/rj_college_plugin_spec.rb` | Automated end-to-end request tests for CSV upload, admin-only access, required `@rjcollege.edu.in` email, no enumeration leak, no auto-approval, uniqueness, rate limiting, and the full flow: **signup → admin review → approval → first login**. |
-| `.gitignore` | Prevents secrets, `.env` files, and real student CSVs from ever being committed to Git. |
-| `LICENSE` | Keeps Discourse's GPL-2.0-or-later attribution and license notice intact. |
-| `README.md` | Project overview, setup instructions, SMTP env var guide, test commands, and attribution. |
+| `config/college_setup.yml` | Stores the college forum name, security settings (`login_required`, `must_approve_users`, `hide_email_address_taken`), all 6 categories (`M.Sc. IT`, `B.Sc. IT`, `Practical Doubts`, `Projects`, `Internships`, `Alumni`), and all 3 groups (`Students`, `Teachers`, `Alumni`). |
+| `scripts/setup.sh` | One-command setup script. Clones Discourse into `~/discourse` (fast Linux filesystem), symlinks/mounts `plugins/rj-college`, pulls the Discourse Docker dev image, installs gems & JS packages, migrates dev & test databases, and runs `configure_college.rb`. |
+| `scripts/configure_college.rb` | Reads `config/college_setup.yml` and safely creates/updates the forum title, settings, categories, and groups (safe to run multiple times without duplicates). |
+| `scripts/start.sh` | Starts `discourse_dev` and runs Discourse's `bin/dev` server. Automatically passes your local `.env` SMTP settings if present (without ever committing passwords). |
+| `scripts/test.sh` | Runs the automated RSpec tests for `plugins/rj-college`. |
+| `.env.example` | Safe template showing which SMTP environment variables to set locally for sending real emails. Contains zero real passwords. |
+| `.gitignore` | Tells Git to ignore `.env`, keys, and real student CSV files so secrets and personal data are never pushed to GitHub. |
+| `LICENSE` | Preserves Discourse's GPL-2.0-or-later attribution and license notice. |
+| `README.md` | Full documentation of how to set up, run, configure email, and test the project. |
 
-## Key Viva Questions & Quick Answers
-- **Why didn't you edit Discourse core files?** So Discourse can still be upgraded safely and all college changes stay isolated in one Git repository (`plugins/rj-college`).
-- **What prevents two students from claiming the same roll number?** Both a PostgreSQL `UNIQUE` index on `roll_number` / `user_id` AND a row lock (`FOR UPDATE`) inside a database transaction.
-- **Can someone guess if an email is in the CSV?** No. The signup response is identical whether the email/roll number matches or not, and `hide_email_address_taken` hides duplicate account emails.
-- **Does matching a roll number approve the student automatically?** No. `must_approve_users` stays `true`, so an admin must always review and approve every account manually.
-- **Can students or moderators see roll numbers?** No. Every endpoint checks `AdminConstraint` + `ensure_admin`, and the Review Queue serializer only adds `rj_college_verification` when `scope.is_admin?` is true.
+## 2. Custom Plugin (`plugins/rj-college/`)
+
+| File | Simple Explanation |
+|---|---|
+| `plugin.rb` | The **entry point** of the plugin. Discourse reads this first. It loads the engine, attaches our signup hook to `UsersController` (without editing Discourse core), adds admin-only verification data to `ReviewableUserSerializer`, and releases a claimed CSV entry when a user is deleted. |
+| `config/settings.yml` | Plugin settings admins can change in **Admin → Settings** (`rj_college_enabled`, `rj_college_require_roll_number` currently `false` for email-only signup, `rj_college_email_domain`, rate limit count & window). |
+| `config/routes.rb` | Defines admin-only routes under `/admin/plugins/rj-college`. Every route enforces `AdminConstraint.new`. |
+| `config/locales/server.en.yml` | Server-side messages (generic so attackers cannot guess who is in the CSV). |
+| `config/locales/client.en.yml` | Frontend UI labels for signup, Review Queue card, and Admin CSV upload page. |
+| `db/migrate/20261229000001_create_rj_college_tables.rb` | Creates `rj_college_roster_entries` (unique index on `roll_number` and unique partial index on `user_id`) and `rj_college_verifications` (unique index on `user_id`). |
+| `lib/rj_college/engine.rb` | Creates an isolated Rails Engine (`RjCollege`) keeping plugin code separated from Discourse core. |
+| `lib/rj_college/users_controller_extension.rb` | Safely extends `UsersController#create` using Ruby `prepend` (zero core edits). Enforces `@rjcollege.edu.in` domain, checks rate limit, optionally enforces roll number when toggled on, and records CSV match without auto-approving. |
+| `app/models/rj_college/roster_entry.rb` | Represents one row from the uploaded CSV (`roll_number`, `course`, `email`). Normalizes fields and enforces uniqueness. |
+| `app/models/rj_college/verification.rb` | Stores each user's verification status (`matched`, `matched_email`, `matched_roll_only`, `email_mismatch`, `already_claimed`, `not_found`). |
+| `app/services/rj_college/csv_importer.rb` | Safely reads an uploaded CSV, validates headers, skips bad/duplicate rows, and saves valid rows inside a database transaction. |
+| `app/services/rj_college/verification_service.rb` | Core verification logic: domain check, Discourse `RateLimiter` for wrong attempts, atomic row-locked claiming (`FOR UPDATE`), releasing on delete, and building the admin-only summary hash. |
+| `app/controllers/rj_college/admin_controller.rb` | Admin-only backend API for CSV import, listing roster entries, deleting unclaimed entries, and viewing verification records. Uses `before_action :ensure_admin`. |
+| `assets/javascripts/discourse/lib/rj-college-state.js` | Small in-memory helper holding an optional roll number until signup submits. |
+| `assets/javascripts/discourse/initializers/rj-college-signup.js` | Uses Discourse's official `create-account` behavior transformer to attach optional roll number data on signup. |
+| `assets/javascripts/discourse/connectors/create-account-after-email/rj-college-roll-number.gjs` | Shows the `@rjcollege.edu.in` hint below the email field (and only shows the roll number box if `rj_college_require_roll_number` is turned on). |
+| `assets/javascripts/discourse/connectors/reviewable-item-summary/rj-college-verification-card.gjs` | Shows the **Admin Only** blue verification card inside Discourse's Review Queue with email, domain check, CSV roll number (if matched), course, and match status. |
+| `assets/javascripts/discourse/admin-rj-college-plugin-route-map.js` | Registers `/admin/plugins/rj-college` in Discourse's admin router. |
+| `assets/javascripts/discourse/components/rj-college-admin-panel.gjs` | Admin UI component with CSV upload form, import summary, roster table, delete button, and verification records table. |
+| `admin/assets/javascripts/discourse/routes/admin-plugins/show/rj-college.js` | Fetches roster and verification JSON data when an admin opens `/admin/plugins/rj-college`. |
+| `admin/assets/javascripts/discourse/templates/admin-plugins/show/rj-college.gjs` | Renders `RjCollegeAdminPanel` on the admin plugin page. |
+| `assets/stylesheets/rj-college.scss` | All visual styling (college blue accent, badges, tables). Easy to customize without editing Discourse core. |
+| `spec/fixtures/dummy_students.csv` | Dummy student rows used only for testing (no real student data). |
+| `spec/models/rj_college_roster_entry_spec.rb` | Model tests for normalization and uniqueness constraints. |
+| `spec/requests/rj_college_plugin_spec.rb` | Full request & lifecycle tests (16 examples covering CSV upload, admin-only access, email-only signup, anti-enumeration, no auto-approval, uniqueness, rate limiting, and signup → review → approval → login). |
+
+## Top Viva Questions & Short Answers
+- **Why isn't all of Discourse core copied into `RjForums`?** Discourse core has ~29,500 files (~355 MB). Keeping core separate and reproducing it via `scripts/setup.sh` makes upgrades safe, keeps the repo small, and lets examiners immediately see the code *you* built.
+- **Did you modify any Discourse core files?** No. `git status` in `~/discourse` is completely clean.
+- **How do you prevent two accounts from using the same student record?** Both a PostgreSQL `UNIQUE` index and a transaction row lock (`FOR UPDATE`).
+- **Can an attacker check if an email is in the CSV?** No. Signup always returns the exact same generic message, and `hide_email_address_taken` hides whether an account email already exists.
+- **Does matching approve a student automatically?** No. `must_approve_users` stays `true` — an admin must always review and approve manually.

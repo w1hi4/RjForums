@@ -1,68 +1,106 @@
-# RJ College Discourse Verification Plugin (`rj-college`)
+# RjForums — RJ College Forum Project
 
-Built on **[Discourse](https://github.com/discourse/discourse)** (GPL-2.0-or-later).  
-This plugin adds college-specific student verification to **Hindi Vidya Prachar Samiti's RAMNIRANJAN JHUNJHUNWALA COLLEGE OF ARTS, SCIENCE & COMMERCE (EMPOWERED AUTONOMOUS) Forum** **without modifying any Discourse core files**.
+A complete, reproducible college forum project built on **[Discourse](https://github.com/discourse/discourse)** (GPL-2.0-or-later) for:
 
-## What Was Added
+> **Hindi Vidya Prachar Samiti's RAMNIRANJAN JHUNJHUNWALA COLLEGE OF ARTS, SCIENCE & COMMERCE (EMPOWERED AUTONOMOUS) Forum**
 
-### Forum Setup (Configured in Discourse)
-- Forum title: `Hindi Vidya Prachar Samiti's RAMNIRANJAN JHUNJHUNWALA COLLEGE OF ARTS, SCIENCE & COMMERCE (EMPOWERED AUTONOMOUS) Forum`
-- Security settings: `login_required = true`, `must_approve_users = true`, `hide_email_address_taken = true`
-- Categories: `M.Sc. IT`, `B.Sc. IT`, `Practical Doubts`, `Projects`, `Internships`, `Alumni`
-- Groups: `Students`, `Teachers`, `Alumni`
+All custom functionality lives cleanly in **`plugins/rj-college`** and declarative setup scripts — **no Discourse core files are edited**.
 
-### Plugin Features (`rj-college`)
-1. **Admin CSV Upload** (`/admin/plugins/rj-college`): upload a CSV with `roll_number,course,email` (or `roll_number,course`).
-2. **Required College Email on Signup (Email-Only Mode by Default)**: users must sign up with an `@rjcollege.edu.in` email. *(The roll number input is currently disabled via `rj_college_require_roll_number = false` so only the college email is required; it can be re-enabled anytime from Admin → Settings without code changes.)*
-3. **No Auto-Approval**: even when roll number and email match the CSV, the user stays unapproved until an admin manually reviews and approves them.
-4. **One Roll Number = One Account**: enforced by a PostgreSQL unique constraint and row locking inside a transaction. Rejected/deleted users automatically release their roll number.
-5. **No Enumeration Leak**: the signup screen never reveals whether an email or roll number exists in the CSV (or whether an email is already registered).
-6. **Rate Limiting**: limits repeated wrong/unmatched roll number attempts per IP using Discourse's built-in `RateLimiter`.
-7. **Admin-Only Visibility**: roll numbers, CSV entries, and match statuses are protected by `AdminConstraint`, `ensure_admin`, and serializer `include_condition: -> { scope.is_admin? }`.
+---
 
-> **Data & Secrets Policy:** Only dummy student data (`spec/fixtures/dummy_students.csv`) is stored in this repository. Never commit real student CSVs, passwords, SMTP credentials, or API keys.
+## Project Structure
 
-## How to Run Locally (Windows + WSL2 Ubuntu 24.04 + Docker)
-
-1. Start **Docker Desktop** with WSL2 integration enabled for `Ubuntu-24.04`.
-2. In Ubuntu (`wsl -d Ubuntu-24.04`):
-   - Discourse core lives at `~/discourse` (never modified).
-   - This plugin repo is mounted/symlinked at `~/discourse/plugins/rj-college`.
-3. Run database migrations:
-   ```bash
-   ~/discourse/bin/docker/migrate
-   ```
-4. Start the development server:
-   ```bash
-   ~/discourse/bin/docker/dev
-   ```
-5. Open `http://localhost:3000` in your browser.
-6. Admin CSV upload page: `http://localhost:3000/admin/plugins/rj-college`
-7. Pending user review queue: `http://localhost:3000/review?type=ReviewableUser`
-
-## Sending Real Local Development Emails (No Passwords in Git!)
-
-Set SMTP settings using **environment variables** when running Discourse — never hardcode passwords in code or commit them to Git:
-
-```bash
-export DISCOURSE_SMTP_ADDRESS="smtp.gmail.com"
-export DISCOURSE_SMTP_PORT="587"
-export DISCOURSE_SMTP_ENABLE_START_TLS="true"
-export DISCOURSE_SMTP_AUTHENTICATION="plain"
-export DISCOURSE_SMTP_USER_NAME="your-sender-email@example.com"
-export DISCOURSE_SMTP_PASSWORD="your-app-password"
-export DISCOURSE_DEVELOPER_EMAILS="your-admin-email@example.com"
+```text
+RjForums/
+├── config/
+│   └── college_setup.yml        # Forum name, auth settings, 6 categories, 3 groups
+├── scripts/
+│   ├── setup.sh                 # Full one-command setup (clones Discourse, mounts plugin, migrates, configures)
+│   ├── configure_college.rb     # Applies config/college_setup.yml idempotently
+│   ├── start.sh                 # Starts the local Discourse dev server (loads optional .env)
+│   └── test.sh                  # Runs all RSpec tests for plugins/rj-college
+├── plugins/
+│   └── rj-college/              # Custom Discourse plugin (backend, frontend, migrations, specs)
+├── .env.example                 # SMTP environment variable template (NO real passwords)
+├── .gitignore                   # Blocks .env, keys, and real student CSVs
+├── LICENSE                      # GPL-2.0-or-later notice (preserving Discourse license)
+├── README.md                    # This file
+└── VIVA_GUIDE.md                # Simple explanation of every file for viva prep
 ```
 
-## Running the Tests
+---
+
+## What Was Configured & Built
+
+### 1. College Forum Setup (`config/college_setup.yml`)
+- **Forum Title:** `Hindi Vidya Prachar Samiti's RAMNIRANJAN JHUNJHUNWALA COLLEGE OF ARTS, SCIENCE & COMMERCE (EMPOWERED AUTONOMOUS) Forum`
+- **Access Control:** `login_required = true`, `must_approve_users = true`, `hide_email_address_taken = true`
+- **Categories:** `M.Sc. IT`, `B.Sc. IT`, `Practical Doubts`, `Projects`, `Internships`, `Alumni`
+- **Groups:** `Students`, `Teachers`, `Alumni`
+
+### 2. Custom Plugin (`plugins/rj-college`)
+- **Admin CSV Upload** (`/admin/plugins/rj-college`): upload a CSV of student `roll_number,course,email` (or `roll_number,course`).
+- **College Email-Only Signup (Default):** requires an `@rjcollege.edu.in` email address on signup. *(Roll number input is built-in and toggled via `rj_college_require_roll_number = false`; admins can re-enable it anytime in Admin → Settings.)*
+- **No Auto-Approval:** matching the CSV never approves a user automatically; an admin must manually review and approve every account in `/review?type=ReviewableUser`.
+- **One Account Per Student Record:** PostgreSQL unique indexes + row locks (`FOR UPDATE`) guarantee a single CSV record can be claimed by only one account. Deleting/rejecting a pending user automatically releases it.
+- **Anti-Enumeration:** signup never reveals whether an email or roll number exists in the CSV (or whether an email is already registered).
+- **Rate Limiting:** repeated unmatched signup attempts are limited per IP using Discourse's built-in `RateLimiter`.
+- **Admin-Only Privacy:** roll numbers, CSV records, and match status badges are protected by `AdminConstraint`, `ensure_admin`, and `ReviewableUserSerializer` `include_condition: -> { scope.is_admin? }`.
+
+---
+
+## How to Run on a Fresh Windows PC (WSL2 Ubuntu 24.04 + Docker)
+
+1. Install **Docker Desktop** with **WSL2** and **Ubuntu 24.04** integration enabled.
+2. Open Ubuntu 24.04 and run:
+   ```bash
+   cd /mnt/f/w4hid_discourse   # or wherever you cloned RjForums
+   chmod +x scripts/*.sh
+   ./scripts/setup.sh
+   ```
+   *(Discourse core is cloned into `~/discourse` — kept fast on Ubuntu's ext4 filesystem, not `/mnt/c`.)*
+3. Start the forum:
+   ```bash
+   ./scripts/start.sh
+   ```
+4. Open **`http://localhost:3000`** in your browser and register your initial admin account.
+5. Admin CSV upload page: **`http://localhost:3000/admin/plugins/rj-college`**
+6. Pending user review queue: **`http://localhost:3000/review?type=ReviewableUser`**
+
+---
+
+## Sending Real Local Development Emails (No Secrets in Git!)
+
+1. Copy `.env.example` to `.env` (`.env` is git-ignored):
+   ```bash
+   cp .env.example .env
+   ```
+2. Fill in your SMTP settings (e.g., Gmail App Password or college SMTP) inside `.env`.
+3. Restart `./scripts/start.sh` — it loads `.env` automatically into the container.
+
+---
+
+## Running Automated Tests
 
 ```bash
-~/discourse/bin/docker/rspec plugins/rj-college/spec
+./scripts/test.sh
 ```
+Tests run against dummy student data only (`plugins/rj-college/spec/fixtures/dummy_students.csv`) and verify:
+- CSV import (`roll_number,course,email` and `roll_number,course`)
+- Admin-only access protection
+- Required `@rjcollege.edu.in` domain & email-only signup mode (plus optional roll number mode)
+- Zero enumeration leak on signup and `/u/check_email`
+- No auto-approval on CSV match
+- Uniqueness (one account per CSV record) & release on user delete
+- Rate limiting repeated wrong attempts (`HTTP 429`)
+- Admin-only Review Queue visibility
+- Full lifecycle: **signup → email activation → blocked while unapproved → admin review → approval → first login**
 
-## Documentation for Viva
-See [VIVA_GUIDE.md](VIVA_GUIDE.md) for a simple, file-by-file explanation of how this plugin works.
+---
+
+## Viva Preparation
+See [VIVA_GUIDE.md](VIVA_GUIDE.md) for a plain-English explanation of every file and common viva questions.
 
 ## Attribution & License
-Built on [Discourse](https://github.com/discourse/discourse).  
-All original Discourse copyright and GPL-2.0-or-later license notices are preserved — see [LICENSE](LICENSE).
+Built on **[Discourse](https://github.com/discourse/discourse)** (GPL-2.0-or-later).  
+Original Discourse copyright and license notices are preserved — see [LICENSE](LICENSE).
