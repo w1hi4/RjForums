@@ -6,21 +6,21 @@ export default class RjcFooter extends Component {
       <div class="rjc-footer__inner">
         <div class="rjc-footer__brand">
           <img
-            src="/plugins/rj-college/images/ashnora-mark.png"
-            alt="Ashnora Logo"
+            src="/plugins/rj-college/images/rjc-emblem.png"
+            alt="RJ College Official Emblem"
             class="rjc-footer__emblem"
           />
           <div>
             <div class="rjc-footer__title">
-              Ashnora — Department of Information Technology
+              Hindi Vidya Prachar Samiti&rsquo;s Ramniranjan Jhunjhunwala College of Arts, Science &amp; Commerce (Empowered Autonomous)
             </div>
             <div class="rjc-footer__sub">
-              Ramniranjan Jhunjhunwala College (Empowered Autonomous) · M.Sc. IT &amp; B.Sc. IT · Ghatkopar, Mumbai
+              Department of Information Technology &middot; NAAC Re-Accredited &lsquo;A&rsquo; Grade &middot; ESTD. 1963 &middot; Ghatkopar (West), Mumbai &ndash; 400086
             </div>
           </div>
         </div>
         <div class="rjc-footer__meta">
-          © Ashnora · IT Department, RJ College
+          <strong>Ashnora</strong> &middot; IT Department
         </div>
       </div>
     </footer>
