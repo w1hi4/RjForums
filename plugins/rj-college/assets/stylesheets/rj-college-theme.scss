@@ -172,8 +172,8 @@ body.static-login {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: calc(100vh - 80px);
-    padding: 1.5rem 1.25rem;
+    min-height: calc(100vh - 84px);
+    padding: 1.25rem 1.25rem;
   }
 
   #main-outlet {
@@ -290,7 +290,8 @@ body.static-login {
 }
 
 .rjc-login-note {
-  margin: 0 !important;
+  order: 10;
+  margin: 1.2rem 0 0 !important;
   max-width: none !important;
   font-size: 0.79rem !important;
   color: #64748b !important;
