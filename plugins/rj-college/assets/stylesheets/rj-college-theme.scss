@@ -350,6 +350,119 @@ a {
 }
 
 /* Unified clean Ashnora styling for User Profile & Preferences (/u/*/preferences/*) */
+section.user-main > section.about {
+  background: #ffffff !important;
+  border: 1px solid var(--rj-border);
+  border-radius: 14px;
+  padding: 0.85rem 1.35rem;
+  margin: 0.85rem 0 0.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+
+  .details {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .primary {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.9rem;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100%;
+  }
+
+  .user-profile-avatar {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    img.avatar {
+      width: 48px !important;
+      height: 48px !important;
+      margin: 0 !important;
+      border-radius: 50%;
+    }
+  }
+
+  .primary-textual {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .user-profile-names {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1rem;
+    margin: 0 !important;
+  }
+
+  .username.user-profile-names__primary {
+    margin: 0 !important;
+    font-size: 1.25rem !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.02em;
+    color: #0f172a !important;
+  }
+
+  .user-profile-names__secondary,
+  .location-and-website,
+  .bio {
+    margin: 0.15rem 0 0;
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+
+  section.controls {
+    margin: 0 0 0 auto !important;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    ul.user-profile-controls {
+      margin: 0 !important;
+      padding: 0 !important;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      list-style: none;
+    }
+
+    .user-profile-toggle-btn {
+      padding: 0.42rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin: 0;
+
+      .d-icon {
+        color: #475569;
+      }
+
+      &:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #0f172a;
+      }
+    }
+  }
+}
+
 .user-preferences-page .new-user-wrapper,
 .user-content-wrapper .new-user-wrapper,
 .new-user-wrapper {
