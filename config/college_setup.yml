@@ -23,6 +23,8 @@ site_settings:
   enable_markdown_footnotes: false
   spoiler_enabled: false
   enable_passkeys: false
+  enable_secondary_emails: false
+  email_editable: true
   tagging_enabled: false
   fixed_category_positions: true
   rj_college_enabled: true
@@ -39,7 +41,7 @@ translation_overrides:
   js.browser_update: "Your browser is outdated. Please switch to a modern browser to use Ashnora."
   js.login.title: "Sign in to Ashnora"
   js.create_account.header_title: "Join Ashnora"
-  js.user.email.instructions: "Use your @rjcollege.edu.in college email address (IT Department)."
+  js.user.email.instructions: "Primary email used for sign-in, password resets, and notifications."
   js.user.activate_account.welcome_to: "Activate your Ashnora account"
   js.user.activate_account.action: "Activate Account"
   js.user.activate_account.please_continue: "Your email is verified and your account is now active."
