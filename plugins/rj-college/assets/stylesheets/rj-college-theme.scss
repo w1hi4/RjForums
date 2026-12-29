@@ -57,8 +57,10 @@ body {
 .btn-primary {
   background-color: var(--rj-crimson);
   color: #fff;
-  border-radius: 8px;
+  border-radius: 9px;
   font-weight: 600;
+  border: none;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   transition: background-color 0.15s ease, transform 0.1s ease;
 
   &:hover,
@@ -74,30 +76,86 @@ body {
 
 .btn-default,
 .btn {
-  border-radius: 8px;
+  border-radius: 9px;
 }
 
-/* Links & active navigation pills */
+/* Calm, modern slate link defaults (prevents bright blue tint across UI) */
 a {
-  color: var(--rj-navy);
+  color: var(--rj-navy-mid);
 
   &:hover {
     color: var(--rj-crimson);
   }
 }
 
+/* Navigation bar pills & controls */
+.navigation-container {
+  margin-bottom: 1rem;
+  gap: 0.5rem;
+}
+
 .nav-pills > li > a {
   border-radius: 8px;
   font-weight: 500;
+  font-size: 0.9rem;
+  color: #475569;
+  padding: 0.48rem 0.9rem;
+  border-bottom: none;
+
+  &::after {
+    display: none !important;
+  }
 
   &.active {
     background-color: var(--rj-crimson);
     color: #fff;
+    font-weight: 600;
+    border-bottom: none;
   }
 
   &:hover:not(.active) {
-    background-color: var(--rj-crimson-soft);
-    color: var(--rj-crimson-dark);
+    background-color: #f1f5f9;
+    color: #0f172a;
+  }
+}
+
+.select-kit.combo-box .select-kit-header {
+  background: #ffffff;
+  border: 1px solid var(--rj-border);
+  border-radius: 9px;
+  color: #334155;
+  font-weight: 500;
+
+  &:hover {
+    border-color: #cbd5e1;
+  }
+}
+
+/* Refined Welcome + Search banner */
+.welcome-banner {
+  margin: 0.35rem 0 1.25rem;
+  padding: 0.75rem 0 0.5rem;
+  background: transparent;
+
+  .welcome-banner__title {
+    margin: 0 0 0.75rem;
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #0f172a;
+  }
+
+  .search-menu-container,
+  .search-input {
+    border-radius: 11px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+
+    &:focus-within {
+      border-color: var(--rj-navy-mid);
+      box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.1);
+    }
   }
 }
 
@@ -107,44 +165,181 @@ a {
   border: 1px solid var(--rj-border);
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 2px 12px rgba(31, 41, 55, 0.04);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 
   thead th {
-    background: var(--rj-navy-soft);
-    color: var(--rj-navy);
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 0.76rem;
     font-weight: 600;
-    border-bottom: 2px solid var(--rj-border);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--rj-border);
+    padding: 0.75rem 1rem;
   }
 
-  .topic-list-item:hover {
-    background-color: var(--rj-crimson-soft);
+  .topic-list-item {
+    border-bottom: 1px solid #f1f5f9;
+    transition: background-color 0.12s ease;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background-color: #f8fafc;
+    }
+
+    td.main-link a.title {
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 0.96rem;
+
+      &:hover {
+        color: var(--rj-crimson);
+      }
+    }
+
+    .topic-excerpt {
+      color: #64748b;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .num,
+    .age,
+    .views,
+    .posts-map {
+      color: #64748b;
+      font-size: 0.85rem;
+    }
   }
 }
 
-/* Sidebar refinement */
+.badge-category__wrapper .badge-category__name {
+  color: #334155;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+/* Clean, calm sidebar refinement (no blue link wash) */
 .sidebar-wrapper {
   background: var(--rj-surface);
   border-right: 1px solid var(--rj-border);
 }
 
-.sidebar-section-link-wrapper .sidebar-section-link.active {
-  background: var(--rj-crimson-soft);
-  color: var(--rj-crimson-dark);
-  font-weight: 600;
-  border-left: 3px solid var(--rj-crimson);
+.sidebar-section-header-wrapper .sidebar-section-header-text {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #64748b;
 }
 
-/* Category boxes */
-.category-box {
+.sidebar-section-link-wrapper .sidebar-section-link {
+  color: #334155;
+  font-weight: 500;
+  font-size: 0.88rem;
+  border-radius: 8px;
+  margin: 0 0.35rem;
+  transition: background-color 0.12s ease, color 0.12s ease;
+
+  .d-icon {
+    color: #64748b;
+  }
+
+  &:hover:not(.active) {
+    background: #f1f5f9;
+    color: #0f172a;
+
+    .d-icon {
+      color: #334155;
+    }
+  }
+
+  &.active {
+    background: var(--rj-crimson-soft);
+    color: var(--rj-crimson-dark);
+    font-weight: 600;
+    border-left: 3px solid var(--rj-crimson);
+    border-radius: 0 8px 8px 0;
+
+    .d-icon {
+      color: var(--rj-crimson);
+    }
+  }
+}
+
+/* Category boxes — clean editorial cards with neutral slate descriptions */
+.category-boxes {
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.category-boxes .category-box {
   background: var(--rj-surface);
+  border: 1px solid var(--rj-border);
+  border-left-width: 4px;
   border-radius: 12px;
-  border-color: var(--rj-border);
-  box-shadow: 0 2px 8px rgba(31, 41, 55, 0.04);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  padding: 0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(217, 30, 72, 0.12);
+    box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.1);
+  }
+
+  .category-box-inner {
+    border: none;
+    padding: 1.15rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .category-box-heading {
+    margin: 0 0 0.45rem;
+
+    h3,
+    .category-name {
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.015em;
+    }
+  }
+
+  .description,
+  .description p,
+  .parent-box-link,
+  .parent-box-link .description {
+    color: #475569 !important;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  .parent-box-link:hover .description {
+    color: #334155 !important;
+  }
+
+  .subcategories {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid #f1f5f9;
+    gap: 0.35rem 0.65rem;
+
+    .badge-category__name {
+      color: #334155;
+      font-size: 0.79rem;
+      font-weight: 600;
+    }
+
+    a:hover .badge-category__name {
+      color: var(--rj-crimson);
+    }
   }
 }
 
