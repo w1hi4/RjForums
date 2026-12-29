@@ -33,6 +33,10 @@ branding:
   mobile_logo: "rjc-logo-header.png"
   favicon: "rjc-favicon.png"
   apple_touch_icon: "rjc-logo-small.png"
+  digest_logo: "rjc-logo-header.png"
+  opengraph_image: "rjc-connect-emblem.png"
+  manifest_icon: "rjc-connect-emblem.png"
+  x_summary_large_image: "rjc-logo-header.png"
 
 categories:
   - name: "M.Sc. IT"
