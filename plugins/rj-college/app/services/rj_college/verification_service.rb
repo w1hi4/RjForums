@@ -18,6 +18,26 @@ module ::RjCollege
       true
     end
 
+    def self.developer_emails
+      GlobalSetting.developer_emails.to_s.split(",").map { |e| e.strip.downcase }.reject(&:blank?)
+    end
+
+    def self.admin_email_allowed?(identifier)
+      raw = identifier.to_s.strip
+      return false if raw.blank?
+
+      normalized = raw.downcase
+      return true if developer_emails.include?(normalized)
+
+      user = User.real.where(staged: false).find_by_username_or_email(raw)
+      user.present? && user.admin?
+    end
+
+    # Only @rjcollege.edu.in addresses and admin accounts may receive login links / codes / resets
+    def self.allowed_for_login_link?(identifier)
+      valid_college_email?(identifier) || admin_email_allowed?(identifier)
+    end
+
     def self.rate_limiter_for(ip)
       RateLimiter.new(
         nil,

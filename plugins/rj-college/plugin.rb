@@ -29,10 +29,12 @@ require_relative "lib/rj_college/engine"
 
 after_initialize do
   require_relative "lib/rj_college/users_controller_extension"
+  require_relative "lib/rj_college/session_controller_extension"
 
-  # Extend UsersController and override setup view without editing Discourse core files
+  # Extend controllers and override setup view without editing Discourse core files
   reloadable_patch do
     ::UsersController.prepend(::RjCollege::UsersControllerExtension)
+    ::SessionController.prepend(::RjCollege::SessionControllerExtension)
     ::FinishInstallationController.prepend_view_path(
       File.expand_path("app/views", __dir__),
     )

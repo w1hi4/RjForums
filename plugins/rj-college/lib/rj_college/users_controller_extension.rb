@@ -35,6 +35,18 @@ module ::RjCollege
       super
     end
 
+    def email_login
+      if rj_college_enforce_signup_checks?
+        unless VerificationService.allowed_for_login_link?(params[:login])
+          # Return the same success payload without enqueueing any email
+          # so outsiders neither receive login links nor learn whether an account exists.
+          return render json: success_json
+        end
+      end
+
+      super
+    end
+
     def finish_registration(user, authentication, activation, associations)
       if rj_college_enforce_signup_checks?
         # Record verification against the CSV (by roll number + email, or email-only).

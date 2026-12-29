@@ -382,4 +382,65 @@ RSpec.describe "RJ College verification plugin", type: :request do
       expect(response.parsed_body["user"]["username"]).to eq("fullflowstudent")
     end
   end
+
+  describe "restricting login links, codes, and password resets to @rjcollege.edu.in and admins" do
+    let!(:outsider) { Fabricate(:user, email: "outsider@gmail.com") }
+    let!(:college_student) { Fabricate(:user, email: "college_student@rjcollege.edu.in") }
+    let!(:gmail_admin) { Fabricate(:admin, email: "admin_owner@gmail.com") }
+
+    before do
+      SiteSetting.enable_local_logins_via_email = true
+    end
+
+    it "blocks login codes for non-college non-admin emails without sending email" do
+      expect do
+        post "/session/login-code.json", params: { email: "outsider@gmail.com" }
+      end.not_to change { Jobs::CriticalUserEmail.jobs.size }
+
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["error"]).to include("@rjcollege.edu.in")
+    end
+
+    it "allows login codes for @rjcollege.edu.in emails and admin accounts" do
+      post "/session/login-code.json", params: { email: college_student.email }
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["error"]).to be_nil
+
+      post "/session/login-code.json", params: { email: gmail_admin.email }
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["error"]).to be_nil
+    end
+
+    it "does not send email login links to non-college non-admin accounts" do
+      expect do
+        post "/u/email-login.json", params: { login: outsider.email }
+      end.not_to change { Jobs::CriticalUserEmail.jobs.size }
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["success"]).to eq("OK")
+
+      expect do
+        post "/u/email-login.json", params: { login: college_student.email }
+      end.to change { Jobs::CriticalUserEmail.jobs.size }.by(1)
+
+      expect do
+        post "/u/email-login.json", params: { login: gmail_admin.email }
+      end.to change { Jobs::CriticalUserEmail.jobs.size }.by(1)
+    end
+
+    it "does not send password reset emails to non-college non-admin accounts" do
+      total_email_jobs = -> do
+        Jobs::CriticalUserEmail.jobs.size + Jobs::SendEmailLoginCode.jobs.size
+      end
+
+      expect do
+        post "/session/forgot_password.json", params: { login: outsider.email }
+      end.not_to change(&total_email_jobs)
+      expect(response.status).to eq(200)
+      expect(response.parsed_body["success"]).to eq("OK")
+
+      expect do
+        post "/session/forgot_password.json", params: { login: gmail_admin.email }
+      end.to change(&total_email_jobs).by(1)
+    end
+  end
 end
