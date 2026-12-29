@@ -274,17 +274,39 @@
 
       .wizard-container__field input[type="text"],
       .wizard-container__field input[type="email"],
-      .wizard-container__field input[type="password"] {
+      .wizard-container__field input[type="password"],
+      .wizard-container__combobox {
         width: 100%;
         padding: 0.7rem 0.88rem;
         border: 1px solid #cbd5e1;
         border-radius: 9px;
+        background: #ffffff;
+        color: var(--ash-ink);
         font-size: 0.94rem;
         outline: none;
         transition: border-color 0.15s ease, box-shadow 0.15s ease;
       }
 
-      .wizard-container__field input:focus {
+      .wizard-container__description {
+        margin: -0.15rem 0 0.4rem;
+        font-size: 0.78rem;
+        color: var(--ash-muted);
+      }
+
+      .field-error-description {
+        margin-top: 0.3rem;
+        font-size: 0.8rem;
+        color: var(--ash-crimson);
+        font-weight: 500;
+      }
+
+      .ash-form-shell .wizard-container__button.btn-primary {
+        width: 100%;
+        margin-top: 0.5rem;
+      }
+
+      .wizard-container__field input:focus,
+      .wizard-container__combobox:focus {
         border-color: var(--ash-navy-mid);
         box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12);
       }

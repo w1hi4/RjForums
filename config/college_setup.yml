@@ -27,8 +27,9 @@ translation_overrides:
   js.create_account.header_title: "Join Ashnora"
   js.user.email.instructions: "Use your @rjcollege.edu.in college email address (IT Department)."
   finish_installation.congratulations: "Welcome to Ashnora — IT Department"
-  finish_installation.register.title: "Create IT Department Admin Account"
-  finish_installation.register.help: "Register the administrator account for Ashnora (Department of Information Technology) to get started."
+  finish_installation.register.title: "Set Up Ashnora Admin Account"
+  finish_installation.register.help: "Create the administrator account for Ashnora (Department of Information Technology) to continue."
+  finish_installation.register.no_emails: "Please configure DISCOURSE_DEVELOPER_EMAILS in your local .env file and restart Ashnora to complete setup."
   finish_installation.confirm_email.message: "<p>We sent an activation email to <b>%{email}</b>. Follow the link inside to activate your Ashnora account.</p><p>If it doesn't arrive, check your spam folder or verify your SMTP settings.</p>"
 
 color_scheme:
