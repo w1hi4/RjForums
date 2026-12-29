@@ -30,7 +30,7 @@ translation_overrides:
   finish_installation.register.title: "Set Up Ashnora Admin Account"
   finish_installation.register.help: "Create the administrator account for Ashnora (Department of Information Technology) to continue."
   finish_installation.register.no_emails: "Please configure DISCOURSE_DEVELOPER_EMAILS in your local .env file and restart Ashnora to complete setup."
-  finish_installation.confirm_email.message: "<p>We sent an activation email to <b>%{email}</b>. Follow the link inside to activate your Ashnora account.</p><p>If it doesn't arrive, check your spam folder or verify your SMTP settings.</p>"
+  finish_installation.confirm_email.message: "<p>We&rsquo;ve sent a verification link to <b>%{email}</b>. Open the email and follow the link to verify your account and continue.</p><p>Didn&rsquo;t receive it? Please check your spam or junk folder, or request a new link below.</p>"
 
 color_scheme:
   name: "RJ College Official"
