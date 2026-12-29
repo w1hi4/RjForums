@@ -12,6 +12,15 @@ site_settings:
   login_required: true
   must_approve_users: true
   hide_email_address_taken: true
+  default_theme_id: -1
+  boards_enabled: false
+  discourse_narrative_bot_enabled: false
+  enable_discourse_workflows: false
+  discourse_templates_enabled: false
+  lazy_videos_enabled: false
+  topic_voting_enabled: false
+  enable_markdown_footnotes: false
+  spoiler_enabled: false
   rj_college_enabled: true
   rj_college_require_roll_number: false
   rj_college_email_domain: "rjcollege.edu.in"
@@ -41,16 +50,16 @@ translation_overrides:
 color_scheme:
   name: "RJ College Official"
   colors:
-    primary: "1F2937"
+    primary: "0F172A"
     secondary: "FFFFFF"
-    tertiary: "D91E48"
-    quaternary: "1A4E7A"
+    tertiary: "C81E45"
+    quaternary: "0E253D"
     header_background: "FFFFFF"
-    header_primary: "1A4E7A"
+    header_primary: "0E253D"
     highlight: "FEF3C7"
     danger: "B91C1C"
     success: "166534"
-    love: "D91E48"
+    love: "C81E45"
 
 branding:
   logo: "rjc-logo-header.png"
