@@ -283,6 +283,300 @@ body.static-login {
   }
 }
 
+/* Unified Ashnora editorial cards for /login, /signup, password reset & Forgot Password modal */
+body.login-page:not(.static-login),
+body.signup-page {
+  .d-header {
+    border-bottom: 1px solid #e2e8f0;
+    border-image: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  #main-outlet-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 4.5rem - 78px);
+    padding: 1.5rem 1.25rem;
+  }
+
+  #main-outlet {
+    width: 100%;
+    max-width: 460px;
+    padding: 0;
+  }
+
+  .login-fullpage,
+  .signup-fullpage {
+    padding: 0;
+    margin: 0;
+    min-height: auto;
+    width: 100%;
+  }
+
+  .login-body,
+  .signup-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 2.25rem 2.25rem 2rem;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 20px;
+    box-shadow:
+      0 24px 56px -16px rgba(14, 37, 61, 0.14),
+      0 8px 18px -8px rgba(14, 37, 61, 0.06);
+  }
+
+  .login-left-side,
+  .login-right-side {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .login-right-side {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .login-welcome-header {
+    margin-bottom: 1.35rem;
+    text-align: center;
+  }
+
+  .login-title {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #0f172a;
+  }
+
+  .code-login-form__instructions {
+    margin: 0 0 1.25rem;
+    text-align: center;
+    font-size: 0.92rem;
+    color: #475569;
+  }
+
+  .input-group,
+  .form-kit__field {
+    margin-bottom: 0.95rem;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"] {
+    width: 100%;
+    padding: 0.72rem 0.9rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.93rem;
+    box-shadow: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:focus {
+      outline: none;
+      border-color: #16385b;
+      box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12);
+    }
+  }
+
+  .form-kit__control-input-wrapper,
+  .form-kit__control-input {
+    border-color: #cbd5e1 !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+  }
+
+  .form-kit__container-content:focus-within .form-kit__control-input {
+    border-color: #16385b !important;
+    box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12) !important;
+  }
+
+  #login-form a,
+  .login-left-side .btn-link,
+  #forgot-password-link,
+  #email-login-link {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #475569;
+
+    &:hover {
+      color: #c81e45;
+    }
+  }
+
+  .login-page-cta__buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+  }
+
+  #login-button,
+  .code-login-form__email-actions .btn-primary,
+  .code-login-form__email-actions button[type="submit"],
+  .btn-primary {
+    width: 100%;
+    padding: 0.82rem 1.5rem;
+    border: none;
+    border-radius: 10px;
+    background: #c81e45;
+    color: #ffffff;
+    font-size: 0.94rem;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 8px 18px -6px rgba(200, 30, 69, 0.42);
+    transition: background-color 0.15s ease, transform 0.12s ease;
+
+    &:hover:not(:disabled) {
+      background: #a61638;
+      transform: translateY(-1px);
+    }
+  }
+
+  .login-page-cta__no-account-yet {
+    margin-top: 0.35rem;
+    font-size: 0.84rem;
+    color: #64748b;
+  }
+
+  #new-account-link {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #0e253d;
+    background: transparent;
+
+    &:hover {
+      color: #c81e45;
+      background: transparent;
+    }
+  }
+
+  #login-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: 100%;
+
+    .btn-social,
+    .passkey-login-button {
+      width: 100%;
+      justify-content: center;
+      padding: 0.72rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: none;
+
+      &:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+      }
+    }
+  }
+
+  .rjc-footer {
+    margin-top: 0;
+  }
+}
+
+/* Forgot Password modal */
+.forgot-password-modal {
+  .d-modal__container {
+    border-radius: 20px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow:
+      0 28px 64px -16px rgba(14, 37, 61, 0.22),
+      0 8px 20px -8px rgba(14, 37, 61, 0.1);
+    max-width: 440px;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .d-modal__header {
+    padding: 1.5rem 1.75rem 0.75rem;
+    border-bottom: none;
+  }
+
+  .d-modal__title-text {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+  }
+
+  .d-modal__body {
+    padding: 0.25rem 1.75rem 1.25rem;
+
+    label {
+      display: block;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #475569;
+      font-weight: 400;
+    }
+
+    input#username-or-email {
+      width: 100%;
+      padding: 0.72rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.93rem;
+      color: #0f172a;
+      box-shadow: none;
+
+      &:focus {
+        outline: none;
+        border-color: #16385b;
+        box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12);
+      }
+    }
+  }
+
+  .d-modal__footer {
+    padding: 0 1.75rem 1.65rem;
+    border-top: none;
+  }
+
+  .forgot-password-reset {
+    width: 100%;
+    padding: 0.8rem 1.5rem;
+    border: none;
+    border-radius: 10px;
+    background: #c81e45;
+    color: #ffffff;
+    font-size: 0.94rem;
+    font-weight: 600;
+
+    &:hover:not(:disabled) {
+      background: #a61638;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+}
+
 /* Hide dev-only request timing badge (rack-mini-profiler) for a clean UI */
 .profiler-results {
   display: none !important;
