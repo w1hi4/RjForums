@@ -3,6 +3,7 @@
 
 site_settings:
   title: "Hindi Vidya Prachar Samiti's RAMNIRANJAN JHUNJHUNWALA COLLEGE OF ARTS, SCIENCE & COMMERCE (EMPOWERED AUTONOMOUS) Forum"
+  short_site_description: "Official academic forum for students, teachers, and alumni of RJ College (Empowered Autonomous)."
   login_required: true
   must_approve_users: true
   hide_email_address_taken: true
@@ -12,18 +13,39 @@ site_settings:
   rj_college_max_failed_attempts: 5
   rj_college_attempt_window_minutes: 15
 
+color_scheme:
+  name: "RJ College Official"
+  colors:
+    primary: "1F2937"
+    secondary: "FFFFFF"
+    tertiary: "D91E48"
+    quaternary: "1A4E7A"
+    header_background: "FFFFFF"
+    header_primary: "1A4E7A"
+    highlight: "FEF3C7"
+    danger: "B91C1C"
+    success: "166534"
+    love: "D91E48"
+
+branding:
+  logo: "rjc-logo-header.png"
+  logo_small: "rjc-logo-small.png"
+  mobile_logo: "rjc-logo-header.png"
+  favicon: "rjc-favicon.png"
+  apple_touch_icon: "rjc-logo-small.png"
+
 categories:
   - name: "M.Sc. IT"
     slug: "msc-it"
-    color: "1E40AF"
+    color: "D91E48"
     description: "Discussions, announcements, and syllabus updates for M.Sc. IT students."
   - name: "B.Sc. IT"
     slug: "bsc-it"
-    color: "0F766E"
+    color: "1A4E7A"
     description: "Discussions, announcements, and syllabus updates for B.Sc. IT students."
   - name: "Practical Doubts"
     slug: "practical-doubts"
-    color: "B45309"
+    color: "C98A00"
     description: "Ask and answer questions about lab practicals, code, and assignments."
   - name: "Projects"
     slug: "projects"
@@ -31,7 +53,7 @@ categories:
     description: "Share project ideas, progress updates, documentation, and viva prep."
   - name: "Internships"
     slug: "internships"
-    color: "BE123C"
+    color: "0F766E"
     description: "Internship leads, placement tips, and interview experiences."
   - name: "Alumni"
     slug: "alumni"

@@ -46,6 +46,7 @@ RjForums/
 - **Anti-Enumeration:** signup never reveals whether an email or roll number exists in the CSV (or whether an email is already registered).
 - **Rate Limiting:** repeated unmatched signup attempts are limited per IP using Discourse's built-in `RateLimiter`.
 - **Admin-Only Privacy:** roll numbers, CSV records, and match status badges are protected by `AdminConstraint`, `ensure_admin`, and `ReviewableUserSerializer` `include_condition: -> { scope.is_admin? }`.
+- **Official RJ College Branding & Theme:** uses the official RJC emblem (`plugins/rj-college/public/images/`), a crisp horizontal header logo lockup, favicon, custom **`RJ College Official`** Discourse color scheme (`#D91E48` Crimson, `#1A4E7A` Scholar Navy, `#E5A900` Gold), global theme stylesheet (`rj-college-theme.scss`), branded login hero (`above-login`), college access note (`below-login-buttons`), and official footer (`below-footer`).
 
 ---
 

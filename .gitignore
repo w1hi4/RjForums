@@ -10,6 +10,9 @@ config/secrets.local.yml
 data/
 *.local.csv
 
+# Local reference copy of Discourse core source (kept on full-discourse branch, not main)
+discourse-source/
+
 # Editor & OS files
 .DS_Store
 Thumbs.db

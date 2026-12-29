@@ -10,6 +10,7 @@
 enabled_site_setting :rj_college_enabled
 
 register_asset "stylesheets/rj-college.scss"
+register_asset "stylesheets/rj-college-theme.scss"
 
 register_svg_icon "id-card"
 register_svg_icon "upload"
