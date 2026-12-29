@@ -22,6 +22,7 @@ site_settings:
   topic_voting_enabled: false
   enable_markdown_footnotes: false
   spoiler_enabled: false
+  enable_passkeys: false
   rj_college_enabled: true
   rj_college_require_roll_number: false
   rj_college_email_domain: "rjcollege.edu.in"
