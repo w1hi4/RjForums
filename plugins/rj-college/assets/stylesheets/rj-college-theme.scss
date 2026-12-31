@@ -1776,6 +1776,103 @@ body.activate-account-page {
     }
   }
 
+  /* Clean /admin/site_settings left category menu (63 -> 22 essential college/active categories) */
+  .admin-site-settings-category-nav__list {
+    .admin-site-settings-category-nav__item {
+      &.ad_plugin,
+      &.adbutler_plugin,
+      &.adsense_plugin,
+      &.amazon_plugin,
+      &.api,
+      &.blog,
+      &.boards,
+      &.branding,
+      &.carbonads_plugin,
+      &.chat_integration,
+      &.content_localization,
+      &.dashboard,
+      &.developer,
+      &.dfp_plugin,
+      &.discourse_affiliate,
+      &.discourse_ai,
+      &.discourse_assign,
+      &.discourse_captcha,
+      &.discourse_data_explorer,
+      &.discourse_events,
+      &.discourse_gamification,
+      &.discourse_github,
+      &.discourse_login_with_amazon,
+      &.discourse_math,
+      &.discourse_openid_connect,
+      &.discourse_patreon,
+      &.discourse_post_voting,
+      &.discourse_subscriptions,
+      &.discourse_templates,
+      &.discourse_topic_voting,
+      &.discourse_zendesk,
+      &.documentation,
+      &.embedding,
+      &.experimental,
+      &.mcp,
+      &.navigation,
+      &.nested_replies,
+      &.onebox,
+      &.plugins,
+      &.tags,
+      &.uncategorized,
+      &.user_api {
+        display: none;
+      }
+    }
+  }
+
+  /* Hide dead/disabled plugin rows inside /admin/site_settings/category/all_results (safe exact prefixes, reversible) */
+  .form-horizontal.settings .row.setting {
+    &[data-setting^="ad_plugin_"],
+    &[data-setting^="ads_txt"],
+    &[data-setting^="discourse_adplugin_"],
+    &[data-setting^="house_ads_"],
+    &[data-setting^="no_ads_"],
+    &[data-setting^="adbutler_"],
+    &[data-setting^="adsense_"],
+    &[data-setting^="amazon_"],
+    &[data-setting^="carbonads_"],
+    &[data-setting^="dfp_"],
+    &[data-setting^="affiliate_"],
+    &[data-setting^="ai_"],
+    &[data-setting^="discourse_ai_"],
+    &[data-setting^="assign_"],
+    &[data-setting^="blog_contributor"],
+    &[data-setting^="blog_editor"],
+    &[data-setting^="blog_publisher"],
+    &[data-setting^="boards_"],
+    &[data-setting^="calendar_"],
+    &[data-setting^="discourse_events_"],
+    &[data-setting^="chat_integration_"],
+    &[data-setting^="data_explorer_"],
+    &[data-setting^="discourse_captcha_"],
+    &[data-setting^="hcaptcha_"],
+    &[data-setting^="recaptcha_"],
+    &[data-setting^="discourse_gamification_"],
+    &[data-setting^="discourse_math_"],
+    &[data-setting^="discourse_subscriptions_"],
+    &[data-setting^="discourse_templates_"],
+    &[data-setting^="documentation_"],
+    &[data-setting^="github_"],
+    &[data-setting^="login_with_amazon"],
+    &[data-setting^="mcp_"],
+    &[data-setting^="openid_connect_"],
+    &[data-setting^="patreon_"],
+    &[data-setting^="post_voting_"],
+    &[data-setting^="topic_voting_"],
+    &[data-setting^="zendesk_"],
+    &[data-setting^="embed_full"],
+    &[data-setting^="suppress_third"],
+    &[data-setting^="dsa_"] {
+      display: none;
+    }
+  }
+
   .sidebar-section-link-wrapper .sidebar-section-link.active {
     background: #f1f5f9;
     color: var(--rj-navy);
