@@ -436,6 +436,7 @@ RjForums/
 ├── .env.example                               # Safe SMTP/admin env var template (no real secrets)
 ├── .gitignore                                 # Excludes .env, keys, real student CSVs
 ├── LICENSE                                    # GPL-2.0-or-later license notice
+├── DEPLOYMENT.md                              # Step-by-step production VPS deployment guide
 ├── README.md                                  # This documentation
 └── VIVA_GUIDE.md                              # Plain-English file-by-file viva guide
 ```
@@ -505,7 +506,8 @@ Tests run against dummy fixture data only (`plugins/rj-college/spec/fixtures/dum
 
 ## 18. Production VPS Launch & Security Hardening Checklist
 
-> **Current local environment runs in `RAILS_ENV=development` on `http://localhost:3000` — great for local demo & viva, NOT for public internet hosting.**
+> **Current local environment runs in `RAILS_ENV=development` on `http://localhost:3000` — great for local demo & viva, NOT for public internet hosting.**  
+> **For complete step-by-step live server setup (hosting, DNS, SSL, `app.yml` plugin hook, backups, and troubleshooting), see [DEPLOYMENT.md](DEPLOYMENT.md).**
 
 Before launching Ashnora to real students online:
 
