@@ -208,4 +208,21 @@ if defined?(AdminDashboardSection)
   puts "Hidden Search section on /admin dashboard."
 end
 
+# Deactivate discobot (id=-2) cleanly without deleting the reserved ID row
+if (bot = User.find_by(id: -2))
+  bot.update_columns(active: false, admin: false, name: "Ashnora Assistant")
+  GroupUser.where(user_id: -2).delete_all
+  puts "Deactivated discobot (id=-2) and removed from all groups."
+end
+
+# Disable discobot narrative-bot tutorial badges (Certified / Licensed)
+Badge.where(name: %w[Certified Licensed]).update_all(enabled: false)
+puts "Disabled discobot tutorial badges (Certified, Licensed)."
+
+# Remove seeded Discourse Admin Guide topic if still present
+if (guide = Topic.where(title: "Admin Guide: Getting Started").first)
+  guide.destroy!
+  puts "Removed seeded 'Admin Guide: Getting Started' topic."
+end
+
 puts "Done configuring RJ College Forum branding & setup!"
