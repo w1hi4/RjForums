@@ -1,0 +1,72 @@
+name: CD — Deploy Ashnora to Production VPS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/rj-college/**"
+      - "config/college_setup.yml"
+      - "scripts/configure_college.rb"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Rebuild & Configure Production Ashnora
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check deployment secrets
+        id: check
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping deploy: add VPS_HOST, VPS_USER, and VPS_SSH_KEY in GitHub -> Settings -> Secrets and variables -> Actions."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy over SSH
+        if: steps.check.outputs.ready == 'true'
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://ashnora.me' }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+          ssh -i ~/.ssh/deploy_key "${VPS_USER}@${VPS_HOST}" bash -s <<'REMOTE'
+          set -euo pipefail
+          cd /var/discourse
+          sudo ./launcher rebuild app
+
+          sudo ./launcher enter app <<'CONTAINER'
+          set -euo pipefail
+          rm -rf /tmp/rjforums /tmp/college_setup.yml
+          git clone --depth 1 https://github.com/w1hi4/RjForums.git /tmp/rjforums
+          cp /tmp/rjforums/config/college_setup.yml /tmp/college_setup.yml
+          RAILS_ENV=production COLLEGE_CONFIG_PATH=/tmp/college_setup.yml \
+            bundle exec rails runner /tmp/rjforums/scripts/configure_college.rb
+          rm -rf /tmp/rjforums /tmp/college_setup.yml
+          CONTAINER
+          REMOTE
+
+          rm -f ~/.ssh/deploy_key
+          code=$(curl -sS -o /dev/null -w "%{http_code}" "${SITE_URL}/")
+          echo "Live check ${SITE_URL}/ -> HTTP ${code}"
+          test "$code" -eq 200 -o "$code" -eq 302

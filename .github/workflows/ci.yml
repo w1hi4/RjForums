@@ -1,0 +1,66 @@
+name: CI — Validate Plugin, Config & Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Syntax, Config & Security Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Check Ruby syntax (.rb)
+        run: |
+          set -euo pipefail
+          find plugins/rj-college scripts -name "*.rb" -print0 | xargs -0 -n1 ruby -c
+
+      - name: Check Shell syntax (.sh)
+        run: |
+          set -euo pipefail
+          for f in scripts/*.sh; do
+            bash -n "$f"
+            echo "OK: $f"
+          done
+
+      - name: Validate YAML config & locale files
+        run: |
+          ruby -ryaml -e '
+            files = Dir["config/*.yml", "plugins/rj-college/config/**/*.yml"]
+            files.each do |f|
+              YAML.safe_load(File.read(f), permitted_classes: [Symbol])
+              puts "OK: #{f}"
+            end
+          '
+
+      - name: Block accidentally committed secrets or private keys
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$' | grep -v '\.env\.example$'; then
+            echo "ERROR: Secret or private key file is tracked in Git!"
+            exit 1
+          fi
+          echo "OK: No secret files tracked."
+
+      - name: Static security scan on rj-college plugin
+        run: |
+          set -euo pipefail
+          if grep -rnE 'eval\(|system\(|exec\(|find_by_sql|permit!|html_safe|skip_before_action.*verify_authenticity_token' \
+            plugins/rj-college/app/ plugins/rj-college/lib/ plugins/rj-college/plugin.rb; then
+            echo "ERROR: Potentially unsafe Ruby pattern detected!"
+            exit 1
+          fi
+          echo "OK: Static security scan clean."
