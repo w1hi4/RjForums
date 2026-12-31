@@ -128,11 +128,12 @@ if welcome_topic && welcome_topic.first_post
         *Inspired by our college motto: **Vidya Amritam Ashnute** ("Through knowledge, one attains timeless mastery").*
 
         ### Where to Connect
-        - **M.Sc. IT** — announcements, syllabus updates, and discussions
-        - **B.Sc. IT** — announcements, syllabus updates, and discussions
+        - **M.Sc. IT** (`M.Sc. IT Part I`, `M.Sc. IT Part II`) — announcements, syllabus updates, and discussions
+        - **B.Sc. IT** (`FY B.Sc. IT`, `SY B.Sc. IT`, `TY B.Sc. IT`) — announcements, syllabus updates, and discussions
         - **Practical Doubts** — lab practicals, code questions, and assignments
         - **Projects** — project ideas, progress updates, documentation, and viva prep
         - **Internships** — internship leads, placement tips, and interview experiences
+        - **Jobs** — job openings, campus placement drives, fresher roles, and alumni referrals
         - **Alumni** — connect with IT graduates and share career guidance
 
         This community is exclusively for IT Department students, faculty, and alumni. Ask freely, help generously, and build together!
@@ -142,6 +143,69 @@ if welcome_topic && welcome_topic.first_post
     bypass_rate_limiter: true,
   )
   puts "Updated welcome topic to Ashnora (IT Department)!"
+end
+
+# Rewrite default Guidelines topic (/guidelines) for Ashnora (private IT Department community)
+guidelines_topic = Topic.find_by(id: SiteSetting.guidelines_topic_id)
+if guidelines_topic && guidelines_topic.first_post
+  guidelines_raw = <<~MD.strip
+    ## Welcome to Ashnora — Community Guidelines
+
+    **Ashnora** is a private academic community for the **Department of Information Technology** (M.Sc. IT & B.Sc. IT students, faculty, and alumni) at **Hindi Vidya Prachar Samiti's Ramniranjan Jhunjhunwala College of Arts, Science & Commerce (Empowered Autonomous)**.
+
+    These guidelines help keep discussions respectful, helpful, and focused for everyone in the department.
+
+    ---
+
+    ## 1. Be Respectful & Professional
+
+    * Treat classmates, seniors, juniors, faculty, and alumni with courtesy.
+    * Critique ideas, code, and approaches — never people.
+    * Avoid harassment, offensive language, impersonation, or sharing anyone's personal information without consent.
+
+    ## 2. Keep Discussions Academic & Constructive
+
+    * Search existing topics before creating a new one to avoid duplicates.
+    * Post in the right category (**M.Sc. IT**, **B.Sc. IT**, **Practical Doubts**, **Projects**, **Internships**, **Jobs**, or **Alumni**).
+    * Share clear context, code snippets, or error messages when asking for help — and mark helpful answers as **Solved**.
+    * Use likes and reactions instead of empty replies like "+1" or "same".
+
+    ## 3. Privacy & Department Access
+
+    * Ashnora is a **private community** restricted to verified IT Department members and approved alumni.
+    * Do not share internal college notices, exam materials, private posts, or member contact details outside the department.
+    * Do not post confidential credentials, API keys, or passwords in any topic or message.
+
+    ## 4. Academic Integrity & Original Work
+
+    * Share only content, notes, code, and projects you have permission to share.
+    * Never post leaked exam papers, pirated software, or dishonest shortcuts — focus on learning, debugging, and understanding.
+
+    ## 5. Posting Opportunities & Referrals
+
+    * When sharing **Internships** or **Jobs**, include the role, company, eligibility, location/mode, and official application link.
+    * Do not post spam, promotional links, or unverified recruitment schemes.
+
+    ## 6. Reporting Issues
+
+    * If you see spam, inappropriate content, or anything that violates these guidelines, **flag the post** instead of arguing in the thread.
+    * Department administrators and moderators review flagged items and may edit, move, or remove content to keep Ashnora safe and useful.
+
+    ---
+
+    Need help with your account or have a suggestion? Reach out to the IT Department administrators via the [About](/about) page.
+  MD
+  gp = guidelines_topic.first_post
+  gp.raw = guidelines_raw
+  gp.save!(validate: false)
+  gp.rebake!
+  puts "Updated Guidelines topic for Ashnora!"
+end
+
+# Hide empty Search dashboard section on /admin
+if defined?(AdminDashboardSection)
+  AdminDashboardSection.where(section_id: "search").update_all(visible: false)
+  puts "Hidden Search section on /admin dashboard."
 end
 
 puts "Done configuring RJ College Forum branding & setup!"

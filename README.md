@@ -13,7 +13,7 @@ All custom functionality lives cleanly in **`plugins/rj-college`** and declarati
 ```text
 RjForums/
 ├── config/
-│   └── college_setup.yml        # Forum name, auth settings, 6 categories, 3 groups
+│   └── college_setup.yml        # Ashnora name, auth/UI settings, categories & subcategories, 3 groups
 ├── scripts/
 │   ├── setup.sh                 # Full one-command setup (clones Discourse, mounts plugin, migrates, configures)
 │   ├── configure_college.rb     # Applies config/college_setup.yml idempotently
@@ -33,20 +33,22 @@ RjForums/
 ## What Was Configured & Built
 
 ### 1. College Forum Setup (`config/college_setup.yml`)
-- **Forum Title:** `Hindi Vidya Prachar Samiti's RAMNIRANJAN JHUNJHUNWALA COLLEGE OF ARTS, SCIENCE & COMMERCE (EMPOWERED AUTONOMOUS) Forum`
-- **Access Control:** `login_required = true`, `must_approve_users = true`, `hide_email_address_taken = true`
-- **Categories:** `M.Sc. IT`, `B.Sc. IT`, `Practical Doubts`, `Projects`, `Internships`, `Alumni`
+- **Forum Title:** `Ashnora` (`IT Department`)
+- **Institution:** `Hindi Vidya Prachar Samiti's Ramniranjan Jhunjhunwala College of Arts, Science & Commerce (Empowered Autonomous)`, Ghatkopar (West), Mumbai – 400086
+- **Access & Privacy Controls:** `login_required = true`, `must_approve_users = true`, `hide_email_address_taken = true`, `enable_passkeys = false`, `enable_secondary_emails = false`, `email_editable = true`, `tagging_enabled = false`, `gravatar_enabled = false`, `allow_profile_backgrounds = false`, `share_links = ""`, `direct_message_enabled_groups = "1|2|10|11"`
+- **Categories (with academic ordering):** `M.Sc. IT` (`M.Sc. IT Part I`, `M.Sc. IT Part II`), `B.Sc. IT` (`FY B.Sc. IT`, `SY B.Sc. IT`, `TY B.Sc. IT`), `Practical Doubts`, `Projects`, `Internships`, `Jobs`, `Alumni`, `General`
 - **Groups:** `Students`, `Teachers`, `Alumni`
+- **Streamlined UI (non-destructive, zero core edits):** only **8 of 49** bundled plugins enabled (`rj-college`, `solved`, `reactions`, `details`, `poll`, `chat`, `checklist`, `presence`); unused Admin sidebar sections (`Appearance`, `MCP`, `Embedding`, `Experimental`, etc.) and dead settings hidden cleanly via `rj-college-theme.scss`; external `discourse.org` / `github.com/discourse` links hidden in the UI; `/guidelines`, `/about`, `/g`, `/badges`, `/u`, `/search`, `/chat`, `/review`, and all profile/preference pages unified under Ashnora's slate/navy/crimson card design.
 
 ### 2. Custom Plugin (`plugins/rj-college`)
-- **Admin CSV Upload** (`/admin/plugins/rj-college`): upload a CSV of student `roll_number,course,email` (or `roll_number,course`).
-- **College Email-Only Signup (Default):** requires an `@rjcollege.edu.in` email address on signup. *(Roll number input is built-in and toggled via `rj_college_require_roll_number = false`; admins can re-enable it anytime in Admin → Settings.)*
+- **Admin CSV Upload** (`/admin/plugins/rj-college/roster`): upload a CSV of student `roll_number,course,email` (or `roll_number,course`).
+- **Domain & Alumni Invite Rules:** new public signups, login links, 6-digit login codes, and password resets are restricted to `@rjcollege.edu.in` (and configured admins/developer emails). **Valid Admin Invite links** bypass the domain check for alumni without college emails, and **existing active + approved accounts** keep working even after switching their single editable primary email to `@gmail.com`. *(Roll number input is built-in and toggled via `rj_college_require_roll_number = false`.)*
 - **No Auto-Approval:** matching the CSV never approves a user automatically; an admin must manually review and approve every account in `/review?type=ReviewableUser`.
 - **One Account Per Student Record:** PostgreSQL unique indexes + row locks (`FOR UPDATE`) guarantee a single CSV record can be claimed by only one account. Deleting/rejecting a pending user automatically releases it.
 - **Anti-Enumeration:** signup never reveals whether an email or roll number exists in the CSV (or whether an email is already registered).
 - **Rate Limiting:** repeated unmatched signup attempts are limited per IP using Discourse's built-in `RateLimiter`.
 - **Admin-Only Privacy:** roll numbers, CSV records, and match status badges are protected by `AdminConstraint`, `ensure_admin`, and `ReviewableUserSerializer` `include_condition: -> { scope.is_admin? }`.
-- **Official RJ College Branding & Theme:** uses the official RJC emblem (`plugins/rj-college/public/images/`), a crisp horizontal header logo lockup, favicon, custom **`RJ College Official`** Discourse color scheme (`#D91E48` Crimson, `#1A4E7A` Scholar Navy, `#E5A900` Gold), global theme stylesheet (`rj-college-theme.scss`), branded login hero (`above-login`), college access note (`below-login-buttons`), and official footer (`below-footer`).
+- **Official Ashnora & RJ College Branding:** custom geometric **Ashnora** `A` mark + `Ashnora | IT DEPARTMENT` header lockup + official high-res RJ College emblem (`plugins/rj-college/public/images/`), favicon, custom **`RJ College Official`** color scheme (`#0F172A`, `#FFFFFF`, `#C81E45`, `#0E253D`), unified setup/activation/login/signup cards, custom `/guidelines`, and editorial college footer (`below-footer`).
 
 ---
 
@@ -65,7 +67,7 @@ RjForums/
    ./scripts/start.sh
    ```
 4. Open **`http://localhost:3000`** in your browser and register your initial admin account.
-5. Admin CSV upload page: **`http://localhost:3000/admin/plugins/rj-college`**
+5. Admin CSV upload page: **`http://localhost:3000/admin/plugins/rj-college/roster`**
 6. Pending user review queue: **`http://localhost:3000/review?type=ReviewableUser`**
 
 ---
