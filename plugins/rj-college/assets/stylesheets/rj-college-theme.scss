@@ -2475,11 +2475,14 @@ body.has-full-page-chat {
   }
 }
 
-/* Hide external Discourse / Discourse GitHub links from the visible UI
+/* Hide external Discourse / Discourse GitHub links & discobot from the visible UI
  * (GPL-2.0 attribution remains preserved in LICENSE, README.md, and VIVA_GUIDE.md).
  */
 a[href*="discourse.org"],
-a[href*="github.com/discourse"] {
+a[href*="github.com/discourse"],
+[data-user-id="-2"],
+.directory-table__row:has(a[href*="/u/discobot"]),
+.users-list tr:has(a[href*="/u/discobot"]) {
   display: none !important;
 }
 
