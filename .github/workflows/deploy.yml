@@ -41,9 +41,20 @@ jobs:
         run: |
           set -euo pipefail
           find plugins/rj-college scripts -name "*.rb" -print0 | xargs -0 -n1 ruby -c
-          find plugins/rj-college/app/views -name "*.erb" -print0 | while IFS= read -r -d '' f; do
-            erb -P -x -T '-' "$f" | ruby -c >/dev/null
-          done
+          gem install actionview --no-document >/dev/null
+          ruby -raction_view -e '
+            Dir["plugins/rj-college/app/views/**/*.erb"].sort.each do |f|
+              src = ActionView::Template::Handlers::ERB::Erubi.new(File.read(f)).src
+              wrapped = "def __ashnora_erb_check\n#{src}\nend\n"
+              out = IO.popen(["ruby", "-c", "-"], "r+", err: [:child, :out]) do |io|
+                io.write(wrapped)
+                io.close_write
+                io.read
+              end
+              abort "FAIL #{f}: #{out}" unless $?.success?
+              puts "OK ERB: #{f} (#{out.strip})"
+            end
+          '
           ruby -ryaml -e '
             Dir["config/*.yml", "plugins/rj-college/config/**/*.yml"].each do |f|
               YAML.safe_load(File.read(f), permitted_classes: [Symbol])
@@ -107,7 +118,7 @@ jobs:
           fi
 
           echo "=== Rebuilding production container ==="
-          sudo ./launcher rebuild app
+          sudo ./launcher rebuild app < /dev/null
 
           echo "=== Applying college_setup.yml & Ashnora rules (idempotent) ==="
           sudo docker exec app bash -c 'rm -rf /tmp/rjforums /tmp/college_setup.yml && git clone --depth 1 https://github.com/w1hi4/RjForums.git /tmp/rjforums && cp /tmp/rjforums/config/college_setup.yml /tmp/college_setup.yml && chown -R discourse:discourse /tmp/rjforums /tmp/college_setup.yml'

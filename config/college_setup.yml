@@ -7,6 +7,7 @@ site_settings:
   site_description: "A private community for students, faculty, and alumni to exchange ideas, collaborate, and support one another."
   short_site_description: "IT Department"
   contact_url: "https://www.rjcollege.edu.in/"
+  contact_email: "contact@ashnora.me"
   global_notice: ""
   enable_powered_by_discourse: false
   login_required: true
@@ -15,6 +16,8 @@ site_settings:
   default_theme_id: -1
   boards_enabled: false
   discourse_narrative_bot_enabled: false
+  discourse_rewind_enabled: false
+  allowed_user_api_auth_redirects: ""
   enable_discourse_workflows: false
   discourse_templates_enabled: false
   lazy_videos_enabled: false
@@ -34,6 +37,10 @@ site_settings:
   allow_profile_backgrounds: false
   share_links: ""
   direct_message_enabled_groups: "1|2|10|11"
+  chat_allowed_groups: "1|2|10"
+  invite_allowed_groups: "1|2"
+  site_contact_username: "4shnora"
+  default_navigation_menu_categories: "4|7|11|12|13|14|15|3"
   rj_college_enabled: true
   rj_college_require_roll_number: false
   rj_college_email_domain: "rjcollege.edu.in"
@@ -57,7 +64,7 @@ translation_overrides:
   finish_installation.congratulations: "Welcome to Ashnora — IT Department"
   finish_installation.register.title: "Set Up Ashnora Admin Account"
   finish_installation.register.help: "Create the administrator account for Ashnora (Department of Information Technology) to continue."
-  finish_installation.register.no_emails: "Please configure DISCOURSE_DEVELOPER_EMAILS in your local .env file and restart Ashnora to complete setup."
+  finish_installation.register.no_emails: "Administrator email is not configured on the server. Please contact the Ashnora administrator."
   finish_installation.confirm_email.message: "<p>We&rsquo;ve sent a verification link to <b>%{email}</b>. Open the email and follow the link to verify your account and continue.</p><p>Didn&rsquo;t receive it? Please check your spam or junk folder, or request a new link below.</p>"
   badges.basic_user.description: "Granted all essential community functions"
   badges.member.description: "Granted invitations, group messaging, and more likes"
