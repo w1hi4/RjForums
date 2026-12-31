@@ -158,6 +158,17 @@ jobs:
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
+        with:
+          upload: false
+          output: ../codeql-results
+
+      - name: Save CodeQL SARIF report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-sarif-${{ matrix.language }}
+          path: ../codeql-results/*.sarif
+          if-no-files-found: ignore
 
   docs-integrity:
     name: Documentation & Mermaid Integrity
