@@ -2357,6 +2357,14 @@ body.has-full-page-chat {
   }
 }
 
+/* Hide external Discourse / Discourse GitHub links from the visible UI
+ * (GPL-2.0 attribution remains preserved in LICENSE, README.md, and VIVA_GUIDE.md).
+ */
+a[href*="discourse.org"],
+a[href*="github.com/discourse"] {
+  display: none !important;
+}
+
 /* Match plugin components to clean Ashnora palette */
 .rj-college-review-card {
   background: #ffffff;

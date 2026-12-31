@@ -62,6 +62,9 @@ translation_overrides:
   badges.member.description: "Granted invitations, group messaging, and more likes"
   badges.regular.description: "Granted recategorize, rename, wiki editing, and more likes"
   badges.leader.description: "Granted global edit, pin, close, archive, and more likes"
+  js.topic_bulk_actions.close_topics.description: "Closed topics prevent new replies."
+  js.topic_bulk_actions.archive_topics.description: "Archived topics are hidden from search and the latest topic list."
+  js.topic_bulk_actions.unlist_topics.description: "Unlisted topics are hidden from the topic list but can still be accessed via a direct link."
 
 color_scheme:
   name: "RJ College Official"
