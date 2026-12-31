@@ -102,16 +102,21 @@ puts "Ensuring groups exist..."
 config["groups"].each do |attrs|
   grp = Group.find_by(name: attrs["name"])
   if grp
-    puts "  Group exists: #{grp.name}"
+    grp.update!(
+      visibility_level: Group.visibility_levels[:logged_on_users],
+      members_visibility_level: Group.visibility_levels[:logged_on_users],
+    )
+    puts "  Group ready: #{grp.name} (visibility=logged_on_users)"
   else
     grp =
       Group.create!(
         name: attrs["name"],
         full_name: attrs["full_name"],
         bio_raw: attrs["bio_raw"],
-        visibility_level: Group.visibility_levels[:members],
+        visibility_level: Group.visibility_levels[:logged_on_users],
+        members_visibility_level: Group.visibility_levels[:logged_on_users],
       )
-    puts "  Created group: #{grp.name} (id=#{grp.id})"
+    puts "  Created group: #{grp.name} (id=#{grp.id}, visibility=logged_on_users)"
   end
 end
 

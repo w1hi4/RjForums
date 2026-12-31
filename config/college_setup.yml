@@ -37,6 +37,10 @@ site_settings:
   allow_profile_backgrounds: false
   share_links: ""
   direct_message_enabled_groups: "1|2|10|11"
+  chat_allowed_groups: "1|2|10"
+  invite_allowed_groups: "1|2"
+  site_contact_username: "4shnora"
+  default_navigation_menu_categories: "4|7|11|12|13|14|15|3"
   rj_college_enabled: true
   rj_college_require_roll_number: false
   rj_college_email_domain: "rjcollege.edu.in"
