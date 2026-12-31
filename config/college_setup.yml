@@ -16,6 +16,8 @@ site_settings:
   default_theme_id: -1
   boards_enabled: false
   discourse_narrative_bot_enabled: false
+  discourse_rewind_enabled: false
+  allowed_user_api_auth_redirects: ""
   enable_discourse_workflows: false
   discourse_templates_enabled: false
   lazy_videos_enabled: false

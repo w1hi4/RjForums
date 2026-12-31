@@ -219,10 +219,11 @@ end
 Badge.where(name: %w[Certified Licensed]).update_all(enabled: false)
 puts "Disabled discobot tutorial badges (Certified, Licensed)."
 
-# Remove seeded Discourse Admin Guide topic if still present
-if (guide = Topic.where(title: "Admin Guide: Getting Started").first)
-  guide.destroy!
-  puts "Removed seeded 'Admin Guide: Getting Started' topic."
+# Permanently remove seeded Discourse Admin Guide topic & post if still present
+Topic.with_deleted.where(title: "Admin Guide: Getting Started").find_each do |guide|
+  Post.with_deleted.where(topic_id: guide.id).delete_all
+  guide.delete
+  puts "Permanently removed seeded 'Admin Guide: Getting Started' topic (id=#{guide.id})."
 end
 
 puts "Done configuring RJ College Forum branding & setup!"
