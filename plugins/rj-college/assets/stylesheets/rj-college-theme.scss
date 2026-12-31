@@ -1881,6 +1881,19 @@ body.activate-account-page {
     border-radius: 0 8px 8px 0;
   }
 
+  /* Hide unused/Discourse-branded dashboard blocks on /admin (keeps Highlights, Reports, Traffic, Engagement, and Storage) */
+  .db-system__block:not(.--storage):not(.--status),
+  .db-system__block.--status,
+  .db-configure-trigger,
+  [data-identifier="db-configure"] {
+    display: none !important;
+  }
+
+  .db-section__row-block,
+  .db-section {
+    border-radius: 12px;
+  }
+
   /* Hide unusable & unneeded customization/theme/enterprise admin sidebar items (core routes untouched & reversible) */
   .sidebar-section-wrapper[data-section-name="admin-appearance"],
   .sidebar-section-link-wrapper[data-list-item-name="admin_appearance"],
