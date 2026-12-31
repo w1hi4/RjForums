@@ -818,6 +818,7 @@ section.user-main > section.about {
     }
 
     /* Keep Ashnora locked to its official light palette & English UI (removes unused dropdown clutter) */
+    .control-group.theme,
     .control-group.color-scheme,
     .control-group.pref-locale {
       display: none !important;
@@ -1707,7 +1708,9 @@ body.activate-account-page {
     border-radius: 0 8px 8px 0;
   }
 
-  /* Hide only unusable admin sidebar links (core routes untouched & reversible) */
+  /* Hide unusable & finalized customization/theme admin sidebar sections (core routes untouched & reversible) */
+  .sidebar-section-wrapper[data-section-name="admin-appearance"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_appearance"],
   .sidebar-section-link-wrapper[data-list-item-name="admin_mcp"],
   .sidebar-section-link-wrapper[data-list-item-name="admin_embedding"],
   .sidebar-section-link-wrapper[data-list-item-name="admin_experimental"] {
