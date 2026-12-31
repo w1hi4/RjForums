@@ -1,4 +1,4 @@
-name: CI — Validate Plugin, Config & Security
+name: CI — Enterprise Quality & Security Pipeline
 
 on:
   push:
@@ -9,10 +9,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  validate:
-    name: Syntax, Config & Security Checks
+  syntax-and-config:
+    name: Syntax, Lint & Config Validation
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -28,34 +33,78 @@ jobs:
           set -euo pipefail
           find plugins/rj-college scripts -name "*.rb" -print0 | xargs -0 -n1 ruby -c
 
-      - name: Check Shell syntax (.sh)
+      - name: Check ERB template syntax (.erb)
+        run: |
+          set -euo pipefail
+          find plugins/rj-college/app/views -name "*.erb" -print0 | while IFS= read -r -d '' f; do
+            erb -P -x -T '-' "$f" | ruby -c >/dev/null
+            echo "OK ERB: $f"
+          done
+
+      - name: Check Shell syntax (bash -n) & ShellCheck
         run: |
           set -euo pipefail
           for f in scripts/*.sh; do
             bash -n "$f"
-            echo "OK: $f"
+            shellcheck -S warning "$f"
+            echo "OK SH: $f"
           done
 
-      - name: Validate YAML config & locale files
+      - name: Validate YAML files (config, locales, workflows)
         run: |
           ruby -ryaml -e '
-            files = Dir["config/*.yml", "plugins/rj-college/config/**/*.yml"]
-            files.each do |f|
+            files = Dir["config/*.yml", "plugins/rj-college/config/**/*.yml", ".github/**/*.yml"]
+            files.sort.each do |f|
               YAML.safe_load(File.read(f), permitted_classes: [Symbol])
-              puts "OK: #{f}"
+              puts "OK YAML: #{f}"
             end
           '
 
-      - name: Block accidentally committed secrets or private keys
+  secret-and-data-guard:
+    name: Secret Scan & Data Leak Prevention
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout full history for secret scanning
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Block tracked secrets, keys & non-dummy CSVs
         run: |
           set -euo pipefail
           if git ls-files | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$' | grep -v '\.env\.example$'; then
             echo "ERROR: Secret or private key file is tracked in Git!"
             exit 1
           fi
-          echo "OK: No secret files tracked."
+          bad_csv=$(git ls-files '*.csv' | grep -v 'spec/fixtures/dummy_students\.csv' || true)
+          if [ -n "$bad_csv" ]; then
+            echo "ERROR: Unexpected CSV tracked in Git (risk of real student PII):"
+            echo "$bad_csv"
+            exit 1
+          fi
+          echo "OK: No secret files or real CSVs tracked."
 
-      - name: Static security scan on rj-college plugin
+      - name: Scan repository with Gitleaks
+        env:
+          GITLEAKS_VERSION: "8.24.2"
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks detect --source . --no-banner --redact --verbose
+
+  sast-static-analysis:
+    name: SAST & Plugin Security Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Static Ruby sink scan (XSS, RCE, SQLi, CSRF, Mass Assignment)
         run: |
           set -euo pipefail
           if grep -rnE 'eval\(|system\(|exec\(|find_by_sql|permit!|html_safe|skip_before_action.*verify_authenticity_token' \
@@ -63,4 +112,113 @@ jobs:
             echo "ERROR: Potentially unsafe Ruby pattern detected!"
             exit 1
           fi
-          echo "OK: Static security scan clean."
+          echo "OK: Static Ruby sink scan clean."
+
+      - name: Verify no Discourse/GitHub external links leaked in plugin code
+        run: |
+          set -euo pipefail
+          if grep -rniE 'meta\.discourse\.org|blog\.discourse\.org|github\.com/discourse' \
+            plugins/rj-college/app/ plugins/rj-college/lib/ plugins/rj-college/config/ plugins/rj-college/assets/javascripts/; then
+            echo "ERROR: External Discourse link found inside plugin code!"
+            exit 1
+          fi
+          echo "OK: Plugin branding clean."
+
+  codeql-sast:
+    name: CodeQL Security Analysis (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ruby, javascript-typescript]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          paths: plugins/rj-college,scripts
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+
+  docs-integrity:
+    name: Documentation & Mermaid Integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify required project documents & GPL license
+        run: |
+          set -euo pipefail
+          for f in LICENSE README.md DEPLOYMENT.md VIVA_GUIDE.md SECURITY.md .env.example; do
+            test -s "$f" || { echo "ERROR: Missing or empty $f"; exit 1; }
+            echo "OK DOC: $f"
+          done
+
+      - name: Verify balanced Markdown code fences & Mermaid blocks
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          for name in ("README.md", "DEPLOYMENT.md", "VIVA_GUIDE.md"):
+              text = pathlib.Path(name).read_text(encoding="utf-8")
+              opens = len(re.findall(r"^```[a-zA-Z0-9_-]+", text, flags=re.M))
+              closes = len(re.findall(r"^```\s*$", text, flags=re.M))
+              if opens != closes:
+                  print(f"ERROR: Unbalanced code fences in {name} (open={opens}, close={closes})")
+                  sys.exit(1)
+              print(f"OK FENCES: {name} (blocks={opens})")
+          PY
+
+  ci-gate:
+    name: CI Quality Gate
+    needs:
+      - syntax-and-config
+      - secret-and-data-guard
+      - sast-static-analysis
+      - codeql-sast
+      - docs-integrity
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Summarize & enforce all checks passed
+        run: |
+          set -euo pipefail
+          results=(
+            "syntax-and-config=${{ needs.syntax-and-config.result }}"
+            "secret-and-data-guard=${{ needs.secret-and-data-guard.result }}"
+            "sast-static-analysis=${{ needs.sast-static-analysis.result }}"
+            "codeql-sast=${{ needs.codeql-sast.result }}"
+            "docs-integrity=${{ needs.docs-integrity.result }}"
+          )
+          failed=0
+          {
+            echo "### Ashnora CI Quality Gate"
+            echo ""
+            echo "| Check | Result |"
+            echo "|---|---|"
+            for item in "${results[@]}"; do
+              name="${item%%=*}"
+              res="${item##*=}"
+              echo "| \`${name}\` | \`${res}\` |"
+              if [ "$res" != "success" ]; then failed=1; fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$failed" -ne 0 ]; then
+            echo "One or more CI checks failed!"
+            exit 1
+          fi
+          echo "All CI gates passed."

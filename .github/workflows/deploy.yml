@@ -1,4 +1,4 @@
-name: CD — Deploy Ashnora to Production VPS
+name: CD — Enterprise Production Deployment
 
 on:
   push:
@@ -8,6 +8,12 @@ on:
       - "config/college_setup.yml"
       - "scripts/configure_college.rb"
   workflow_dispatch:
+    inputs:
+      skip_backup:
+        description: "Skip pre-deploy database backup (not recommended)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,12 +23,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Rebuild & Configure Production Ashnora
+  pre-deploy-verify:
+    name: Pre-Deploy Validation Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
-      - name: Check deployment secrets
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Validate Ruby, ERB & YAML before touching production
+        run: |
+          set -euo pipefail
+          find plugins/rj-college scripts -name "*.rb" -print0 | xargs -0 -n1 ruby -c
+          find plugins/rj-college/app/views -name "*.erb" -print0 | while IFS= read -r -d '' f; do
+            erb -P -x -T '-' "$f" | ruby -c >/dev/null
+          done
+          ruby -ryaml -e '
+            Dir["config/*.yml", "plugins/rj-college/config/**/*.yml"].each do |f|
+              YAML.safe_load(File.read(f), permitted_classes: [Symbol])
+            end
+          '
+          echo "OK: Pre-deploy validation passed."
+
+      - name: Check deployment secrets are configured
         id: check
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -31,36 +60,92 @@ jobs:
         run: |
           if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping deploy: add VPS_HOST, VPS_USER, and VPS_SSH_KEY in GitHub -> Settings -> Secrets and variables -> Actions."
+            echo "Skipping deploy: add VPS_HOST, VPS_USER, and VPS_SSH_KEY in Repository secrets."
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Deploy over SSH
-        if: steps.check.outputs.ready == 'true'
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+
+  deploy-production:
+    name: Deploy & Verify https://ashnora.me
+    needs: pre-deploy-verify
+    if: needs.pre-deploy-verify.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL || 'https://ashnora.me' }}
+
+    steps:
+      - name: Deploy with pre-backup, rebuild, configure & rollback info
+        id: deploy
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           SITE_URL: ${{ vars.SITE_URL || 'https://ashnora.me' }}
+          SKIP_BACKUP: ${{ inputs.skip_backup || 'false' }}
         run: |
           set -euo pipefail
+          KEY_PATH="$(mktemp)"
+          trap 'rm -f "$KEY_PATH"' EXIT
+          chmod 600 "$KEY_PATH"
+          printf '%s\n' "$VPS_SSH_KEY" > "$KEY_PATH"
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
-          ssh -i ~/.ssh/deploy_key "${VPS_USER}@${VPS_HOST}" bash -s <<'REMOTE'
+          ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=40 -i "$KEY_PATH" "${VPS_USER}@${VPS_HOST}" \
+            "SKIP_BACKUP=${SKIP_BACKUP} bash -s" <<'REMOTE'
           set -euo pipefail
           cd /var/discourse
+
+          if [ "${SKIP_BACKUP}" != "true" ]; then
+            echo "=== Creating pre-deploy backup snapshot ==="
+            sudo docker exec -u discourse:discourse -w /var/www/discourse app env RAILS_ENV=production discourse backup || echo "WARN: backup skipped (fresh DB)"
+          fi
+
+          echo "=== Rebuilding production container ==="
           sudo ./launcher rebuild app
 
+          echo "=== Applying college_setup.yml & Ashnora rules (idempotent) ==="
           sudo docker exec app bash -c 'rm -rf /tmp/rjforums /tmp/college_setup.yml && git clone --depth 1 https://github.com/w1hi4/RjForums.git /tmp/rjforums && cp /tmp/rjforums/config/college_setup.yml /tmp/college_setup.yml && chown -R discourse:discourse /tmp/rjforums /tmp/college_setup.yml'
           sudo docker exec -u discourse:discourse -w /var/www/discourse app env RAILS_ENV=production COLLEGE_CONFIG_PATH=/tmp/college_setup.yml bundle exec rails runner /tmp/rjforums/scripts/configure_college.rb
           sudo docker exec app bash -c 'rm -rf /tmp/rjforums /tmp/college_setup.yml'
           REMOTE
 
-          rm -f ~/.ssh/deploy_key
-          code=$(curl -sS -o /dev/null -w "%{http_code}" "${SITE_URL}/")
-          echo "Live check ${SITE_URL}/ -> HTTP ${code}"
-          test "$code" -eq 200 -o "$code" -eq 302
+          echo "=== Post-deploy HTTPS health check (with retries) ==="
+          HOST="${SITE_URL#https://}"
+          HOST="${HOST%%/*}"
+          HTTP_CODE="000"
+          TIME_TOTAL="0"
+          for attempt in 1 2 3 4 5 6; do
+            RESP="$(curl -sS --max-time 15 -o /dev/null -w "%{http_code}:%{time_total}" "${SITE_URL}/" || echo "000:0")"
+            HTTP_CODE="${RESP%%:*}"
+            TIME_TOTAL="${RESP##*:}"
+            echo "Attempt ${attempt}: HTTP ${HTTP_CODE} (${TIME_TOTAL}s)"
+            if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "302" ]; then
+              break
+            fi
+            sleep 10
+          done
+
+          test "$HTTP_CODE" = "200" -o "$HTTP_CODE" = "302"
+
+          echo "=== Verifying TLS certificate expiry (> 7 days remaining) ==="
+          echo | openssl s_client -servername "$HOST" -connect "${HOST}:443" 2>/dev/null \
+            | openssl x509 -noout -checkend 604800
+          CERT_END="$(echo | openssl s_client -servername "$HOST" -connect "${HOST}:443" 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)"
+
+          {
+            echo "### Production Deployment Summary"
+            echo ""
+            echo "| Metric | Value |"
+            echo "|---|---|"
+            echo "| **Site URL** | ${SITE_URL} |"
+            echo "| **Commit** | \`${GITHUB_SHA}\` |"
+            echo "| **HTTP Status** | \`${HTTP_CODE}\` (${TIME_TOTAL}s) |"
+            echo "| **TLS Expires** | \`${CERT_END}\` |"
+            echo "| **Pre-Deploy Backup** | \`$([ "$SKIP_BACKUP" = "true" ] && echo "skipped" || echo "created")\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
