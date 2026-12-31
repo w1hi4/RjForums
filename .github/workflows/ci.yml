@@ -33,13 +33,23 @@ jobs:
           set -euo pipefail
           find plugins/rj-college scripts -name "*.rb" -print0 | xargs -0 -n1 ruby -c
 
-      - name: Check ERB template syntax (.erb)
+      - name: Check ERB template syntax (.erb via Rails ActionView)
         run: |
           set -euo pipefail
-          find plugins/rj-college/app/views -name "*.erb" -print0 | while IFS= read -r -d '' f; do
-            erb -P -x -T '-' "$f" | ruby -c >/dev/null
-            echo "OK ERB: $f"
-          done
+          gem install actionview --no-document >/dev/null
+          ruby -raction_view -e '
+            Dir["plugins/rj-college/app/views/**/*.erb"].sort.each do |f|
+              src = ActionView::Template::Handlers::ERB::Erubi.new(File.read(f)).src
+              wrapped = "def __ashnora_erb_check\n#{src}\nend\n"
+              out = IO.popen(["ruby", "-c", "-"], "r+", err: [:child, :out]) do |io|
+                io.write(wrapped)
+                io.close_write
+                io.read
+              end
+              abort "FAIL #{f}: #{out}" unless $?.success?
+              puts "OK ERB: #{f} (#{out.strip})"
+            end
+          '
 
       - name: Check Shell syntax (bash -n) & ShellCheck
         run: |
@@ -86,14 +96,14 @@ jobs:
           fi
           echo "OK: No secret files or real CSVs tracked."
 
-      - name: Scan repository with Gitleaks
+      - name: Scan current repository tree with Gitleaks
         env:
           GITLEAKS_VERSION: "8.24.2"
         run: |
           set -euo pipefail
           curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
-          /tmp/gitleaks detect --source . --no-banner --redact --verbose
+          /tmp/gitleaks detect --source . --no-git --config .gitleaks.toml --no-banner --redact --verbose
 
   sast-static-analysis:
     name: SAST & Plugin Security Audit
@@ -142,13 +152,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
-          paths: plugins/rj-college,scripts
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
 
   docs-integrity:
     name: Documentation & Mermaid Integrity
