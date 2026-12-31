@@ -7,6 +7,7 @@ site_settings:
   site_description: "A private community for students, faculty, and alumni to exchange ideas, collaborate, and support one another."
   short_site_description: "IT Department"
   contact_url: "https://www.rjcollege.edu.in/"
+  contact_email: "contact@ashnora.me"
   global_notice: ""
   enable_powered_by_discourse: false
   login_required: true
@@ -57,7 +58,7 @@ translation_overrides:
   finish_installation.congratulations: "Welcome to Ashnora — IT Department"
   finish_installation.register.title: "Set Up Ashnora Admin Account"
   finish_installation.register.help: "Create the administrator account for Ashnora (Department of Information Technology) to continue."
-  finish_installation.register.no_emails: "Please configure DISCOURSE_DEVELOPER_EMAILS in your local .env file and restart Ashnora to complete setup."
+  finish_installation.register.no_emails: "Administrator email is not configured on the server. Please contact the Ashnora administrator."
   finish_installation.confirm_email.message: "<p>We&rsquo;ve sent a verification link to <b>%{email}</b>. Open the email and follow the link to verify your account and continue.</p><p>Didn&rsquo;t receive it? Please check your spam or junk folder, or request a new link below.</p>"
   badges.basic_user.description: "Granted all essential community functions"
   badges.member.description: "Granted invitations, group messaging, and more likes"

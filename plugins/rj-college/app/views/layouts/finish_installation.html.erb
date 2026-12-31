@@ -48,6 +48,12 @@
           0 8px 20px -8px rgba(14, 37, 61, 0.08);
       }
 
+      .ash-frame--compact {
+        max-width: 500px;
+        border-top: 4px solid var(--ash-crimson);
+        border-radius: 18px;
+      }
+
       /* Two-column editorial split layout */
       .ash-split {
         display: grid;
@@ -247,17 +253,34 @@
 
       /* Form fields for /finish-installation/register & /confirm-email */
       .ash-form-shell {
-        max-width: 520px;
-        margin: 0 auto;
-        padding: 2.75rem 2.75rem 2.25rem;
+        width: 100%;
+        padding: 2.5rem 2.5rem 2rem;
+      }
+
+      .ash-form-shell .ash-lockup {
+        height: 46px;
+        margin: 0 auto 1.6rem;
+      }
+
+      .ash-form-shell .ash-college-bar {
+        margin-top: 1.75rem;
+        padding-top: 1.25rem;
+        justify-content: center;
+        text-align: left;
+      }
+
+      .ash-form-shell .ash-college-meta {
+        white-space: normal;
       }
 
       .ash-form-shell h1 {
-        margin: 1.25rem 0 0.5rem;
-        font-size: 1.65rem;
+        margin: 0 0 0.55rem;
+        font-size: 1.6rem;
         font-weight: 800;
         letter-spacing: -0.025em;
+        line-height: 1.2;
         color: var(--ash-ink);
+        text-align: center;
       }
 
       .wizard-container__field {
@@ -326,20 +349,40 @@
 
       /* Confirm / resend verification views */
       .ash-status-wrap {
-        margin-top: 1.5rem;
+        text-align: center;
+      }
+
+      .ash-status-icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 1.1rem;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(14, 37, 61, 0.06);
+        border: 1px solid rgba(14, 37, 61, 0.1);
+        color: var(--ash-navy);
+      }
+
+      .ash-status-icon--sent {
+        background: rgba(22, 101, 52, 0.08);
+        border-color: rgba(22, 101, 52, 0.18);
+        color: #166534;
       }
 
       .ash-status-wrap h1 {
-        margin: 0 0 0.55rem;
-        font-size: 1.65rem;
+        margin: 0 0 0.6rem;
+        font-size: 1.6rem;
         font-weight: 800;
         letter-spacing: -0.025em;
         color: var(--ash-ink);
       }
 
       .ash-body-copy {
-        margin: 0 0 1.15rem;
-        font-size: 0.95rem;
+        margin: 0 auto 1.25rem;
+        max-width: 390px;
+        font-size: 0.94rem;
         line-height: 1.6;
         color: var(--ash-body);
       }
@@ -347,13 +390,15 @@
       .ash-email-pill {
         display: flex;
         align-items: center;
-        gap: 0.6rem;
-        padding: 0.72rem 0.95rem;
+        justify-content: center;
+        gap: 0.55rem;
+        width: 100%;
+        padding: 0.78rem 1rem;
         margin-bottom: 1.15rem;
         border-radius: 10px;
         background: #f8fafc;
         border: 1px solid var(--ash-line);
-        font-size: 0.91rem;
+        font-size: 0.93rem;
         font-weight: 600;
         color: var(--ash-ink);
         word-break: break-all;
@@ -365,8 +410,9 @@
       }
 
       .ash-hint-copy {
-        margin: 0 0 1.25rem;
-        font-size: 0.84rem;
+        margin: 0 auto 1.35rem;
+        max-width: 380px;
+        font-size: 0.83rem;
         line-height: 1.55;
         color: var(--ash-muted);
       }
@@ -380,7 +426,7 @@
         align-items: center;
         justify-content: center;
         width: 100%;
-        padding: 0.76rem 1.25rem;
+        padding: 0.78rem 1.25rem;
         border-radius: 10px;
         border: 1px solid #cbd5e1;
         background: #ffffff;
@@ -402,12 +448,20 @@
         .ash-right { padding: 2rem 1.75rem; }
         .ash-hero h1 { font-size: 1.85rem; }
       }
+
+      @media (max-width: 540px) {
+        body.ashnora-setup { padding: 1.25rem 0.9rem; }
+        .ash-form-shell { padding: 2rem 1.4rem 1.6rem; }
+        .ash-college-bar { flex-direction: column; text-align: center; gap: 0.5rem; }
+        .ash-form-shell .ash-college-bar { text-align: center; }
+      }
     </style>
   </head>
 
   <body class="ashnora-setup">
-    <main class="ash-frame">
-      <% if controller_name == "finish_installation" && action_name == "index" %>
+    <% is_landing = controller_name == "finish_installation" && action_name == "index" %>
+    <main class="ash-frame<%= ' ash-frame--compact' unless is_landing %>">
+      <% if is_landing %>
         <%= yield %>
       <% else %>
         <div class="ash-form-shell">
@@ -417,7 +471,7 @@
             class="ash-lockup"
           >
           <%= yield %>
-          <div class="ash-college-bar" style="margin-top: 1.75rem;">
+          <div class="ash-college-bar">
             <img
               src="/plugins/rj-college/images/rjc-emblem.png"
               alt="RJ College Official Emblem"
