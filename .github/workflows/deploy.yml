@@ -55,15 +55,9 @@ jobs:
           cd /var/discourse
           sudo ./launcher rebuild app
 
-          sudo ./launcher enter app <<'CONTAINER'
-          set -euo pipefail
-          rm -rf /tmp/rjforums /tmp/college_setup.yml
-          git clone --depth 1 https://github.com/w1hi4/RjForums.git /tmp/rjforums
-          cp /tmp/rjforums/config/college_setup.yml /tmp/college_setup.yml
-          RAILS_ENV=production COLLEGE_CONFIG_PATH=/tmp/college_setup.yml \
-            bundle exec rails runner /tmp/rjforums/scripts/configure_college.rb
-          rm -rf /tmp/rjforums /tmp/college_setup.yml
-          CONTAINER
+          sudo docker exec app bash -c 'rm -rf /tmp/rjforums /tmp/college_setup.yml && git clone --depth 1 https://github.com/w1hi4/RjForums.git /tmp/rjforums && cp /tmp/rjforums/config/college_setup.yml /tmp/college_setup.yml && chown -R discourse:discourse /tmp/rjforums /tmp/college_setup.yml'
+          sudo docker exec -u discourse:discourse -w /var/www/discourse app env RAILS_ENV=production COLLEGE_CONFIG_PATH=/tmp/college_setup.yml bundle exec rails runner /tmp/rjforums/scripts/configure_college.rb
+          sudo docker exec app bash -c 'rm -rf /tmp/rjforums /tmp/college_setup.yml'
           REMOTE
 
           rm -f ~/.ssh/deploy_key
