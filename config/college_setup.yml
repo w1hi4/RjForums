@@ -27,6 +27,12 @@ site_settings:
   email_editable: true
   tagging_enabled: false
   fixed_category_positions: true
+  mcp_server_enabled: false
+  enable_ai_content_labelling_in_composer: false
+  enable_form_templates: false
+  gravatar_enabled: false
+  allow_profile_backgrounds: false
+  share_links: ""
   rj_college_enabled: true
   rj_college_require_roll_number: false
   rj_college_email_domain: "rjcollege.edu.in"

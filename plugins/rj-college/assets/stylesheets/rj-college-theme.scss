@@ -817,10 +817,13 @@ section.user-main > section.about {
       }
     }
 
-    /* Keep Ashnora locked to its official light palette & English UI (removes unused dropdown clutter) */
+    /* Keep Ashnora locked to its official light palette & English-only UI (removes unused dropdown clutter) */
     .control-group.theme,
     .control-group.color-scheme,
-    .control-group.pref-locale {
+    .control-group.pref-locale,
+    .control-group.pref-content-languages,
+    .control-group[data-setting-name="user-automatically-translate"],
+    .control-group[data-setting-name="user-default-calendar"] {
       display: none !important;
     }
 
@@ -1708,9 +1711,23 @@ body.activate-account-page {
     border-radius: 0 8px 8px 0;
   }
 
-  /* Hide unusable & finalized customization/theme admin sidebar sections (core routes untouched & reversible) */
+  /* Hide unusable & unneeded customization/theme/enterprise admin sidebar items (core routes untouched & reversible) */
   .sidebar-section-wrapper[data-section-name="admin-appearance"],
   .sidebar-section-link-wrapper[data-list-item-name="admin_appearance"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_whats_new"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_users_bots"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_content_sharing"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_login_discourse_id"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_login_discourseconnect"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_login_authenticators"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_localization"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_permalinks"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_user_fields"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_plugin_discourse-local-dates"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_api_keys"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_webhooks"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_developer"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin_onebox"],
   .sidebar-section-link-wrapper[data-list-item-name="admin_mcp"],
   .sidebar-section-link-wrapper[data-list-item-name="admin_embedding"],
   .sidebar-section-link-wrapper[data-list-item-name="admin_experimental"] {
