@@ -1703,6 +1703,48 @@ body.activate-account-page {
     border-bottom: 1px solid #f1f5f9;
   }
 
+  /* Keep /admin/users/settings focused on the 15 essential college forum settings (all 36 hidden rows remain intact in DB & reversible) */
+  .admin-config-area__settings .row.setting {
+    &[data-setting="default_locale"],
+    &[data-setting="enable_user_tips"],
+    &[data-setting="logout_redirect"],
+    &[data-setting="delete_user_max_post_age"],
+    &[data-setting="delete_all_posts_max"],
+    &[data-setting="delete_all_posts_background_threshold"],
+    &[data-setting="delete_user_self_max_post_count"],
+    &[data-setting="redirect_users_to_top_page"],
+    &[data-setting="purge_unactivated_users_grace_period_days"],
+    &[data-setting="public_user_custom_fields"],
+    &[data-setting="staff_user_custom_fields"],
+    &[data-setting="allow_anonymous_mode"],
+    &[data-setting="anonymous_account_duration_minutes"],
+    &[data-setting="hide_user_profiles_from_public"],
+    &[data-setting="hide_new_user_profiles"],
+    &[data-setting="allow_featured_topic_on_user_profiles"],
+    &[data-setting="show_inactive_accounts"],
+    &[data-setting="allowed_user_website_domains"],
+    &[data-setting="hide_suspension_reasons"],
+    &[data-setting="hide_silencing_reasons"],
+    &[data-setting="log_personal_messages_views"],
+    &[data-setting="ignored_users_count_message_threshold"],
+    &[data-setting="ignored_users_message_gap_days"],
+    &[data-setting="clean_up_inactive_users_after_days"],
+    &[data-setting="clean_up_unused_staged_users_after_days"],
+    &[data-setting="user_selected_primary_groups"],
+    &[data-setting="gravatar_enabled"],
+    &[data-setting="use_email_for_username_and_name_suggestions"],
+    &[data-setting="use_name_for_username_suggestions"],
+    &[data-setting="hide_user_activity_tab"],
+    &[data-setting="delete_associated_accounts_on_password_reset"],
+    &[data-setting="enable_user_status"],
+    &[data-setting="previous_visit_timeout_hours"],
+    &[data-setting="educate_until_posts"],
+    &[data-setting="pm_warn_user_last_seen_months_ago"],
+    &[data-setting="allow_changing_staged_user_tracking"] {
+      display: none;
+    }
+  }
+
   .sidebar-section-link-wrapper .sidebar-section-link.active {
     background: #f1f5f9;
     color: var(--rj-navy);
