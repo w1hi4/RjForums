@@ -27,14 +27,15 @@ All custom logic, verification, domain access control, alumni onboarding, brandi
 10. [Active Plugins & UI Streamlining Summary](#10-active-plugins--ui-streamlining-summary)
 11. [Capacity, Performance & 1,000-User Rollout Guide](#11-capacity-performance--1000-user-rollout-guide)
 12. [Configuration Reference](#12-configuration-reference)
-13. [Admin Operations Handbook](#13-admin-operations-handbook)
-14. [Repository Structure](#14-repository-structure)
-15. [Local Setup Guide (Windows + WSL2 + Docker)](#15-local-setup-guide-windows--wsl2--docker)
-16. [Email Architecture (Cloudflare Email Routing + Brevo SMTP)](#16-email-architecture-cloudflare-email-routing--brevo-smtp)
-17. [Enterprise CI/CD Pipeline (`GitHub Actions`)](#17-enterprise-cicd-pipeline-github-actions)
-18. [Automated Testing (`21` RSpec Examples)](#18-automated-testing-21-rspec-examples)
-19. [Production Status & Post-Launch Checklist](#19-production-status--post-launch-checklist)
-20. [Viva Preparation, Attribution & License](#20-viva-preparation-attribution--license)
+13. [User Manual (Students, Faculty & Alumni)](#13-user-manual-students-faculty--alumni)
+14. [Admin Operations Handbook (Complete Admin Manual)](#14-admin-operations-handbook-complete-admin-manual)
+15. [Repository Structure](#15-repository-structure)
+16. [Local Setup Guide (Windows + WSL2 + Docker)](#16-local-setup-guide-windows--wsl2--docker)
+17. [Email Architecture (Cloudflare Email Routing + Brevo SMTP)](#17-email-architecture-cloudflare-email-routing--brevo-smtp)
+18. [Enterprise CI/CD Pipeline (`GitHub Actions`)](#18-enterprise-cicd-pipeline-github-actions)
+19. [Automated Testing (`21` RSpec Examples)](#19-automated-testing-21-rspec-examples)
+20. [Production Status & Post-Launch Checklist](#20-production-status--post-launch-checklist)
+21. [Viva Preparation, Attribution & License](#21-viva-preparation-attribution--license)
 
 ---
 
@@ -489,15 +490,71 @@ Academic order is locked (`fixed_category_positions = true`) and all real colleg
 
 ### Key Declarative Forum Settings (`config/college_setup.yml`)
 - **Identity & Contact:** `title: "Ashnora"`, `short_site_description: "IT Department"`, `contact_url: "https://www.rjcollege.edu.in/"`, `contact_email: "contact@ashnora.me"`, `site_contact_username: "4shnora"`, `email_site_title: "Ashnora — IT Department"`, `email_accent_bg_color: "#0E253D"`, `email_accent_fg_color: "#FFFFFF"`, `email_link_color: "#C81E45"`, `enable_powered_by_discourse: false`
-- **Access & Privacy:** `login_required: true`, `must_approve_users: true`, `hide_email_address_taken: true`, `invite_allowed_groups: "1|2"`, `enable_passkeys: false`, `enable_secondary_emails: false`, `email_editable: true`, `gravatar_enabled: false`, `allow_profile_backgrounds: false`, `allow_featured_topic_on_user_profiles: false`, `allow_index_in_robots_txt: true`, `live_allowed_groups: "5"`, `authorized_extensions: "jpg|jpeg|png|gif|heic|heif|webp|avif|jxl"`, `share_links: ""`, `tagging_enabled: false`, `allowed_user_api_auth_redirects: ""`
+- **Access & Privacy:** `login_required: true`, `must_approve_users: true`, `hide_email_address_taken: true`, `invite_allowed_groups: "1|2"`, `anonymous_posting_allowed_groups: "1"`, `allow_anonymous_mode: false`, `user_api_key_allowed_groups: "1|2"`, `email_in_allowed_groups: "1|2"`, `enable_passkeys: false`, `enable_secondary_emails: false`, `email_editable: true`, `gravatar_enabled: false`, `allow_profile_backgrounds: false`, `allow_featured_topic_on_user_profiles: false`, `allow_index_in_robots_txt: true`, `live_allowed_groups: "5"`, `authorized_extensions: "jpg|jpeg|png|gif|heic|heif|webp|avif|jxl"`, `share_links: ""`, `tagging_enabled: false`, `allowed_user_api_auth_redirects: ""`
 - **Chat & Sidebar:** `chat_allowed_groups: "1|2|10"`, `direct_message_enabled_groups: "1|2|10|11"`, `default_navigation_menu_categories: "4|7|11|12|13|14|15|3"`
 - **Disabled Unused Features:** `discourse_narrative_bot_enabled: false`, `discourse_rewind_enabled: false`, `mcp_server_enabled: false`, `enable_ai_content_labelling_in_composer: false`, `enable_form_templates: false`
 
 ---
 
-## 13. Admin Operations Handbook (Complete Manual)
+## 13. User Manual (Students, Faculty & Alumni)
 
-### 13.1 Daily Admin Tasks
+Welcome to **Ashnora** (`https://ashnora.me`), the private online community for the **Department of Information Technology, Ramniranjan Jhunjhunwala College**. Follow these steps to get started and use every feature safely.
+
+### 13.1 Creating Your Account
+1. **Current Students & Faculty (`@rjcollege.edu.in`):**
+   - Open **`https://ashnora.me/signup`**.
+   - Enter your official **`@rjcollege.edu.in`** email, choose a **username**, **full name**, and a strong **password** (minimum `10` characters; Admins require `15+`).
+   - Submit the form and open the activation email sent from **`noreply@ashnora.me`** *(check **Spam/Junk** if you don't see it within 1 minute)*.
+   - Click the verification link, then **wait for Admin approval**. You will receive an approval email once verified — nobody can log in before approval.
+2. **Alumni & External Guest Faculty (without `@rjcollege.edu.in`):**
+   - Ask an **IT Department Admin or Moderator** for a personal **Invite link**.
+   - Open the invite link, create your account with your personal email, verify your email, and wait for Admin approval.
+   - *(Direct signups with unknown external domains like strangers' `@gmail.com` are blocked automatically.)*
+
+### 13.2 Signing In & Recovering Your Account
+- **Normal Sign-In:** Go to **`https://ashnora.me/login`** → enter your **email or username** and **password** → **Sign in to Ashnora**.
+- **Passwordless Sign-In:** Click **`Email me a one-time login code`** → enter the 6-digit code sent to your registered email.
+- **Forgot Password:** Click **`I forgot my password`** → enter your registered email → open the single-use reset link *(only the real owner of the registered email inbox receives the link)*.
+- **Mobile Tip:** All auth forms support phone, tablet, and desktop screens smoothly without zooming or overlapping.
+
+### 13.3 Navigating the Forum & Posting Doubts
+- **Left Sidebar (`☰`):** Click **`☰`** to open or collapse the sidebar anytime. It pins all department categories (**M.Sc. IT**, **B.Sc. IT**, **Practical Doubts**, **Projects**, **Internships**, **Jobs**, **Alumni**, **General**), **Live Rooms** (`Watercooler`), and **Chat Channels** (`#General`).
+- **Searching Before Posting:** Use the centered **Search** bar to check if a similar doubt or notice already exists.
+- **Creating a Topic:** Click **`+ New Topic`** → pick the right category (e.g., **Practical Doubts**, **Projects**, **Internships**, **Jobs**) → write a clear title and include code blocks/screenshots when asking for debugging help.
+- **Supported Uploads:** Images only (`jpg`, `jpeg`, `png`, `gif`, `heic`, `heif`, `webp`, `avif`, `jxl`, up to `10 MB`).
+- **Marking Solutions:** In **Practical Doubts** and Q&A topics, click **`Solution`** on the reply that fixed your issue so classmates can find verified answers quickly.
+- **Interactive Tools:** Use **polls**, **checklists**, **reactions**, and `[details="Title"]...[/details]` collapsible blocks inside your posts.
+
+### 13.4 Real-Time Chat & Finding Mentors / Alumni
+- **`#General` Channel:** Open **Channels → General** in the sidebar for live department conversation.
+- **Full-Screen vs. Floating Drawer:** Clicking `#General` opens a floating drawer at the bottom-right so you can chat while browsing topics. Click **`⤢`** in the drawer header to switch to full-page chat (`/chat`), **`—`** to minimize, or drag the top-left corner to resize.
+- **Direct Messages & Group Chats (`TL0+`):**
+  1. Browse **`/g/Alumni`**, **`/g/Teachers`**, or **`/g/Students`** *(visible to approved logged-in members only — never public)*, **or** click the **chat icon** in the top header → **`+` New chat / DM**.
+  2. Pick up to **`20` participants** to start a private text chat or project-group chat.
+- *(Note: If you just updated the site and a panel looks cached, press **`Ctrl + Shift + R`** to hard-refresh.)*
+
+### 13.5 Live Rooms (`Watercooler` — Voice, Video & Screen Share)
+- **Joining a Room:** Click **Live Rooms → Watercooler** in the sidebar.
+- **P2P Notice:** Live Rooms use direct peer-to-peer WebRTC (zero cost, up to `50` participants / `8` cameras; smoothest with `2–6` people on video). Read and accept the standard P2P IP-address notice before joining.
+- **Features:** Mute/unmute mic, toggle camera, share screen, blur background, and use room chat.
+- **Creating Your Own Room:** Automatically unlocks at **`TL2` (Member)** (up to `5` rooms per user) — see Section 9 for exact TL2 promotion requirements.
+
+### 13.6 Managing Your Account & Switching Email After Graduation
+- Click your **avatar (top-right) → Preferences**:
+  - **Account → Email:** Graduates can update their single primary email from `@rjcollege.edu.in` to a personal email **after** approval. All future login codes, password resets, and notifications move to the new email automatically.
+  - **Account → Avatar / Name:** Upload a profile photo and set your real full name so faculty and alumni recognize you.
+  - **Notifications / Emails:** Choose instant, daily, or weekly email digests and mute busy topics.
+  - **Security:** Change your password and optionally enable **Two-Factor Authentication (2FA)** with an authenticator app.
+
+### 13.7 Community Safety & Reporting
+- **Flagging:** If you spot spam, abusive content, leaked exam material, or personal data posted without consent, click **`...` → Flag** on the post. Do not argue in the thread — IT Department Staff review every flag privately.
+- **Privacy:** Never share passwords, OTPs, API keys, or private college exam papers in any topic, chat, or DM.
+
+---
+
+## 14. Admin Operations Handbook (Complete Admin Manual)
+
+### 14.1 Daily Admin Tasks
 
 | Task | Exact URL / Steps |
 |---|---|
@@ -512,7 +569,7 @@ Academic order is locked (`fixed_category_positions = true`) and all real colleg
 | **Backups (weekly auto, keeps `5`)** | **`https://ashnora.me/admin/backups`** — download `.tar.gz` off-VM periodically for disaster recovery. |
 | **Re-apply declarative config** | Run `scripts/configure_college.rb` as `-u discourse:discourse` *(idempotent; runs automatically on every CD deploy)*. |
 
-### 13.2 How to Promote a Teacher, Staff Moderator, or Co-Admin
+### 14.2 How to Promote a Teacher, Staff Moderator, or Co-Admin
 
 Nobody can self-register as Staff or Admin — every signup arrives as a normal pending user.
 
@@ -526,16 +583,20 @@ Nobody can self-register as Staff or Admin — every signup arrives as a normal 
    - **`Trust Level`** → dropdown **`0`–`4`** *(set to **`2: Member`** and optionally **Lock** to let a class CR or teacher create up to `5` Live Rooms without waiting 15 days).*
 4. **Require 2FA:** Have every promoted Moderator/Admin enable an authenticator app under **Preferences → Security**.
 
-### 13.3 Branded HTML Emails (Header Logo, Colors & College Footer)
+### 14.3 Branded HTML Emails (Header Logo, Circular Emblem & Sender Name)
 
 All outgoing transactional emails (activation, 6-digit login code, password reset, approval notice, replies, invites, digests) automatically use **`config/email_template.html`** stored inside Discourse's native `email_custom_template` + `email_custom_css` settings (zero core edits):
 - **Header:** Ashnora logo (`rjc-logo-header.png`, `21 KB`, served `HTTP 200` through Cloudflare) + **`IT DEPARTMENT`** label + `4px` Crimson Rose (`#C81E45`) top stripe.
 - **Colors:** Scholar Navy (`#0E253D`) accent + Crimson Rose (`#C81E45`) links and buttons.
-- **Footer:** Full HVPS Ramniranjan Jhunjhunwala College name, NAAC grade, Ghatkopar address, and `contact@ashnora.me`.
-- **Client compatibility:** Pure inline CSS table layout + generic font fallback (`courier, monospace`) — passes SonarCloud Reliability **`A`** and renders cleanly in Gmail, Outlook, and Apple Mail.
+- **Footer:** Crisp circular **RJ College Official Emblem** (`rjc-emblem.png`, `44×44` inside a white circular badge), full HVPS Ramniranjan Jhunjhunwala College name, NAAC grade, Ghatkopar address, and `contact@ashnora.me`.
+- **Sender display names:**
+  - Site notifications (login codes, password resets, approvals, digests): **`"Ashnora — IT Department" <noreply@ashnora.me>`**
+  - Automated system/group-add PMs: **`"Ashnora Team" <noreply@ashnora.me>`** (`User.find(-1).name = "Ashnora Team"`, `username` kept as `"system"` for Discourse internals; persisted in `scripts/configure_college.rb`).
+  - *(Gmail's sender avatar circle showing `A` next to `noreply@ashnora.me` is normal on free custom domains — Gmail requires a paid BIMI VMC certificate to display a logo there.)*
+- **Client compatibility:** Pure inline CSS table layout + generic font fallback (`courier, monospace`) — renders cleanly in Gmail, Outlook, and Apple Mail.
 - **Updating the email design:** Edit **`config/email_template.html`**, merge into `main`, and `CD` automatically runs `configure_college.rb` to apply it (`__ASHNORA_BASE_URL__` resolves dynamically to `Discourse.base_url`).
 
-### 13.4 Cloudflare Proxy & DNS Rules (Critical — Do Not Break Email!)
+### 14.4 Cloudflare Proxy & DNS Rules (Critical — Do Not Break Email!)
 
 | DNS Record | Proxy Status | Why |
 |---|---|---|
@@ -547,19 +608,20 @@ All outgoing transactional emails (activation, 6-digit login code, password rese
 - **SSL/TLS mode:** Set to **`Full (strict)`** *(not `Flexible`, which causes redirect loops)*.
 - **Origin real-IP:** `templates/cloudflare.template.yml` is active in `/var/discourse/containers/app.yml` so rate limits & `fail2ban` see real student IPs instead of Cloudflare edge IPs.
 
-### 13.5 GitHub Maintenance & Branch Cleanup
+### 14.5 GitHub Maintenance & Branch Cleanup
 - Enable **Settings → General → Pull Requests → `Automatically delete head branches`** so merged PR branches clean themselves up automatically.
 - Keep Branch Protection ON for `main` (`CI Quality Gate`, no force pushes).
 - External **SonarCloud Code Analysis** app is separate from your GitHub Actions CI/CD (all 12/12 GitHub Actions & CodeQL checks run independently).
 
-### 13.6 Troubleshooting Quick Reference
+### 14.6 Troubleshooting Quick Reference
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | **`DNS_PROBE_STARTED` / site can't be reached** | ISP/router DNS timeout | Enable **Use secure DNS → Cloudflare (`1.1.1.1`)** in Brave/Chrome settings or run `ipconfig /flushdns`. |
 | **`503 Server experiencing high load` / brief downtime (2–5 min)** | GitHub Actions `CD` running `launcher rebuild app` | Normal single-VM rebuild downtime — wait 2–3 minutes for `Deploy & Verify` to turn green. |
 | **Brevo SMTP `525 5.7.1 Unauthorized IP address`** | VM IP not authorized in Brevo | **Brevo → Security → Authorized IPs** → add your VM's outbound public IP → Save (no rebuild needed). |
-| **Can't see message box inside bottom-right Chat drawer** | Older CSS clipped composer height | Click **`⤢`** (expand to full-page chat) or confirm PR `fix/chat-drawer-composer-visible` is merged & deployed. |
+| **Can't see message box inside bottom-right Chat drawer** | Stale browser cache or older CSS | Press **`Ctrl + Shift + R`** to hard-refresh (PRs `#15` & `#18` fixed the `.c-drawer-routes` flex height chain), or click **`⤢`** for full-page chat. |
+| **Faint white line on left when sidebar is collapsed** | Pre-polish `.sidebar-wrapper` border | Scoped to `body.has-sidebar-page .sidebar-wrapper` — hard-refresh with **`Ctrl + Shift + R`**. |
 | **Can't find `Grant Admin` / `Grant Moderation`** | Viewing public `/u/...` profile instead of Admin page | Open **`/admin/users/<id>/<username>`** → scroll to **Permissions**. |
 | **`GH006: Protected branch update failed`** | Branch protection blocks direct/force pushes | Always merge via PR after **`CI Quality Gate`** turns green. |
 | **`521` / `ERR_TOO_MANY_REDIRECTS` on Cloudflare** | SSL mode set to `Flexible` | Switch **Cloudflare → SSL/TLS → Overview** to **`Full (strict)`**. |
@@ -567,7 +629,7 @@ All outgoing transactional emails (activation, 6-digit login code, password rese
 
 ---
 
-## 14. Repository Structure
+## 15. Repository Structure
 
 ```text
 RjForums/
@@ -626,7 +688,7 @@ RjForums/
 
 ---
 
-## 15. Local Setup Guide (Windows + WSL2 + Docker)
+## 16. Local Setup Guide (Windows + WSL2 + Docker)
 
 1. Install **Docker Desktop** with **WSL2** and **Ubuntu 24.04** integration enabled.
 2. In Ubuntu 24.04:
@@ -644,7 +706,7 @@ RjForums/
 
 ---
 
-## 16. Email Architecture (Cloudflare Email Routing + Brevo SMTP)
+## 17. Email Architecture (Cloudflare Email Routing + Brevo SMTP)
 
 | Direction | Provider | Addresses | Cost |
 |---|---|---|---|
@@ -657,7 +719,7 @@ RjForums/
 
 ---
 
-## 17. Enterprise CI/CD Pipeline (`GitHub Actions`)
+## 18. Enterprise CI/CD Pipeline (`GitHub Actions`)
 
 - **CI (`.github/workflows/ci.yml`) — runs on every PR and push to `main`:**
   1. **Syntax, Lint & Config Validation:** `ruby -c`, Rails `ActionView::Template::Handlers::ERB::Erubi` on all `.erb` templates, `bash -n` + `ShellCheck`, and YAML validation.
@@ -676,7 +738,7 @@ RjForums/
 
 ---
 
-## 18. Automated Testing (`21` RSpec Examples)
+## 19. Automated Testing (`21` RSpec Examples)
 
 ```bash
 ./scripts/test.sh
@@ -690,7 +752,7 @@ Uses dummy fixture data only (`plugins/rj-college/spec/fixtures/dummy_students.c
 
 ---
 
-## 19. Production Status & Post-Launch Checklist
+## 20. Production Status & Post-Launch Checklist
 
 ### Already Completed & Verified Live on `https://ashnora.me`
 - [x] Deployed official Discourse production Docker on Azure VM **`ashnora-vm`** (`East Asia`, `Standard_B2als_v2`, 2 vCPU / 4 GB RAM / 4 GB swap / 61 GB SSD)
@@ -703,8 +765,11 @@ Uses dummy fixture data only (`plugins/rj-college/spec/fixtures/dummy_students.c
 - [x] Zero visible Discourse branding (`discourse-rewind` off, `discobot` deactivated, orphan guide deleted, API redirects cleared)
 - [x] Enterprise GitHub Actions **CI/CD** active with Branch Protection on `main`
 - [x] Clean auth cards (**PR #6**, **PR #9**) & full responsive polish (`≤ 380px`, `≤ 640px`, `641px–1024px`, desktop, `100dvh` sticky footer)
-- [x] Hardened permissions (`live_allowed_groups = "5"`, zero `anonymous_users` refs, `.svg` blocked, `allow_featured_topic_on_user_profiles = false`) while keeping `allow_index_in_robots_txt = true` for landing-page discoverability (**PR #8**)
-- [x] Full Git history audit & IP scrub verified (`0` secrets, `0` IP matches across all 11 branches & all commits)
+- [x] Hardened permissions (`live_allowed_groups = "5"`, zero `anonymous_users` refs, `.svg` blocked, `allow_featured_topic_on_user_profiles = false`, `anonymous_posting_allowed_groups = "1"`, `allow_anonymous_mode = false`, `user_api_key_allowed_groups = "1|2"`, `email_in_allowed_groups = "1|2"`) while keeping `allow_index_in_robots_txt = true` for landing-page discoverability
+- [x] Full desktop width polish (`--d-max-width: 1280px`, ghost border removed when sidebar collapsed, `/login` `0.8px` scrollbar trimmed) & complete User + Admin Manuals in `README.md`
+- [x] Circular RJ College emblem (`rjc-emblem.png`) in email footer & `system` display name set to **`Ashnora Team`**
+- [x] Chat drawer flexbox fix verified live in Chrome (**PR #18**)
+- [x] Full Git history audit & IP scrub verified (`0` secrets, `0` IP matches across all branches & commits)
 
 ### Owner Actions Recommended After Launch
 - [ ] **Enable 2FA** on **`4shnora`**, then set **`enforce_second_factor = "staff"`** under **Admin → Security** *(optional: lower `email_token_valid_hours` from `48` to `2`–`6`)*
@@ -716,7 +781,7 @@ Uses dummy fixture data only (`plugins/rj-college/spec/fixtures/dummy_students.c
 
 ---
 
-## 20. Viva Preparation, Attribution & License
+## 21. Viva Preparation, Attribution & License
 
 - See **[VIVA_GUIDE.md](VIVA_GUIDE.md)** for a plain-English file-by-file walkthrough and top viva Q&A.
 - See **[DEPLOYMENT.md](DEPLOYMENT.md)** for the full step-by-step VPS deployment guide.

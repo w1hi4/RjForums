@@ -26,6 +26,7 @@
   --rj-border: #e2e8f0;
   --rj-text: #0f172a;
   --rj-muted: #64748b;
+  --d-max-width: 1280px;
 }
 
 /* Global canvas */
@@ -229,9 +230,13 @@ a {
   font-size: 0.8rem;
 }
 
-/* Clean, calm sidebar refinement (no blue link wash) */
+/* Clean, calm sidebar refinement (only show divider when sidebar is expanded) */
 .sidebar-wrapper {
   background: var(--rj-surface);
+  border-right: 0;
+}
+
+body.has-sidebar-page .sidebar-wrapper {
   border-right: 1px solid var(--rj-border);
 }
 
@@ -1061,7 +1066,7 @@ body.signup-page {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: calc(100vh - 4.5rem - 78px);
+    min-height: calc(100dvh - 4.25rem - 84px);
     padding: 1.5rem 1.25rem;
   }
 
@@ -1676,7 +1681,7 @@ body.activate-account-page {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: calc(100vh - 4.5rem - 78px);
+    min-height: calc(100dvh - 4.25rem - 84px);
     padding: 2rem 1.25rem;
   }
 

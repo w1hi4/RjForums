@@ -47,6 +47,10 @@ site_settings:
   direct_message_enabled_groups: "1|2|10|11"
   chat_allowed_groups: "1|2|10"
   invite_allowed_groups: "1|2"
+  anonymous_posting_allowed_groups: "1"
+  user_api_key_allowed_groups: "1|2"
+  email_in_allowed_groups: "1|2"
+  allow_anonymous_mode: false
   site_contact_username: "4shnora"
   default_navigation_menu_categories: "4|7|11|12|13|14|15|3"
   rj_college_enabled: true
