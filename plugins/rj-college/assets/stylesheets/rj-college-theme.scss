@@ -167,12 +167,16 @@ a {
   }
 }
 
-/* Main content cards & topic list */
+/* Main content cards & topic list
+ * Keep overflow: visible so Discourse's position: sticky bulk-select header
+ * sticks relative to the viewport instead of being trapped inside <table>
+ * and overlapping the first topic row on mobile.
+ */
 .topic-list {
   background: var(--rj-surface);
   border: 1px solid var(--rj-border);
   border-radius: 12px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 
   thead th {
@@ -184,6 +188,29 @@ a {
     letter-spacing: 0.04em;
     border-bottom: 1px solid var(--rj-border);
     padding: 0.75rem 1rem;
+
+    &:first-child {
+      border-top-left-radius: 11px;
+    }
+
+    &:last-child {
+      border-top-right-radius: 11px;
+    }
+  }
+
+  &.sticky-header .topic-list-header,
+  &.sticky-header .topic-list-header tr {
+    background: #f8fafc;
+  }
+
+  tbody tr:last-child td {
+    &:first-child {
+      border-bottom-left-radius: 11px;
+    }
+
+    &:last-child {
+      border-bottom-right-radius: 11px;
+    }
   }
 
   .topic-list-item {
