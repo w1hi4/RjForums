@@ -35,6 +35,10 @@ site_settings:
   enable_form_templates: false
   gravatar_enabled: false
   allow_profile_backgrounds: false
+  allow_featured_topic_on_user_profiles: false
+  allow_index_in_robots_txt: true
+  live_allowed_groups: "5"
+  authorized_extensions: "jpg|jpeg|png|gif|heic|heif|webp|avif|jxl"
   share_links: ""
   direct_message_enabled_groups: "1|2|10|11"
   chat_allowed_groups: "1|2|10"
