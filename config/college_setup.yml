@@ -36,7 +36,7 @@ site_settings:
   gravatar_enabled: false
   allow_profile_backgrounds: false
   allow_featured_topic_on_user_profiles: false
-  allow_index_in_robots_txt: false
+  allow_index_in_robots_txt: true
   live_allowed_groups: "5"
   authorized_extensions: "jpg|jpeg|png|gif|heic|heif|webp|avif|jxl"
   share_links: ""
