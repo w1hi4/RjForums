@@ -2557,10 +2557,10 @@ body.has-full-page-chat {
     border-bottom: 1px solid var(--rj-border);
   }
 
-  .chat-composer__wrapper {
+  .chat-composer__inner-container {
     border-radius: 12px;
     border: 1px solid #cbd5e1;
-    background: var(--rj-surface);
+    background: #ffffff;
 
     &:focus-within {
       border-color: var(--rj-navy-mid);
@@ -2569,10 +2569,72 @@ body.has-full-page-chat {
   }
 }
 
+/* Fix Discourse chat-drawer clipping the composer input & bottom messages:
+ * Inside the floating drawer, constrain .chat-channel to the drawer height
+ * instead of inheriting full-viewport calc(100vh - header).
+ */
 .chat-drawer {
   border-radius: 14px 14px 0 0;
   border: 1px solid var(--rj-border);
   box-shadow: 0 12px 36px -8px rgba(14, 37, 61, 0.2);
+
+  &:not(.is-collapsed) {
+    max-height: calc(100dvh - 80px) !important;
+
+    .chat-drawer-container {
+      height: 100% !important;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-drawer-content {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-channel {
+      flex: 1 1 auto;
+      height: 100% !important;
+      min-height: 0 !important;
+      max-height: 100% !important;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-messages-scroller,
+    .chat-messages-container {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .chat-composer__wrapper {
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 4;
+      padding: 0.45rem 0 0.55rem;
+      background: #ffffff;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .chat-composer__inner-container {
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+
+      &:focus-within {
+        border-color: var(--rj-navy-mid);
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12);
+      }
+    }
+  }
 }
 
 .chat-browse-view {
