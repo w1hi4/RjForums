@@ -71,7 +71,7 @@ flowchart LR
     end
 
     subgraph CF["Cloudflare (DNS & Email Routing)"]
-        DNS["DNS A Record (ashnora.me -> 4.252.0.157, DNS-only)"]
+        DNS["DNS A Record (ashnora.me -> <VM_PUBLIC_IP>, DNS-only)"]
         ER["Email Routing (admin@ / contact@ashnora.me)"]
     end
 
