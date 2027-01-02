@@ -1161,6 +1161,56 @@ body.signup-page {
     color: #475569;
   }
 
+  /* Clean top navigation bar inside /signup and /login cards (Back + Sign in instead) */
+  .rjc-auth-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    margin: -0.45rem 0 1.15rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .rjc-auth-nav--single {
+    justify-content: flex-start;
+  }
+
+  .rjc-auth-nav__back,
+  .rjc-auth-nav__alt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    padding: 0.3rem 0.45rem;
+    border-radius: 7px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .rjc-auth-nav__back {
+    color: #475569;
+    margin-left: -0.45rem;
+
+    &:hover {
+      color: #0f172a;
+      background-color: #f1f5f9;
+    }
+  }
+
+  .rjc-auth-nav__alt {
+    color: #c81e45;
+    margin-right: -0.45rem;
+
+    &:hover {
+      color: #a61638;
+      background-color: #fff1f4;
+    }
+  }
+
   .input-group,
   .form-kit__field {
     position: relative;
@@ -2706,6 +2756,34 @@ a[href*="github.com/discourse"],
     .input-group label.alt-placeholder {
       top: 0.85rem;
       font-size: 0.95rem;
+    }
+
+    #login-form #credentials {
+      gap: 0.95rem;
+
+      #one-time-code-link,
+      #email-login-link,
+      #forgot-password-link {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 0.86rem;
+      }
+
+      .login__password-links {
+        justify-content: flex-start;
+      }
+    }
+
+    .rjc-auth-nav {
+      margin: -0.25rem 0 1rem;
+      padding-bottom: 0.75rem;
+    }
+
+    .rjc-auth-nav__back,
+    .rjc-auth-nav__alt {
+      min-height: 36px;
+      font-size: 0.86rem;
     }
   }
 
