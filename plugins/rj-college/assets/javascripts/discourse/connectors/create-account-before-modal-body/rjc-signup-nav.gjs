@@ -18,12 +18,12 @@ export default class RjcSignupNav extends Component {
   }
 
   <template>
-    <nav class="rjc-auth-nav" aria-label="Signup navigation">
-      <a href="/" class="rjc-auth-nav__back" {{on "click" this.goHome}}>
+    <div class="rjc-auth-nav">
+      <a href="/" class="rjc-auth-back-pill" {{on "click" this.goHome}}>
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="15"
-          height="15"
+          width="14"
+          height="14"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -36,9 +36,17 @@ export default class RjcSignupNav extends Component {
         </svg>
         <span>Back</span>
       </a>
-      <a href="/login" class="rjc-auth-nav__alt" {{on "click" this.goToLogin}}>
-        Sign in instead
+    </div>
+
+    <div class="rjc-auth-switch">
+      <span>Already have an account?</span>
+      <a
+        href="/login"
+        class="rjc-auth-switch__link"
+        {{on "click" this.goToLogin}}
+      >
+        Sign in
       </a>
-    </nav>
+    </div>
   </template>
 }
