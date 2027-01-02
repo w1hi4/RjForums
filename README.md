@@ -5,7 +5,7 @@
 > **Hindi Vidya Prachar Samiti's Ramniranjan Jhunjhunwala College of Arts, Science & Commerce (Empowered Autonomous)**  
 > NAAC Re-Accredited 'A' Grade · ESTD. 1963 · Ghatkopar (West), Mumbai – 400086
 
-- **Live Production URL:** **`https://ashnora.me`** *(Azure Ubuntu 24.04 LTS · Let's Encrypt TLS · Brevo SMTP · Cloudflare DNS & Email Routing)*
+- **Live Production URL:** **`https://ashnora.me`** *(Azure Ubuntu 24.04 LTS · **Cloudflare Proxied + Full (strict) TLS** · Let's Encrypt Origin Cert · Brevo SMTP · Cloudflare Email Routing)*
 - **Official Addresses:** `admin@ashnora.me` (Admin) · `contact@ashnora.me` (Contact) · `noreply@ashnora.me` (Outbound Notifications)
 - **Repository:** `https://github.com/w1hi4/RjForums` *(Enterprise GitHub Actions CI/CD with CodeQL, Gitleaks, ShellCheck & automated production deploys)*
 
@@ -54,7 +54,7 @@ All custom logic, verification, domain access control, alumni onboarding, brandi
 | **Live Rooms (`Watercooler`)** | Built-in peer-to-peer WebRTC voice, video (up to `8` publishers), screen share, background blur & room chat at \$0 extra cost. | Built-in `live` plugin (`live_livekit_room_policy = "disabled"`, public Google/Twilio STUN servers). |
 | **Alumni & Teacher Discovery** | Logged-in approved students can browse `/g/Alumni` & `/g/Teachers` to find mentors and start DMs (outsiders blocked, emails hidden, mass-pings disabled). | `visibility_level = 1` & `members_visibility_level = 1` (`logged_on_users`), `mentionable = 0`, `messageable = 0`. |
 | **Academic Q&A Tools** | Best answers (**Solved**), polls, checklists, collapsible `[details]` blocks, presence indicators, and reactions. | **10** focused plugins enabled out of **51** bundled on disk; unused extras (`discourse-rewind`, `discobot`, etc.) off. |
-| **Brand-Locked Light UI & Mobile Polish** | Locked to **RJ College Official** light palette (`#0E253D` Scholar Navy, `#C81E45` Crimson Rose, `#F8FAFC` slate canvas), `dark_color_scheme_id = nil`, `color-scheme: light`, light autofill, natural-flow login links, symmetrical `‹ Back` pill & bottom `Sign in` footer on `/signup`, compact `500px` setup cards, and `@media (max-width: 640px)` responsive rules (`16px` input font). | `rj-college-theme.scss`, `rj-college.scss`, `finish_installation` overrides, and Glimmer connectors (`rjc-signup-nav.gjs`, `rjc-login-nav.gjs`). |
+| **Brand-Locked Light UI & Mobile Polish** | Locked to **RJ College Official** light palette (`#0E253D` Scholar Navy, `#C81E45` Crimson Rose, `#F8FAFC` slate canvas), `dark_color_scheme_id = nil`, `color-scheme: light`, light autofill, natural-flow login links, clean `/signup` card with bottom `Already have an account? Sign in` footer (no redundant Back button), compact `500px` setup cards, and full breakpoints for extra-small phones (`≤ 380px`), phones (`≤ 640px`, `16px` input font), tablets (`641px–1024px`), and desktop with `100dvh` sticky footer. | `rj-college-theme.scss`, `rj-college.scss`, `finish_installation` overrides, and `rjc-signup-nav.gjs`. |
 | **Zero Visible Discourse Branding** | No `Discourse`, `discobot`, `Admin Guide`, `discourse-rewind`, or `discourse.org` links in UI, overrides, topics, badges, or categories. | Cleaned DB + `college_setup.yml` + CSS safeguards *(GPL-2.0 source attribution preserved in `LICENSE`, `README.md`, and `VIVA_GUIDE.md`)*. |
 | **Automated Email (`@ashnora.me`)** | Real activation links, 6-digit codes, password resets, and notifications from `noreply@ashnora.me`; incoming mail forwarded via Cloudflare Email Routing. | Brevo SMTP (`smtp-relay.brevo.com:587`, domain authenticated, IP-allowlisted) + Cloudflare Email Routing. |
 
@@ -70,15 +70,15 @@ flowchart LR
         BR["Browser (HTTPS / WebRTC P2P)"]
     end
 
-    subgraph CF["Cloudflare (DNS & Email Routing)"]
-        DNS["DNS A Record (ashnora.me -> <VM_PUBLIC_IP>, DNS-only)"]
+    subgraph CF["Cloudflare (Proxied Edge, DDoS/WAF & Email Routing)"]
+        DNS["Proxied A Record (ashnora.me -> <VM_PUBLIC_IP> hidden, Full strict SSL)"]
         ER["Email Routing (admin@ / contact@ashnora.me)"]
     end
 
     subgraph Azure["Azure VM: ashnora-vm (East Asia · Ubuntu 24.04 · 2 vCPU · 4 GB RAM · 4 GB Swap · 61 GB SSD)"]
         FW["UFW Firewall (22/80/443) + fail2ban"]
         subgraph Docker["Official Discourse Docker (app container)"]
-            NGX["Nginx + Let's Encrypt TLS (HSTS + Nonce CSP)"]
+            NGX["Nginx + cloudflare.template.yml (Real-IP) + Let's Encrypt TLS (HSTS + Nonce CSP)"]
             UNI["Unicorn Web Server (2 workers · Rails 8.1.4.1 / Ruby 4.0.0)"]
             SK["Sidekiq Worker (1 worker · Mail & Background Jobs)"]
             PLG["Custom Plugin: plugins/rj-college"]
@@ -437,8 +437,9 @@ Academic order is locked (`fixed_category_positions = true`) and all real colleg
   - Compact symmetrical `500px` setup cards (`finish_installation`, `confirm_email`, `resend_email`, `register`) with crimson top accent & wrapped college footer.
   - Brand-locked light inputs (`dark_color_scheme_id = nil`, `color-scheme: light`, light `-webkit-autofill`).
   - Natural flex layout inside `#credentials` (no `position: absolute` overlaps), properly lifted floating labels, `2.9rem` right padding for the password eye-toggle icon, and `-webkit-text-security: disc` on `input[type="password"]`.
-  - Symmetrical `/login` & `/signup` cards: quiet rounded **`‹ Back`** pill at top-left (both pages) + bottom **`Already have an account? Sign in`** footer on `/signup` (matching `/login`'s **`Don't have an account? Sign Up`**).
-  - Full mobile responsiveness (`≤ 640px`, `16px` input font to stop iOS auto-zoom, wrapped footer, scrollable CSV table).
+  - Symmetrical `/login` & `/signup` cards: clean bottom **`Already have an account? Sign in`** footer on `/signup` (matching `/login`'s **`Don't have an account? Sign Up`**; redundant top Back button removed).
+  - Full cross-screen responsiveness: `100dvh` centered auth shell + sticky bottom footer, extra-small phones (`≤ 380px`), phones (`≤ 640px`, `16px` input font, single-column category cards), tablets (`641px–1024px`), global `overflow-x: clip`, and scrollable CSV table.
+  - Hardened permissions: `live_allowed_groups = "5"` (zero `anonymous_users` group `4` references anywhere), `allow_featured_topic_on_user_profiles = false`, `.svg` uploads blocked (`jpg|jpeg|png|gif|heic|heif|webp|avif|jxl`), `allow_index_in_robots_txt = true` (indexes public landing/login page only while `login_required = true` blocks all private data).
 
 ---
 
@@ -488,7 +489,7 @@ Academic order is locked (`fixed_category_positions = true`) and all real colleg
 
 ### Key Declarative Forum Settings (`config/college_setup.yml`)
 - **Identity & Contact:** `title: "Ashnora"`, `short_site_description: "IT Department"`, `contact_url: "https://www.rjcollege.edu.in/"`, `contact_email: "contact@ashnora.me"`, `site_contact_username: "4shnora"`, `enable_powered_by_discourse: false`
-- **Access & Privacy:** `login_required: true`, `must_approve_users: true`, `hide_email_address_taken: true`, `invite_allowed_groups: "1|2"`, `enable_passkeys: false`, `enable_secondary_emails: false`, `email_editable: true`, `gravatar_enabled: false`, `allow_profile_backgrounds: false`, `share_links: ""`, `tagging_enabled: false`, `allowed_user_api_auth_redirects: ""`
+- **Access & Privacy:** `login_required: true`, `must_approve_users: true`, `hide_email_address_taken: true`, `invite_allowed_groups: "1|2"`, `enable_passkeys: false`, `enable_secondary_emails: false`, `email_editable: true`, `gravatar_enabled: false`, `allow_profile_backgrounds: false`, `allow_featured_topic_on_user_profiles: false`, `allow_index_in_robots_txt: true`, `live_allowed_groups: "5"`, `authorized_extensions: "jpg|jpeg|png|gif|heic|heif|webp|avif|jxl"`, `share_links: ""`, `tagging_enabled: false`, `allowed_user_api_auth_redirects: ""`
 - **Chat & Sidebar:** `chat_allowed_groups: "1|2|10"`, `direct_message_enabled_groups: "1|2|10|11"`, `default_navigation_menu_categories: "4|7|11|12|13|14|15|3"`
 - **Disabled Unused Features:** `discourse_narrative_bot_enabled: false`, `discourse_rewind_enabled: false`, `mcp_server_enabled: false`, `enable_ai_content_labelling_in_composer: false`, `enable_form_templates: false`
 
@@ -547,8 +548,7 @@ RjForums/
 │       ├── assets/
 │       │   ├── javascripts/discourse/
 │       │   │   ├── connectors/
-│       │   │   │   ├── create-account-before-modal-body/rjc-signup-nav.gjs  # Back pill + bottom Sign in footer
-│       │   │   │   ├── login-before-modal-body/rjc-login-nav.gjs            # Back pill
+│       │   │   │   ├── create-account-before-modal-body/rjc-signup-nav.gjs  # Bottom Sign in footer on /signup
 │       │   │   │   ├── create-account-after-email/rj-college-roll-number.gjs
 │       │   │   │   ├── reviewable-item-summary/rj-college-verification-card.gjs
 │       │   │   │   └── below-footer/rjc-footer.gjs
@@ -637,14 +637,16 @@ Uses dummy fixture data only (`plugins/rj-college/spec/fixtures/dummy_students.c
 ### Already Completed & Verified Live on `https://ashnora.me`
 - [x] Deployed official Discourse production Docker on Azure VM **`ashnora-vm`** (`East Asia`, `Standard_B2als_v2`, 2 vCPU / 4 GB RAM / 4 GB swap / 61 GB SSD)
 - [x] Valid **Let's Encrypt TLS** cert (`HSTS`, nonce `CSP`, `SAMEORIGIN`, `nosniff`, `Referrer-Policy`) + **UFW** (`22/80/443`) + **fail2ban**
-- [x] Domain **`ashnora.me`** DNS configured on Cloudflare (DNS-only) + **Email Routing** (`admin@ashnora.me`, `contact@ashnora.me`)
+- [x] Domain **`ashnora.me`** behind **Cloudflare Proxied (orange cloud)** + **`Full (strict)` SSL** + `templates/cloudflare.template.yml` (origin IP hidden behind Cloudflare DDoS/WAF edge, real student IPs preserved) + **Email Routing** (`admin@ashnora.me`, `contact@ashnora.me`)
 - [x] **Brevo SMTP** authenticated & verified (`BREVO_SMTP_AUTH_OK`, `noreply@ashnora.me`)
 - [x] Admin account **`4shnora`** (`admin@ashnora.me`) created, approved, TL4, password set (`15+` chars)
 - [x] Group visibility opened to logged-in members (`Alumni`, `Teachers`, `Students`), invites locked to staff (`1|2`), college categories pinned in sidebar
 - [x] Brand-locked light palette (`dark_color_scheme_id = nil`), fixed dark-mode inputs, login overlap & mobile responsiveness (`≤ 640px`)
 - [x] Zero visible Discourse branding (`discourse-rewind` off, `discobot` deactivated, orphan guide deleted, API redirects cleared)
 - [x] Enterprise GitHub Actions **CI/CD** active with Branch Protection on `main`
-- [x] Symmetrical auth-card navigation (`‹ Back` pill + bottom `Sign in` footer) merged via **PR #6**
+- [x] Clean auth cards (**PR #6**, **PR #9**) & full responsive polish (`≤ 380px`, `≤ 640px`, `641px–1024px`, desktop, `100dvh` sticky footer)
+- [x] Hardened permissions (`live_allowed_groups = "5"`, zero `anonymous_users` refs, `.svg` blocked, `allow_featured_topic_on_user_profiles = false`) while keeping `allow_index_in_robots_txt = true` for landing-page discoverability (**PR #8**)
+- [x] Full Git history audit & IP scrub verified (`0` secrets, `0` IP matches across all 11 branches & all commits)
 
 ### Owner Actions Recommended After Launch
 - [ ] **Enable 2FA** on **`4shnora`**, then set **`enforce_second_factor = "staff"`** under **Admin → Security** *(optional: lower `email_token_valid_hours` from `48` to `2`–`6`)*
