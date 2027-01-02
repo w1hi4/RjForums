@@ -1,35 +1,40 @@
 # Ashnora — IT Department Community Forum (`RjForums`)
 
-**Ashnora** *(inspired by Ramniranjan Jhunjhunwala College's motto **"विद्या अमृतं अश्नुते" — Vidya Amritam Ashnute**: attaining timeless knowledge through learning)* is a private, production-ready-styled **Information Technology Department** community forum built on **[Discourse](https://github.com/discourse/discourse)** (`2027.1.0-latest`, Rails `8.1.4.1`, Ruby `4.0.0`, GPL-2.0-or-later) for:
+**Ashnora** *(inspired by Ramniranjan Jhunjhunwala College's motto **"विद्या अमृतं अश्नुते" — Vidya Amritam Ashnute**: attaining timeless knowledge through learning)* is a private, production-deployed **Information Technology Department** community forum built on **[Discourse](https://github.com/discourse/discourse)** (`2027.1.0-latest`, Rails `8.1.4.1`, Ruby `4.0.0`, GPL-2.0-or-later) for:
 
 > **Hindi Vidya Prachar Samiti's Ramniranjan Jhunjhunwala College of Arts, Science & Commerce (Empowered Autonomous)**  
 > NAAC Re-Accredited 'A' Grade · ESTD. 1963 · Ghatkopar (West), Mumbai – 400086
 
-All custom logic, verification, domain access control, alumni onboarding, branding, and UI streamlining live strictly inside **`plugins/rj-college/`**, **`config/`**, and **`scripts/`** — **zero Discourse core files are modified**.
+- **Live Production URL:** **`https://ashnora.me`** *(Azure Ubuntu 24.04 LTS · Let's Encrypt TLS · Brevo SMTP · Cloudflare DNS & Email Routing)*
+- **Official Addresses:** `admin@ashnora.me` (Admin) · `contact@ashnora.me` (Contact) · `noreply@ashnora.me` (Outbound Notifications)
+- **Repository:** `https://github.com/w1hi4/RjForums` *(Enterprise GitHub Actions CI/CD with CodeQL, Gitleaks, ShellCheck & automated production deploys)*
+
+All custom logic, verification, domain access control, alumni onboarding, branding, responsive auth cards, and UI streamlining live strictly inside **`plugins/rj-college/`**, **`config/`**, **`scripts/`**, and **`.github/`** — **zero Discourse core files are modified**.
 
 ---
 
 ## Table of Contents
 
 1. [Key Features Overview](#1-key-features-overview)
-2. [System Architecture Diagram](#2-system-architecture-diagram)
+2. [System Architecture Diagrams (Production & Local)](#2-system-architecture-diagrams-production--local)
 3. [Database Schema & ER Diagram](#3-database-schema--er-diagram)
 4. [Student Onboarding & Verification Sequence Diagram](#4-student-onboarding--verification-sequence-diagram)
 5. [Alumni Invite & Domain Access Control Diagram](#5-alumni-invite--domain-access-control-diagram)
-6. [Security & Defense-in-Depth Architecture](#6-security--defense-in-depth-architecture)
+6. [Security, Password Reset & Defense-in-Depth](#6-security-password-reset--defense-in-depth)
 7. [API Endpoints & Routes](#7-api-endpoints--routes)
 8. [Verification Statuses & How Matching Works](#8-verification-statuses--how-matching-works)
-9. [Forum Structure: Categories, Subcategories & Groups](#9-forum-structure-categories-subcategories--groups)
-10. [Active Plugins & UI Cleanup Summary](#10-active-plugins--ui-cleanup-summary)
-11. [Capacity, Performance & User Scaling Guide](#11-capacity-performance--user-scaling-guide)
+9. [Forum Structure: Categories, Chat Channels, Live Rooms & Groups](#9-forum-structure-categories-chat-channels-live-rooms--groups)
+10. [Active Plugins & UI Streamlining Summary](#10-active-plugins--ui-streamlining-summary)
+11. [Capacity, Performance & 1,000-User Rollout Guide](#11-capacity-performance--1000-user-rollout-guide)
 12. [Configuration Reference](#12-configuration-reference)
 13. [Admin Operations Handbook](#13-admin-operations-handbook)
 14. [Repository Structure](#14-repository-structure)
 15. [Local Setup Guide (Windows + WSL2 + Docker)](#15-local-setup-guide-windows--wsl2--docker)
-16. [Real Email SMTP Configuration](#16-real-email-smtp-configuration)
-17. [Automated Testing (`21` RSpec Examples)](#17-automated-testing-21-rspec-examples)
-18. [Production VPS Launch & Security Hardening Checklist](#18-production-vps-launch--security-hardening-checklist)
-19. [Viva Preparation, Attribution & License](#19-viva-preparation-attribution--license)
+16. [Email Architecture (Cloudflare Email Routing + Brevo SMTP)](#16-email-architecture-cloudflare-email-routing--brevo-smtp)
+17. [Enterprise CI/CD Pipeline (`GitHub Actions`)](#17-enterprise-cicd-pipeline-github-actions)
+18. [Automated Testing (`21` RSpec Examples)](#18-automated-testing-21-rspec-examples)
+19. [Production Status & Post-Launch Checklist](#19-production-status--post-launch-checklist)
+20. [Viva Preparation, Attribution & License](#20-viva-preparation-attribution--license)
 
 ---
 
@@ -37,54 +42,84 @@ All custom logic, verification, domain access control, alumni onboarding, brandi
 
 | Area | What Ashnora Does | How It Works |
 |---|---|---|
-| **Private Department Access** | Only authenticated, admin-approved members can view any topic, category, or chat. | `login_required = true`, `must_approve_users = true`, `hide_email_address_taken = true`. |
+| **Private Department Access** | Only authenticated, admin-approved members can view any topic, category, group, chat channel, or live room. | `login_required = true`, `must_approve_users = true`, `hide_email_address_taken = true`. |
 | **College Email Restriction** | Blocks unknown external domains (e.g., stranger `@gmail.com`) from signing up or requesting login links, 6-digit codes, or password resets. | `UsersControllerExtension` & `SessionControllerExtension` prepended onto Discourse controllers. |
-| **Alumni Invite Bypass** | Alumni who no longer hold `@rjcollege.edu.in` can register via a valid Admin Invite link and keep using their personal Gmail afterward. | `VerificationService.valid_invite_key?` + `allowed_for_login_link?` permit valid invites and existing `active? && approved?` accounts. |
-| **Single Editable Primary Email** | Users maintain one clean primary email (graduates can update from `@rjcollege.edu.in` to `@gmail.com` after login). | `enable_secondary_emails = false`, `email_editable = true`. |
-| **CSV Roster Verification** | Admins upload student CSVs (`roll_number,course,email` or `roll_number,course`). Matching never auto-approves accounts. | `CsvImporter` transactional import + `VerificationService.record_signup!` with PostgreSQL `FOR UPDATE` row locking. |
-| **One Account Per Student Record** | Prevents duplicate registration against the same roll number or email; deleting/rejecting a pending user automatically releases it. | Partial unique index on `rj_college_roster_entries.user_id WHERE user_id IS NOT NULL` + `before_destroy` / `user_destroyed` hook. |
-| **Anti-Enumeration & Rate Limiting** | Never leaks whether an email or roll number is in the CSV or registered; blocks repeated unmatched attempts per IP. | Generic error/success messages + Discourse `RateLimiter` (`5` attempts / `15` min default). |
-| **Admin-Only Verification Privacy** | Roll numbers, expected emails, courses, and CSV match badges are invisible to students and moderators. | `AdminConstraint` + `before_action :ensure_admin` + `ReviewableUserSerializer` `include_condition: -> { scope.is_admin? }`. |
-| **Real-Time Chat & DMs** | Department chat channels (`General`, `Staff`), threads, and direct/group messages for all approved students. | Built-in `chat` plugin with `direct_message_enabled_groups = "1|2|10|11"`. |
-| **Q&A Academic Tools** | Mark best answers in Practical Doubts, run polls, add collapsible code/output blocks, checklists, and emoji reactions. | Only 8 of 49 bundled plugins enabled (`rj-college`, `solved`, `reactions`, `details`, `poll`, `chat`, `checklist`, `presence`). |
-| **Unified Ashnora Design System** | Cohesive `#0E253D` Scholar Navy, `#C81E45` Crimson Rose, `#F8FAFC` slate canvas, crisp rounded cards across every User & Admin view, custom logos/favicon, and rewritten college `/guidelines`. | Non-destructive SCSS theme (`rj-college-theme.scss`), plugin view overrides (`prepend_view_path`), and Glimmer/Ember connectors. |
-| **Real Email Delivery (SMTP)** | Sends real activation links, 6-digit login codes, password resets, and notifications without storing secrets in Git. | Loaded from git-ignored `.env` (`DISCOURSE_USE_SMTP_ENVIRONMENT_IN_DEVELOPMENT=true`). |
+| **Staff-Only Alumni Invites** | Only Admins & Moderators can generate invite links (`invite_allowed_groups = "1|2"`), preventing TL2 students from bypassing the `@rjcollege.edu.in` domain gate. | `VerificationService.valid_invite_key?` + `allowed_for_login_link?` allow valid invites and approved active alumni. |
+| **Single Editable Primary Email** | Users maintain one clean primary email (graduates can update from `@rjcollege.edu.in` to personal email after approval). | `enable_secondary_emails = false`, `email_editable = true`. |
+| **CSV Roster Verification** | Admins upload student CSVs (`roll_number,course,email` or `roll_number,course`). Matching never auto-approves accounts. | `CsvImporter` transactional import + `VerificationService.record_signup!` with PostgreSQL `FOR UPDATE` row lock. |
+| **One Account Per Student Record** | Prevents duplicate claims on the same roll number or email; deleting/rejecting a pending user automatically releases it. | Partial unique index on `rj_college_roster_entries.user_id WHERE user_id IS NOT NULL` + `user_destroyed` hook. |
+| **Anti-Enumeration & Rate Limiting** | Never leaks whether an email or roll number exists; blocks repeated unmatched attempts per IP. | Generic error/success payloads + Redis `RateLimiter` (`5` attempts / `15` min default). |
+| **Admin-Only Verification Privacy** | Roll numbers, expected emails, courses, and match badges are invisible to students and moderators. | `AdminConstraint` + `before_action :ensure_admin` + `ReviewableUserSerializer` `include_condition: -> { scope.is_admin? }`. |
+| **Real-Time Chat & Group DMs** | `#General`, `#Staff` (staff-only), threaded replies, uploads, reactions, and private DMs / group chats (up to `20` people) from TL0+. | Built-in `chat` plugin (`chat_allowed_groups = "1|2|10"`, `direct_message_enabled_groups = "1|2|10|11"`). |
+| **Live Rooms (`Watercooler`)** | Built-in peer-to-peer WebRTC voice, video (up to `8` publishers), screen share, background blur & room chat at \$0 extra cost. | Built-in `live` plugin (`live_livekit_room_policy = "disabled"`, public Google/Twilio STUN servers). |
+| **Alumni & Teacher Discovery** | Logged-in approved students can browse `/g/Alumni` & `/g/Teachers` to find mentors and start DMs (outsiders blocked, emails hidden, mass-pings disabled). | `visibility_level = 1` & `members_visibility_level = 1` (`logged_on_users`), `mentionable = 0`, `messageable = 0`. |
+| **Academic Q&A Tools** | Best answers (**Solved**), polls, checklists, collapsible `[details]` blocks, presence indicators, and reactions. | **10** focused plugins enabled out of **51** bundled on disk; unused extras (`discourse-rewind`, `discobot`, etc.) off. |
+| **Brand-Locked Light UI & Mobile Polish** | Locked to **RJ College Official** light palette (`#0E253D` Scholar Navy, `#C81E45` Crimson Rose, `#F8FAFC` slate canvas), `dark_color_scheme_id = nil`, `color-scheme: light`, light autofill, natural-flow login links, symmetrical `‹ Back` pill & bottom `Sign in` footer on `/signup`, compact `500px` setup cards, and `@media (max-width: 640px)` responsive rules (`16px` input font). | `rj-college-theme.scss`, `rj-college.scss`, `finish_installation` overrides, and Glimmer connectors (`rjc-signup-nav.gjs`, `rjc-login-nav.gjs`). |
+| **Zero Visible Discourse Branding** | No `Discourse`, `discobot`, `Admin Guide`, `discourse-rewind`, or `discourse.org` links in UI, overrides, topics, badges, or categories. | Cleaned DB + `college_setup.yml` + CSS safeguards *(GPL-2.0 source attribution preserved in `LICENSE`, `README.md`, and `VIVA_GUIDE.md`)*. |
+| **Automated Email (`@ashnora.me`)** | Real activation links, 6-digit codes, password resets, and notifications from `noreply@ashnora.me`; incoming mail forwarded via Cloudflare Email Routing. | Brevo SMTP (`smtp-relay.brevo.com:587`, domain authenticated, IP-allowlisted) + Cloudflare Email Routing. |
 
 ---
 
-## 2. System Architecture Diagram
+## 2. System Architecture Diagrams (Production & Local)
+
+### Production Architecture (`https://ashnora.me`)
 
 ```mermaid
 flowchart LR
-    subgraph Client["User / Admin Browser"]
-        UI["Ashnora Web UI (Ember.js SPA + Ashnora Theme)"]
+    subgraph Users["Students, Faculty & Alumni (Desktop & Mobile)"]
+        BR["Browser (HTTPS / WebRTC P2P)"]
     end
 
-    subgraph Host["Windows Host + Docker Desktop (WSL2 Ubuntu 24.04)"]
-        subgraph Container["discourse_dev Container"]
-            PF["Pitchfork Web Server (Rails 8.1.4.1 / Ruby 4.0.0)"]
-            SK["Sidekiq Background Worker (Emails, Jobs, Rebake)"]
-            EMB["Rolldown / Ember Dev Server (150 JS/GJS Modules)"]
-            PLG["Custom Plugin: plugins/rj-college (Isolated Rails Engine)"]
+    subgraph CF["Cloudflare (DNS & Email Routing)"]
+        DNS["DNS A Record (ashnora.me -> 4.252.0.157, DNS-only)"]
+        ER["Email Routing (admin@ / contact@ashnora.me)"]
+    end
+
+    subgraph Azure["Azure VM: ashnora-vm (East Asia · Ubuntu 24.04 · 2 vCPU · 4 GB RAM · 4 GB Swap · 61 GB SSD)"]
+        FW["UFW Firewall (22/80/443) + fail2ban"]
+        subgraph Docker["Official Discourse Docker (app container)"]
+            NGX["Nginx + Let's Encrypt TLS (HSTS + Nonce CSP)"]
+            UNI["Unicorn Web Server (2 workers · Rails 8.1.4.1 / Ruby 4.0.0)"]
+            SK["Sidekiq Worker (1 worker · Mail & Background Jobs)"]
+            PLG["Custom Plugin: plugins/rj-college"]
+            PG[("PostgreSQL (512 MB shared buffers)")]
+            RD[("Redis (Cache, Sessions, RateLimiter, Queue)")]
+            FS[("Persistent Volume /shared (Uploads, Backups, SSL)")]
         end
-        PG[("PostgreSQL Database (Core + rj_college_* tables)")]
-        RD[("Redis (Cache, Sessions, RateLimiter, Sidekiq Queue)")]
-        FS[("Local Storage (Uploads, Backups, Branding Assets)")]
     end
 
-    SMTP["SMTP Server (smtp.gmail.com:587 STARTTLS or College SMTP)"]
+    subgraph Ext["External Services ($0 Free Tiers)"]
+        BRV["Brevo SMTP Relay (smtp-relay.brevo.com:587 · 300/day)"]
+        STUN["Public STUN (Google / Twilio · P2P Live Rooms)"]
+        GHA["GitHub Actions (CI Quality Gate + Automated CD)"]
+    end
 
-    UI <-->|"HTTP/HTTPS :3000"| PF
-    UI <-->|"Dev Assets / Live Reload"| EMB
-    PF <--> PLG
-    PF <--> PG
-    PF <--> RD
-    PF <--> FS
-    PF -->|"Enqueue Email / Async Jobs"| RD
+    BR -->|"DNS Lookup"| DNS
+    BR <-->|"HTTPS :443 (HTTP/2)"| FW
+    FW <--> NGX
+    NGX <--> UNI
+    UNI <--> PLG
+    UNI <--> PG
+    UNI <--> RD
+    UNI <--> FS
+    UNI -->|"Enqueue Mail / Jobs"| RD
     RD --> SK
-    SK <--> PG
-    SK -->|"STARTTLS Auth"| SMTP
-    SMTP -->|"Activation, 6-Digit Code, Reset, Invite"| UI
+    SK -->|"STARTTLS (IP Allowlisted)"| BRV
+    BRV -->|"noreply@ashnora.me"| BR
+    ER -->|"Forwarded Inbox"| Users
+    BR <-->|"ICE / NAT Discovery"| STUN
+    GHA -->|"SSH Deploy + Pre-Backup + Rebuild + Verify"| Azure
+```
+
+### Local Development Architecture (Windows + WSL2 + Docker)
+
+```mermaid
+flowchart LR
+    DEV["Developer Browser (http://localhost:3000)"] <--> PF["Pitchfork (3 workers) + Rolldown/Ember Dev Server"]
+    PF <--> PLG["plugins/rj-college (symlinked)"]
+    PF <--> PG[("PostgreSQL")]
+    PF <--> RD[("Redis")]
+    RD --> SK["Sidekiq"] --> SMTP["Dev SMTP from git-ignored .env"]
 ```
 
 ---
@@ -97,14 +132,15 @@ All custom data resides in **two dedicated plugin tables** linked cleanly to Dis
 erDiagram
     users ||--o| rj_college_roster_entries : "claims (0..1)"
     users ||--o| rj_college_verifications : "has verification (0..1)"
+    users ||--o{ user_emails : "primary email (1)"
+    users ||--o{ email_tokens : "hashed single-use tokens"
     users ||--o{ reviewables : "pending admin review"
-    users ||--o{ invites : "creates alumni invite"
+    users ||--o{ invites : "staff-created invite"
     rj_college_roster_entries ||--o{ rj_college_verifications : "matched via (ON DELETE SET NULL)"
 
     users {
         int id PK
         string username UK
-        string email UK
         bool admin
         bool moderator
         bool active
@@ -113,10 +149,27 @@ erDiagram
         datetime created_at
     }
 
+    user_emails {
+        int id PK
+        int user_id FK
+        string email UK
+        bool primary
+    }
+
+    email_tokens {
+        int id PK
+        int user_id FK
+        string email
+        string token_hash UK "hashed, never plaintext"
+        int scope "signup / password_reset / email_change"
+        bool confirmed
+        bool expired
+    }
+
     rj_college_roster_entries {
         bigint id PK
         string roll_number UK "NOT NULL (uppercase normalized)"
-        string course "NOT NULL (e.g. M.Sc. IT Part I)"
+        string course "NOT NULL (e.g. M.Sc. IT)"
         string email "NULLABLE (lowercase @rjcollege.edu.in)"
         int user_id FK "NULLABLE, PARTIAL UNIQUE WHERE user_id IS NOT NULL"
         datetime claimed_at "NULLABLE"
@@ -139,7 +192,7 @@ erDiagram
 
     reviewables {
         bigint id PK
-        string type "ReviewableUser / FlaggedPost / etc."
+        string type "ReviewableUser / FlaggedPost"
         int status "pending / approved / rejected"
         int target_id FK
         int created_by_id FK
@@ -164,14 +217,6 @@ erDiagram
 | `rj_college_verifications` | `status` | `B-TREE` | Fast filtering/reporting by match outcome. |
 | `rj_college_verifications` | `roster_entry_id` | `FK (ON DELETE SET NULL)` | Keeps verification history safe if an unclaimed roster row is removed. |
 
-### How Core Discourse Tables Are Used Alongside the Plugin
-- **`users` & `user_emails`:** stores the single editable primary email (`enable_secondary_emails = false`), approval flag (`approved`), and trust level (`0`–`4`).
-- **`reviewables` & `reviewable_scores`:** holds pending user signups (`ReviewableUser`) and flagged posts until staff approve/reject them.
-- **`categories` & `groups`:** stores academic hierarchy (`M.Sc. IT` → Part I/II, `B.Sc. IT` → FY/SY/TY, plus `Jobs`, `Internships`, `Projects`, `Practical Doubts`, `Alumni`, `General`) and role groups (`Students`, `Teachers`, `Alumni`).
-- **`topics` & `posts`:** includes Welcome topic (`id=5`), Ashnora Community Guidelines (`id=4`), and category descriptions.
-- **`chat_channels` & `chat_messages`:** powers `General`, `Staff`, and direct/group chats.
-- **`site_settings`, `translation_overrides`, `admin_dashboard_sections`:** holds declarative config applied idempotently by `scripts/configure_college.rb`.
-
 ---
 
 ## 4. Student Onboarding & Verification Sequence Diagram
@@ -189,7 +234,7 @@ sequenceDiagram
     S->>UI: Open /signup, enter email & optional roll number
     UI->>UC: POST /u (create account)
     UC->>VS: valid_college_email?(email) or valid_invite_key?
-    alt Non-college email without valid invite
+    alt Non-college email without valid staff invite
         UC-->>UI: Generic error (no enumeration leak)
     else Allowed email / valid invite
         UC->>VS: rate_limited?(request.remote_ip)
@@ -202,7 +247,7 @@ sequenceDiagram
             PG-->>VS: Matched / Already Claimed / Mismatch / Not Found
             VS->>PG: Claim row atomically (if valid) + INSERT verification + COMMIT
             VS->>RD: Increment failed IP counter (if unmatched/mismatch)
-            UC->>RD: Enqueue Activation Email (Sidekiq -> SMTP)
+            UC->>RD: Enqueue Activation Email (Sidekiq -> Brevo SMTP)
             UC-->>UI: Generic "Check your email" confirmation
         end
     end
@@ -211,7 +256,7 @@ sequenceDiagram
     UI-->>S: "Email verified. An IT Dept admin will review your account."
     Note over S,UI: Login stays BLOCKED while approved = false
 
-    A->>UI: Open /review?type=ReviewableUser
+    A->>UI: Open /review
     UI->>PG: Fetch ReviewableUser + Admin-Only verification summary
     Note over UI,A: Shows email, domain badge, roll no, course, match status
     A->>UI: Click Approve User (or Reject / Delete)
@@ -233,41 +278,50 @@ flowchart TD
     REQ["Incoming Request: Signup / Login Link / 6-Digit Code / Password Reset"]
     REQ --> KIND{"Which flow?"}
 
-    KIND -->|"Public Signup (POST /u)"| INV{"Has valid, unexpired Admin Invite key matching email?"}
-    INV -->|"Yes (Alumni)"| ALLOW_S["Allow Signup -> Still requires Admin Approval"]
+    KIND -->|"Public Signup (POST /u)"| INV{"Has valid, unexpired Admin/Mod Invite key matching email?"}
+    INV -->|"Yes (Alumni / Guest Faculty)"| ALLOW_S["Allow Signup -> Still requires Admin Approval"]
     INV -->|"No"| DOM_S{"Email ends with @rjcollege.edu.in?"}
     DOM_S -->|"Yes"| ALLOW_S
     DOM_S -->|"No"| BLOCK_S["Block Signup (Generic message, no CSV leak)"]
 
     KIND -->|"Login Link / 6-Digit Code / Reset"| DOM_L{"@rjcollege.edu.in?"}
-    DOM_L -->|"Yes"| ALLOW_L["Allow & Send Email via SMTP"]
+    DOM_L -->|"Yes"| ALLOW_L["Allow & Send Email via Brevo SMTP"]
     DOM_L -->|"No"| ADM{"Admin / Developer Email?"}
     ADM -->|"Yes"| ALLOW_L
     ADM -->|"No"| APP{"Existing user with active = true AND approved = true?"}
-    APP -->|"Yes (Approved Alumni on Gmail)"| ALLOW_L
-    APP -->|"No (Stranger / Unapproved Gmail)"| BLOCK_L["Silently Block — Send ZERO Emails"]
+    APP -->|"Yes (Approved Alumni on personal email)"| ALLOW_L
+    APP -->|"No (Stranger / Unapproved email)"| BLOCK_L["Silently Block — Send ZERO Emails"]
 ```
 
 ---
 
-## 6. Security & Defense-in-Depth Architecture
+## 6. Security, Password Reset & Defense-in-Depth
 
 ```mermaid
 flowchart TD
-    E["External HTTP Request"] --> L1["Layer 1: Private Access Gate (login_required + must_approve_users)"]
-    L1 --> L2["Layer 2: Domain & Invite Control (@rjcollege.edu.in / Admin / Valid Invite / Approved Alumni)"]
-    L2 --> L3["Layer 3: Anti-Enumeration (hide_email_address_taken + Generic Responses)"]
-    L3 --> L4["Layer 4: Rate Limiting (Redis RateLimiter: 5 failed / 15 min per IP + Discourse Limits)"]
-    L4 --> L5["Layer 5: Database Concurrency & Integrity (FOR UPDATE Row Lock + Partial Unique Index)"]
-    L5 --> L6["Layer 6: RBAC & Privacy (AdminConstraint + ensure_admin + Admin-Only Serializer)"]
-    L6 --> L7["Layer 7: Browser Hardening (CSP + frame-ancestors + no Gravatar + no external sharing)"]
-    L7 --> L8["Layer 8: Secrets & Code Hygiene (.env git-ignored, zero eval/system/sql-interp/html_safe)"]
+    E["External HTTPS Request"] --> L0["Layer 0: Host Firewall (UFW 22/80/443, fail2ban, SSH Key-Only)"]
+    L0 --> L1["Layer 1: TLS & Browser Headers (Let's Encrypt, HSTS, Nonce CSP, SAMEORIGIN, nosniff, CORS off)"]
+    L1 --> L2["Layer 2: Private Access Gate (login_required + must_approve_users)"]
+    L2 --> L3["Layer 3: Domain & Invite Control (@rjcollege.edu.in / Admin / Staff Invite / Approved Alumni)"]
+    L3 --> L4["Layer 4: Anti-Enumeration (hide_email_address_taken + Generic Responses)"]
+    L4 --> L5["Layer 5: Rate Limiting (5 failed CSV / 15m · 6 logins/min · 30 logins/hr per IP)"]
+    L5 --> L6["Layer 6: Database Integrity (FOR UPDATE Row Lock + Partial Unique Index + Hashed email_tokens)"]
+    L6 --> L7["Layer 7: RBAC & Privacy (AdminConstraint + ensure_admin + Admin-Only Serializer)"]
+    L7 --> L8["Layer 8: CI/CD Supply Chain Security (Gitleaks, CodeQL, ShellCheck, Branch Protection)"]
 ```
+
+### Verified Password-Reset Safety (Production `https://ashnora.me`)
+- **Only the real account owner can reset their password:** reset links are delivered exclusively to the verified email registered on that user's account — never returned in HTML/JSON and never sent to an attacker-supplied address.
+- **Hashed single-use scoped tokens:** `email_tokens` stores only `token_hash` (never plaintext tokens), scoped per action, invalidated immediately after use (`email_token_valid_hours = 48`, tunable lower in Admin → Security).
+- **No Host-header poisoning:** `Discourse.base_url` is locked to `https://ashnora.me` with `force_https = true`.
+- **No account enumeration:** `hide_email_address_taken = true` and `SessionControllerExtension#forgot_password` returns the exact same generic `success_json` regardless of whether an account exists.
+- **Password & login policy:** `min_password_length = 10`, **`min_admin_password_length = 15`**, `max_logins_per_ip_per_minute = 6`, `max_logins_per_ip_per_hour = 30`, `cors_origins = ""`, `allowed_user_api_auth_redirects = ""`.
+- **HTTP security headers verified live:** `Strict-Transport-Security: max-age=31536000`, nonce-based `Content-Security-Policy`, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Cross-Origin-Opener-Policy: same-origin-allow-popups`.
 
 ### Static Security Scan Status (`plugins/rj-college/`)
 - **Zero** `eval()`, `system()`, `exec()`, `find_by_sql()`, `permit!`, `html_safe`, or CSRF-skipping `skip_before_action` calls across `app/`, `lib/`, and `plugin.rb`.
 - Only one static `raw(t 'finish_installation.register.no_emails')` call exists on the one-time setup view (zero user input).
-- **No Discourse core files modified** — safe to upgrade upstream Discourse security patches cleanly.
+- **Zero Discourse core files modified** — upstream security rebuilds apply cleanly.
 
 ---
 
@@ -287,10 +341,10 @@ All custom endpoints are mounted at **`/admin/plugins/rj-college`** and protecte
 
 | Method | Path | Extension | Added Protection |
 |---|---|---|---|
-| `POST` | `/u` | `UsersControllerExtension` | Enforces `@rjcollege.edu.in` (unless valid invite key), optional roll number, rate limiter, transactional CSV match without auto-approval. |
-| `POST` | `/session/forgot_password` | `UsersControllerExtension` | Suppresses reset emails for unknown/unapproved non-college accounts while allowing `@rjcollege.edu.in`, admins, and approved alumni. |
-| `POST` | `/u/email-login` | `SessionControllerExtension` | Same domain/admin/approved-alumni check for one-time email login links. |
-| `POST` | `/session/login-code` | `SessionControllerExtension` | Same domain/admin/approved-alumni check for 6-digit email login codes. |
+| `POST` | `/u` | `UsersControllerExtension` | Enforces `@rjcollege.edu.in` (unless valid staff invite key), optional roll number, rate limiter, transactional CSV match without auto-approval. |
+| `POST` | `/u/email-login` | `UsersControllerExtension` | Blocks unknown/unapproved non-college emails silently (returns identical generic success). |
+| `POST` | `/session/login-code` | `SessionControllerExtension` | Enforces domain/admin/invite/approved-alumni policy for 6-digit login codes. |
+| `POST` | `/session/forgot_password` | `SessionControllerExtension` | Silently suppresses password-reset emails for unknown/unapproved non-college accounts. |
 
 ---
 
@@ -306,61 +360,117 @@ All custom endpoints are mounted at **`/admin/plugins/rj-college`** and protecte
 | `not_found` | No matching CSV row found | No | Yes | Verify manually before approving |
 | `not_provided` | Fallback (e.g., admin-invited alumni without CSV entry) | No | No | Approve if invited |
 
-> **Important:** Even `matched` accounts are **never** auto-approved. An IT Department administrator always makes the final decision in `/review?type=ReviewableUser`.
+> **Important:** Even `matched` accounts are **never** auto-approved. An IT Department administrator always makes the final decision in `/review`.
 
 ---
 
-## 9. Forum Structure: Categories, Subcategories & Groups
+## 9. Forum Structure: Categories, Chat Channels, Live Rooms & Groups
 
-Academic order is locked (`fixed_category_positions = true`) across `/` and `/categories`:
+Academic order is locked (`fixed_category_positions = true`) and all real college categories are pinned in the default sidebar (`default_navigation_menu_categories = "4|7|11|12|13|14|15|3"`):
 
-| Order | Category | Subcategories | Purpose |
+| Order | Category (`id`) | Subcategories | Purpose |
 |---|---|---|---|
-| 1 | **M.Sc. IT** | `M.Sc. IT Part I`, `M.Sc. IT Part II` | Postgraduate notices, syllabus, research & projects |
-| 2 | **B.Sc. IT** | `FY B.Sc. IT`, `SY B.Sc. IT`, `TY B.Sc. IT` | Year-wise undergraduate notices, practicals & notes |
-| 3 | **Practical Doubts** | — | Lab code debugging & Q&A (use **Solved** badge!) |
-| 4 | **Projects** | — | Build logs, documentation, Git repos & viva prep |
-| 5 | **Internships** | — | Stipend leads, experiences & resume reviews |
-| 6 | **Jobs** | — | Fresher openings, campus drives & alumni referrals |
-| 7 | **Alumni** | — | Graduate mentorship, networking & career talks |
-| 8 | **General** | — | Department-wide announcements & discussions |
+| 1 | **M.Sc. IT** (`4`) | `M.Sc. IT Part I` (`5`), `M.Sc. IT Part II` (`6`) | Postgraduate notices, syllabus, research & projects |
+| 2 | **B.Sc. IT** (`7`) | `FY B.Sc. IT` (`8`), `SY B.Sc. IT` (`9`), `TY B.Sc. IT` (`10`) | Year-wise undergraduate notices, practicals & notes |
+| 3 | **Practical Doubts** (`11`) | — | Lab code debugging & Q&A (mark answers **Solved**) |
+| 4 | **Projects** (`12`) | — | Build logs, documentation, Git repos & viva prep |
+| 5 | **Internships** (`13`) | — | Stipend leads, experiences & resume reviews |
+| 6 | **Jobs** (`14`) | — | Fresher openings, campus drives & alumni referrals |
+| 7 | **Alumni** (`15`) | — | Graduate mentorship, networking & career talks |
+| 8 | **General** (`3`) | — | Department-wide announcements & discussions |
 
-- **Groups:** `Students`, `Teachers`, `Alumni` (internal system groups such as `trust_level_0..4`, `everyone`, `anonymous_users`, and `logged_in_users` remain intact in PostgreSQL for permissions and are hidden visually on `/admin/groups` and `/g`).
-- **Pre-seeded `Site Feedback` (`id=1`):** hidden non-destructively everywhere (cards, sidebar, dropdowns, composer) via CSS.
+- **Pre-seeded `Site Feedback` (`id=1`):** hidden non-destructively everywhere via CSS.
+- **Role Groups (`Students`, `Teachers`, `Alumni`):** set to `visibility_level = 1` & `members_visibility_level = 1` (`logged_on_users`) so approved students can browse `/g/Alumni` & `/g/Teachers` to find mentors and start chats, while outsiders stay blocked by `login_required = true` and mass-pings stay disabled (`mentionable = 0`, `messageable = 0`).
+- **Chat Channels:**
+  - **`#General`** (`open`, category `3`) — real-time chat for all approved members.
+  - **`#Staff`** (`open`, category `2`, `read_restricted`) — private to Admins & Moderators.
+  - **DMs & Group Chats:** enabled for all approved members (`direct_message_enabled_groups = "1|2|10|11"`, up to `20` participants per group chat). New channels can be added anytime at `/chat/browse/open` → **+ New channel**.
+- **Live Rooms (`Watercooler`):** built-in Discourse `live` plugin providing free peer-to-peer WebRTC voice, video (up to `8` publishers), screen share, background blur, and room chat. Uses direct P2P mesh (`live_livekit_room_policy = "disabled"`), so zero media-server load hits the Azure VM (participants in the same room see a standard P2P IP-address privacy notice before joining).
+
+### Live Rooms & Chat Permission Matrix
+
+| Feature | New Student (`TL0`/`TL1`) | Trusted Student (`TL2`) | Admin / Moderator (`Staff`) |
+|---|---|---|---|
+| **Join Live Rooms (e.g., `Watercooler`)** | **Yes** | **Yes** | **Yes** |
+| **Voice, video call** *(up to `8` cameras)* **& screen share** | **Yes** | **Yes** | **Yes** |
+| **Local recording inside Live Room** | **Yes** | **Yes** | **Yes** |
+| **Create new Live Rooms** *(max `5` per user)* | **No** | **Yes** | **Yes** |
+| **Direct 1-on-1 Live Calls** *(ringing a user directly)* | **No** | **No** | **Yes** |
+| **Use `#General` chat channel** | **Yes** | **Yes** | **Yes** |
+| **Start private text DMs / group chats** *(up to `20` users)* | **Yes** | **Yes** | **Yes** |
+| **Create public Chat Channels** *(e.g., `#M.Sc. IT`)* | **No** | **No** | **Yes** |
+| **See `#Staff` channel** | **No** | **No** | **Yes** |
+
+*(Limits: up to `50` participants per Live Room and `8` simultaneous video cameras; P2P mesh works smoothest with ~2–6 people on video at once.)*
+
+### Trust Levels (`TL0`–`TL4`) & How Students Get Promoted
+
+| Trust Level | How Achieved | Exact Live Requirements on `https://ashnora.me` | Key Unlocks |
+|---|---|---|---|
+| **`TL0` — New User** | Automatic on Admin approval | Approved by Admin in `/review` | Read/post/reply, `#General`, text DMs/group chats, browse `/g/Alumni` & `/g/Teachers`, join `Watercooler` (voice/video/screen share) |
+| **`TL1` — Basic User** | Automatic | Enter **`5`** topics · Read **`30`** posts · Spend **`10`** min reading | Forum-style long **Personal Messages** (`personal_message_enabled_groups = "1|2|11"`) |
+| **`TL2` — Member** | Automatic | Visit **`15`** days · Enter **`20`** topics · Read **`100`** posts · Spend **`60`** min reading · Give **`1`** like · Receive **`1`** like · Reply to **`3`** topics | **Create up to `5` Live Rooms** of their own (`live_create_room_allowed_groups = "1|2|12"`) |
+| **`TL3` — Regular** | Automatic *(rolling 100 days)* | Visit **`50`** days · Reply to **`10`** topics · View **`25%`** of topics *(cap `250`)* · Read **`25%`** of posts *(cap `2,000`)* · Give **`30`** likes · Receive **`20`** likes · Max **`5`** flagged posts · All-time `200` topics / `500` posts | High-trust community privileges (reverts to `TL2` if inactive) |
+| **`TL4` — Leader** | **Manual Admin only** | Assigned by Admin | Global edit/pin/close/archive tools |
+
+> **Manual Admin Shortcut (Skip Waiting 15 Days):** To immediately promote a class representative (CR), project lead, or teacher to **`TL2` / `TL3` / `TL4`**, open **`https://ashnora.me/admin/users`** → click their name → **Trust Level → Change** *(optionally **Lock** it so it never drops).*
 
 ---
 
-## 10. Active Plugins & UI Cleanup Summary
+## 10. Active Plugins & UI Streamlining Summary
 
-### Enabled Plugins (`8` of `49` bundled on disk)
-`rj-college` *(custom)*, `discourse-solved`, `discourse-reactions`, `discourse-details`, `poll`, `chat`, `checklist`, `discourse-presence`.
+### Enabled Plugins on Production (`10` of `51` bundled)
+`rj-college` *(custom)*, `chat`, `live`, `discourse-solved`, `discourse-reactions`, `discourse-details`, `poll`, `checklist`, `discourse-presence`, `docker_manager`.
 
-### Disabled Unneeded Plugins
-`boards`, `discourse-narrative-bot`, `discourse-workflows`, `discourse-templates`, `discourse-lazy-videos`, `discourse-local-dates`, `discourse-topic-voting`, `footnote`, `spoiler-alert`, plus all ad/AI/SSO/monetization plugins remain off (`false`).
+### Disabled / Removed Unneeded Extras
+- **`discourse-rewind`** (`false`), `discourse-narrative-bot` (`false`), `boards`, `discourse-workflows`, `discourse-templates`, `discourse-lazy-videos`, `discourse-local-dates`, `discourse-topic-voting`, `footnote`, `spoiler-alert`, plus all ad/AI/SSO/monetization plugins disabled.
+- **`discobot` (`id=-2`):** deactivated (`active = false`, `admin = false`, `name = "Ashnora Assistant"`, removed from all `7` groups).
+- **Tutorial badges (`Certified`, `Licensed`):** disabled.
+- **Orphaned `"Admin Guide: Getting Started"` topic & post (`id=7`):** permanently deleted.
+- **`allowed_user_api_auth_redirects`:** cleared (`""`).
+- **Verified production zero counts:** `0` posts, `0` topics, `0` categories, `0` enabled badges, and `0` translation overrides mentioning `"Discourse"`.
 
 ### Streamlined Admin & User Surfaces
-- **Admin sidebar:** `~48` → **`19` essential items** (`Home`, `Users`, `Groups`, `All site settings`, `Review`, `Reports`, `About`, `Categories`, `Login`, `Watched words`, `Flags`, `Email settings`, `Email logs`, `Security`, `Spam`, `Logs`, `Installed plugins`, **`RJ College`**, `Backups`, `Problem checks`). Entire `Appearance` section, `MCP`, `Embedding`, `Experimental`, `API keys`, `Webhooks`, `Developer`, and unused plugin links are hidden.
+- **Admin sidebar:** `~48` → **`19` essential items** (entire `Appearance` section, `MCP`, `Embedding`, `Experimental`, `API keys`, `Webhooks`, `Developer`, and unused plugin links hidden).
 - **Trimmed Admin settings pages:** `/admin/users/settings` (`51` → **`15`**), `/admin/groups` (`14` → **`6` cards**), `/admin/site_settings` (`63` → **`22` categories** + 500+ dead plugin rows hidden), `/review` (`View All` queue only), **Email** (`61` → `~11`), **Security** (`34` → `10`), **Spam** (`30` → `10`), **Login** (`28` → `~12`), **Flags** (`16` → `~9`).
-- **Admin Dashboard (`/admin`):** hides `Search`, Discourse Version / `View on GitHub`, `What's new in Discourse`, and `Configure` button; keeps **Highlights**, **Reports**, **Traffic**, **Engagement**, and **Storage**.
-- **User UI:** unified Ashnora cards across `/`, `/login`, `/signup`, `/u/activate-account`, `/guidelines`, `/about`, `/g`, `/badges`, `/u`, `/search`, `/chat` (incl. drawer & Start DM modal), and all 6 profile tabs; hides `Calendar`, `Theme`, `Color Palette`, `Interface language`, `Content languages`, `Auto-translate`, `Default calendar`, `Filter` (`More...`), passkeys, secondary emails, and all external `discourse.org` / `github.com/discourse` links.
+- **Auth & Setup UI:**
+  - Compact symmetrical `500px` setup cards (`finish_installation`, `confirm_email`, `resend_email`, `register`) with crimson top accent & wrapped college footer.
+  - Brand-locked light inputs (`dark_color_scheme_id = nil`, `color-scheme: light`, light `-webkit-autofill`).
+  - Natural flex layout inside `#credentials` (no `position: absolute` overlaps), properly lifted floating labels, `2.9rem` right padding for the password eye-toggle icon, and `-webkit-text-security: disc` on `input[type="password"]`.
+  - Symmetrical `/login` & `/signup` cards: quiet rounded **`‹ Back`** pill at top-left (both pages) + bottom **`Already have an account? Sign in`** footer on `/signup` (matching `/login`'s **`Don't have an account? Sign Up`**).
+  - Full mobile responsiveness (`≤ 640px`, `16px` input font to stop iOS auto-zoom, wrapped footer, scrollable CSV table).
 
 ---
 
-## 11. Capacity, Performance & User Scaling Guide
+## 11. Capacity, Performance & 1,000-User Rollout Guide
 
-Because **Ashnora** runs on Discourse's battle-tested **Rails + PostgreSQL + Redis + Sidekiq** stack, it scales smoothly from a small college cohort to thousands of students and alumni:
+### Verified Live VM (`ashnora-vm` · Azure `Standard_B2als_v2`, East Asia)
+- **Specs:** `2` vCPU · `3.8 GiB` RAM + `4.0 GiB` swap · `61 GiB` SSD (`~14 GiB` used, `~48 GiB` free) · `UNICORN_WORKERS=2` · `UNICORN_SIDEKIQS=1` · `db_shared_buffers=512MB`.
 
-| Deployment Tier | Hardware Specs | Registered Users | Concurrent Active Users | Typical Use Case |
-|---|---|---|---|---|
-| **Current Local Dev** *(Docker `bin/dev`)* | Windows + WSL2 laptop (`3` Pitchfork workers, `1` Sidekiq) | Up to **~200** (for testing) | **~5–15** simultaneous | Final project development, viva demo & testing |
-| **Small Production VPS** | 2 vCPU · 4 GB RAM · 40 GB SSD (Linux + official `discourse_docker`) | **500–2,000** | **~50–100** simultaneous | Full RJ College IT Dept (FY/SY/TY B.Sc. IT + M.Sc. IT + faculty + alumni) |
-| **Medium Production VPS** | 4 vCPU · 8 GB RAM · 80 GB SSD | **2,000–10,000** | **~200–400** simultaneous | Multi-department / whole-college rollout |
-| **Large / Multi-Node** | Separate Postgres + Redis + Web nodes + S3/Object Storage | **50,000+** | **1,000+** simultaneous | University-wide network |
+| Metric | Realistic Capacity | Notes |
+|---|---|---|
+| **Total registered users** | **1,000–3,000+** | Comfortable headroom on disk, DB & RAM |
+| **Daily active users** | **~50–200 / day** | Fast & responsive |
+| **Simultaneous active users** | **~20–50 at once** | Brief queueing only on sudden 150–300+ same-second spikes (`4 GB` swap prevents OOM crashes) |
+| **Live Rooms (`Watercooler`)** | **~2–6 per call** smoothly | P2P mesh — for 50-student lectures, paste a Google Meet / Teams link instead |
+| **Outbound email (Brevo Free)** | **300 emails / day** | **Main onboarding bottleneck** — roll out in batches below |
 
-**Estimated Storage Footprint (for a typical IT Department of ~500 students + alumni):**
-- **PostgreSQL DB:** ~50–250 MB / year (text, Q&A, chat messages, audit logs)
-- **Uploads (screenshots, PDFs, code images):** ~1–5 GB / year (configure upload size limits in `Files`)
-- **Automated Backups:** keep 5–10 rolling backups (compresses nicely; store off-server in production)
+### Recommended Batch Rollout for 1,000 Students + Alumni
+1. Upload the full department CSV first at **`/admin/plugins/rj-college/roster`**.
+2. Invite/onboard **~100–120 students per day** (each signup uses ~2 emails: verification + approval notice), leaving headroom for password resets & notifications:
+   - Day 1: M.Sc. IT Part I & II
+   - Day 2: TY B.Sc. IT
+   - Day 3: SY B.Sc. IT
+   - Day 4: FY B.Sc. IT
+   - Day 5+: Alumni (via staff invite links)
+3. Keep `default_email_digest_frequency = 10080` (weekly — Discourse spreads digests across 7 days, ~140/day for 1,000 users, staying inside Brevo's 300/day free limit).
+
+### Scaling Beyond 1,000 Users
+| Tier | Hardware | Registered Users | Concurrent Active |
+|---|---|---|---|
+| **Current VM (`ashnora-vm`)** | 2 vCPU · 4 GB RAM · 61 GB SSD | **1,000–3,000+** | **~20–50** |
+| **Upgraded Single VPS** | 4 vCPU · 8 GB RAM · 80 GB SSD | **2,000–10,000** | **~200–400** |
+| **Multi-Node** | Managed Postgres + Redis + Web nodes + S3 | **50,000+** | **1,000+** |
 
 ---
 
@@ -377,9 +487,10 @@ Because **Ashnora** runs on Discourse's battle-tested **Rails + PostgreSQL + Red
 | `rj_college_attempt_window_minutes` | `15` (`1–1440`) | No | Sliding window duration for the IP rate limiter. |
 
 ### Key Declarative Forum Settings (`config/college_setup.yml`)
-- **Identity:** `title: "Ashnora"`, `short_site_description: "IT Department"`, `contact_url: "https://www.rjcollege.edu.in/"`, `enable_powered_by_discourse: false`
-- **Access & Privacy:** `login_required: true`, `must_approve_users: true`, `hide_email_address_taken: true`, `enable_passkeys: false`, `enable_secondary_emails: false`, `email_editable: true`, `gravatar_enabled: false`, `allow_profile_backgrounds: false`, `share_links: ""`, `tagging_enabled: false`, `direct_message_enabled_groups: "1|2|10|11"`
-- **Disabled Unused Backend Features:** `mcp_server_enabled: false`, `enable_ai_content_labelling_in_composer: false`, `enable_form_templates: false`
+- **Identity & Contact:** `title: "Ashnora"`, `short_site_description: "IT Department"`, `contact_url: "https://www.rjcollege.edu.in/"`, `contact_email: "contact@ashnora.me"`, `site_contact_username: "4shnora"`, `enable_powered_by_discourse: false`
+- **Access & Privacy:** `login_required: true`, `must_approve_users: true`, `hide_email_address_taken: true`, `invite_allowed_groups: "1|2"`, `enable_passkeys: false`, `enable_secondary_emails: false`, `email_editable: true`, `gravatar_enabled: false`, `allow_profile_backgrounds: false`, `share_links: ""`, `tagging_enabled: false`, `allowed_user_api_auth_redirects: ""`
+- **Chat & Sidebar:** `chat_allowed_groups: "1|2|10"`, `direct_message_enabled_groups: "1|2|10|11"`, `default_navigation_menu_categories: "4|7|11|12|13|14|15|3"`
+- **Disabled Unused Features:** `discourse_narrative_bot_enabled: false`, `discourse_rewind_enabled: false`, `mcp_server_enabled: false`, `enable_ai_content_labelling_in_composer: false`, `enable_form_templates: false`
 
 ---
 
@@ -387,14 +498,14 @@ Because **Ashnora** runs on Discourse's battle-tested **Rails + PostgreSQL + Red
 
 | Task | Where / How |
 |---|---|
-| **Upload student CSV** | Go to `/admin/plugins/rj-college/roster` → choose `.csv` (`roll_number,course,email` or `roll_number,course`) → **Upload CSV**. |
-| **Approve or reject pending students** | Go to `/review` → inspect the blue **Admin-Only Verification Card** → **Approve User** or **Reject/Delete** (deleting frees their CSV row). |
-| **Invite Alumni (no college email)** | Click **`Invite`** in sidebar (`/new-invite`) → generate invite link/email → send to alumnus. They can sign up using `@gmail.com` and still require admin approval. |
-| **Graduate switches to `@gmail.com`** | After login, user opens **Preferences → Account → Email** and updates their single primary email. Because they are `active? && approved?`, login links, 6-digit codes, and password resets continue working on Gmail. |
-| **Add / remove another Admin** | Open `/admin/users` → click the user → **Grant Admin** / **Revoke Admin**. *(Also add/remove from `DISCOURSE_DEVELOPER_EMAILS` in `.env` for fallback recovery.)* |
-| **Check sent / bounced / skipped emails** | Go to **Admin → Email → Email logs** (`/admin/email/logs`). |
-| **Create / download backup** | Go to **Admin → Advanced → Backups** (`/admin/backups`). |
-| **Re-apply declarative config safely** | Re-run `scripts/configure_college.rb` (idempotent — safe to run repeatedly without duplicating categories/groups). |
+| **Upload student CSV** | **`https://ashnora.me/admin/plugins/rj-college/roster`** → upload `.csv` (`roll_number,course,email` or `roll_number,course`). |
+| **Approve or reject pending students** | **`https://ashnora.me/review`** → check the **Admin-Only Verification Card** → **Approve User** or **Reject/Delete** (frees the CSV row). |
+| **Invite Alumni / Guest Faculty** | Sidebar **`Invite`** → create invite link (Admins & Moderators only) → send to alumnus. Still requires admin approval after signup. |
+| **Assign groups (`Students`, `Teachers`, `Alumni`)** | **`https://ashnora.me/admin/groups`** or user profile → add user so they appear in `/g/Alumni`, `/g/Teachers`, or `/g/Students`. |
+| **Create new Chat Channels** | **`https://ashnora.me/chat/browse/open`** → **`+ New channel`** → pick matching category (`M.Sc. IT`, `B.Sc. IT`, `Projects`, `Jobs`, etc.). |
+| **Check sent / bounced / skipped emails** | **Admin → Email → Email logs** (`/admin/email/logs`). |
+| **Backups (automatic weekly, keeps `5`)** | **Admin → Backups** (`/admin/backups`) — download `.tar.gz` off-VM regularly! |
+| **Re-apply declarative config** | Re-run `scripts/configure_college.rb` as `-u discourse:discourse` (idempotent; also runs automatically on every CD deploy). |
 
 ---
 
@@ -402,16 +513,22 @@ Because **Ashnora** runs on Discourse's battle-tested **Rails + PostgreSQL + Red
 
 ```text
 RjForums/
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml                             # 7-job enterprise CI (Ruby, Erubi, ShellCheck, Gitleaks, SAST, CodeQL, Docs)
+│   │   └── deploy.yml                         # Pre-deploy gate, backup, rebuild (< /dev/null), configure_college.rb, HTTPS/TLS check
+│   └── dependabot.yml                         # Automated GitHub Actions / dependency update PRs
+├── .gitleaks.toml                             # Secret scanning allowlist (excludes dummy spec fixtures only)
 ├── config/
-│   └── college_setup.yml                      # Brand, settings, categories/subcategories, groups, translations
+│   └── college_setup.yml                      # Brand, settings, categories, groups, translations
 ├── scripts/
-│   ├── setup.sh                               # Full reproducible WSL2 + Docker setup
-│   ├── configure_college.rb                   # Idempotent setup, Welcome topic, /guidelines, dashboard defaults
-│   ├── start.sh                               # Launches discourse_dev + bin/dev (loads git-ignored .env)
-│   └── test.sh                                # Runs the 21 RSpec specs against dummy CSV data
+│   ├── setup.sh                               # Reproducible WSL2 + Docker setup
+│   ├── configure_college.rb                   # Idempotent setup (brand, light lock, groups, guidelines, bot cleanup)
+│   ├── start.sh                               # Local dev launcher (loads git-ignored .env)
+│   └── test.sh                                # Runs 21 RSpec specs against dummy CSV data
 ├── plugins/
 │   └── rj-college/
-│       ├── plugin.rb                          # Plugin entry point, hooks, serializer extensions
+│       ├── plugin.rb                          # Entry point, hooks, serializer extensions
 │       ├── config/
 │       │   ├── settings.yml                   # 5 plugin settings
 │       │   ├── routes.rb                      # AdminConstraint-protected engine routes
@@ -420,23 +537,31 @@ RjForums/
 │       │   └── 20261229000001_create_rj_college_tables.rb
 │       ├── lib/rj_college/
 │       │   ├── engine.rb                      # Isolated Rails Engine
-│       │   ├── users_controller_extension.rb  # Signup domain/invite/CSV + password-reset gate
-│       │   └── session_controller_extension.rb# Email login link & 6-digit code gate
+│       │   ├── users_controller_extension.rb  # Signup domain/invite/CSV + email_login gate
+│       │   └── session_controller_extension.rb# Login code & password-reset gate
 │       ├── app/
 │       │   ├── models/rj_college/             # RosterEntry, Verification
 │       │   ├── services/rj_college/           # CsvImporter, VerificationService
 │       │   ├── controllers/rj_college/        # AdminController (ensure_admin)
-│       │   └── views/                         # Bespoke Ashnora finish_installation views
+│       │   └── views/                         # Symmetrical Ashnora finish_installation views & layout
 │       ├── assets/
-│       │   ├── javascripts/discourse/         # Signup transformer, Admin nav, Review card, Hero, Footer
-│       │   └── stylesheets/                   # rj-college.scss + global rj-college-theme.scss
-│       ├── admin/assets/javascripts/          # /admin/plugins/rj-college/roster route & template
+│       │   ├── javascripts/discourse/
+│       │   │   ├── connectors/
+│       │   │   │   ├── create-account-before-modal-body/rjc-signup-nav.gjs  # Back pill + bottom Sign in footer
+│       │   │   │   ├── login-before-modal-body/rjc-login-nav.gjs            # Back pill
+│       │   │   │   ├── create-account-after-email/rj-college-roll-number.gjs
+│       │   │   │   ├── reviewable-item-summary/rj-college-verification-card.gjs
+│       │   │   │   └── below-footer/rjc-footer.gjs
+│       │   │   └── initializers/              # Signup transformer & Admin plugin nav
+│       │   └── stylesheets/                   # rj-college.scss + global rj-college-theme.scss (light-locked + mobile)
+│       ├── admin/assets/javascripts/          # /admin/plugins/rj-college/roster UI
 │       ├── public/images/                     # ashnora-mark.png, rjc-logo-header.png, rjc-emblem.png, favicon
 │       └── spec/                              # Dummy CSV fixture + model & request specs (21 examples)
-├── .env.example                               # Safe SMTP/admin env var template (no real secrets)
-├── .gitignore                                 # Excludes .env, keys, real student CSVs
+├── .env.example                               # Safe SMTP/admin env template (no real secrets)
+├── .gitignore                                 # Excludes .env, *.pem keys, real student CSVs
+├── DEPLOYMENT.md                              # Standalone production VPS setup guide
+├── SECURITY.md                                # Security policy & responsible disclosure
 ├── LICENSE                                    # GPL-2.0-or-later license notice
-├── DEPLOYMENT.md                              # Step-by-step production VPS deployment guide
 ├── README.md                                  # This documentation
 └── VIVA_GUIDE.md                              # Plain-English file-by-file viva guide
 ```
@@ -446,84 +571,94 @@ RjForums/
 ## 15. Local Setup Guide (Windows + WSL2 + Docker)
 
 1. Install **Docker Desktop** with **WSL2** and **Ubuntu 24.04** integration enabled.
-2. Open Ubuntu 24.04 and run:
+2. In Ubuntu 24.04:
    ```bash
-   cd /mnt/f/w4hid_discourse   # or wherever you cloned RjForums
+   cd /mnt/f/w4hid_discourse
    chmod +x scripts/*.sh
    ./scripts/setup.sh
    ```
-   *(Discourse core is cloned into `~/discourse` on Ubuntu's fast ext4 filesystem — never inside `/mnt/c`.)*
-3. Copy `.env.example` to `.env` and fill in `DISCOURSE_DEVELOPER_EMAILS` + SMTP settings (never commit `.env`).
-4. Start the forum:
+3. Copy `.env.example` to `.env` and fill in `DISCOURSE_DEVELOPER_EMAILS` + SMTP credentials (`.env` is git-ignored).
+4. Start the local dev stack:
    ```bash
    ./scripts/start.sh
    ```
-5. Open:
-   - Forum Home / Login: **`http://localhost:3000`**
-   - Admin Dashboard: **`http://localhost:3000/admin`**
-   - Admin CSV Roster: **`http://localhost:3000/admin/plugins/rj-college/roster`**
-   - Pending Approvals: **`http://localhost:3000/review`**
-
-> **Tip (Docker Desktop + WSL2 boot race):** If `discourse_dev` reports missing `bin/dev` immediately after a Windows reboot, run `docker restart discourse_dev` once and then `./scripts/start.sh`.
+5. Open `http://localhost:3000` (Admin: `/admin`, CSV Roster: `/admin/plugins/rj-college/roster`, Approvals: `/review`).
 
 ---
 
-## 16. Real Email SMTP Configuration
+## 16. Email Architecture (Cloudflare Email Routing + Brevo SMTP)
 
-1. Copy `.env.example` to `.env` (`.env` is git-ignored):
-   ```bash
-   cp .env.example .env
-   ```
-2. Set the required variables in `.env` (example for Gmail SMTP with an App Password):
-   ```env
-   DISCOURSE_DEVELOPER_EMAILS=admin@rjcollege.edu.in
-   DISCOURSE_USE_SMTP_ENVIRONMENT_IN_DEVELOPMENT=true
-   DISCOURSE_SMTP_ADDRESS=smtp.gmail.com
-   DISCOURSE_SMTP_PORT=587
-   DISCOURSE_SMTP_USER_NAME=your-sender@gmail.com
-   DISCOURSE_SMTP_PASSWORD=your-16-char-app-password
-   DISCOURSE_SMTP_ENABLE_START_TLS=true
-   DISCOURSE_SMTP_AUTHENTICATION=plain
-   ```
-3. Restart `./scripts/start.sh` — it automatically passes `.env` into `discourse_dev` via `--env-file`.
-4. Verify delivery in **Admin → Email → Email logs**.
+| Direction | Provider | Addresses | Cost |
+|---|---|---|---|
+| **Receiving** | **Cloudflare Email Routing** | `admin@ashnora.me`, `contact@ashnora.me` → forwarded to admin inbox | **\$0 forever** |
+| **Sending** | **Brevo SMTP** (`smtp-relay.brevo.com:587`, STARTTLS) | `noreply@ashnora.me` *(DKIM/SPF authenticated, VM IP allowlisted)* | **\$0 forever** (`300/day`) |
+
+- **Production:** SMTP credentials live only inside `/var/discourse/containers/app.yml` (`chmod 600` on `ashnora-vm`) — never in Git.
+- **Brevo IP Security:** Add the server public IP under **Brevo → Security → Authorized IPs** (otherwise SMTP returns `525 5.7.1 Unauthorized IP address`).
+- **Local Dev:** Copy `.env.example` → `.env`, set `DISCOURSE_USE_SMTP_ENVIRONMENT_IN_DEVELOPMENT=true` + SMTP vars, and restart `./scripts/start.sh`.
 
 ---
 
-## 17. Automated Testing (`21` RSpec Examples)
+## 17. Enterprise CI/CD Pipeline (`GitHub Actions`)
+
+- **CI (`.github/workflows/ci.yml`) — runs on every PR and push to `main`:**
+  1. **Syntax, Lint & Config Validation:** `ruby -c`, Rails `ActionView::Template::Handlers::ERB::Erubi` on all `.erb` templates, `bash -n` + `ShellCheck`, and YAML validation.
+  2. **Secret Scan:** Gitleaks (`--no-git` + `.gitleaks.toml`) preventing leaked keys/CSVs/passwords.
+  3. **SAST & Plugin Security Audit:** checks for dangerous Ruby/Rails sinks.
+  4. **CodeQL Security Analysis (`ruby` & `javascript-typescript`):** generates SARIF reports as workflow artifacts.
+  5. **Documentation & Mermaid Integrity:** checks Markdown links & diagrams.
+  6. **`CI Quality Gate`:** required branch-protection check before merging into `main`.
+- **CD (`.github/workflows/deploy.yml`) — runs automatically on push/merge to `main` touching `plugins/rj-college/**`, `config/college_setup.yml`, or `scripts/configure_college.rb`:**
+  1. Pre-deploy validation (`ruby -c`, `Erubi`, YAML) + verifies repository secrets (`VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`).
+  2. Creates a **pre-deploy backup** snapshot on `ashnora-vm`.
+  3. Runs `sudo ./launcher rebuild app < /dev/null`.
+  4. Clones `main` inside `app` and executes `scripts/configure_college.rb` as `-u discourse:discourse`.
+  5. Polls HTTPS health (`HTTP 200/302`) and verifies TLS certificate has **> 7 days** remaining.
+  6. Uses `concurrency: production-deploy` (`cancel-in-progress: false`) so concurrent merges queue cleanly without colliding.
+
+---
+
+## 18. Automated Testing (`21` RSpec Examples)
 
 ```bash
 ./scripts/test.sh
 ```
 
-Tests run against dummy fixture data only (`plugins/rj-college/spec/fixtures/dummy_students.csv`) and pass **`21 examples, 0 failures`**:
-- **CSV Import & RBAC:** `roll_number,course,email` and `roll_number,course` import; anonymous & regular users blocked from CSV endpoints and roll numbers.
+Uses dummy fixture data only (`plugins/rj-college/spec/fixtures/dummy_students.csv`) and passes **`21 examples, 0 failures`**:
+- **CSV Import & RBAC:** `roll_number,course,email` and `roll_number,course` imports; anonymous & student users blocked from admin endpoints and roll numbers.
 - **Signup Validation & Privacy:** `@rjcollege.edu.in` enforcement, email-only vs. roll-number-required toggle, zero enumeration on `/u` and `/u/check_email`.
 - **Matching, Concurrency & Lifecycle:** no auto-approval on CSV match, one account per roll number, release on user deletion, IP rate limiting (`HTTP 429`), admin-only `ReviewableUserSerializer` fields, and full **signup → email activation → blocked → admin review → approval → first login** flow.
-- **Domain, Alumni Invite & Reset Rules:** blocks unknown/unapproved Gmail strangers from login links, 6-digit codes, and password resets; allows `@rjcollege.edu.in`, admins, valid Admin Invite keys (while rejecting invalid keys), and approved alumni who moved to Gmail.
+- **Domain, Alumni Invite & Reset Rules:** blocks unknown/unapproved external addresses from login links, 6-digit codes, and password resets; permits `@rjcollege.edu.in`, admins, valid staff Invite keys, and approved alumni on personal emails.
 
 ---
 
-## 18. Production VPS Launch & Security Hardening Checklist
+## 19. Production Status & Post-Launch Checklist
 
-> **Current local environment runs in `RAILS_ENV=development` on `http://localhost:3000` — great for local demo & viva, NOT for public internet hosting.**  
-> **For complete step-by-step live server setup (hosting, DNS, SSL, `app.yml` plugin hook, backups, and troubleshooting), see [DEPLOYMENT.md](DEPLOYMENT.md).**
+### Already Completed & Verified Live on `https://ashnora.me`
+- [x] Deployed official Discourse production Docker on Azure VM **`ashnora-vm`** (`East Asia`, `Standard_B2als_v2`, 2 vCPU / 4 GB RAM / 4 GB swap / 61 GB SSD)
+- [x] Valid **Let's Encrypt TLS** cert (`HSTS`, nonce `CSP`, `SAMEORIGIN`, `nosniff`, `Referrer-Policy`) + **UFW** (`22/80/443`) + **fail2ban**
+- [x] Domain **`ashnora.me`** DNS configured on Cloudflare (DNS-only) + **Email Routing** (`admin@ashnora.me`, `contact@ashnora.me`)
+- [x] **Brevo SMTP** authenticated & verified (`BREVO_SMTP_AUTH_OK`, `noreply@ashnora.me`)
+- [x] Admin account **`4shnora`** (`admin@ashnora.me`) created, approved, TL4, password set (`15+` chars)
+- [x] Group visibility opened to logged-in members (`Alumni`, `Teachers`, `Students`), invites locked to staff (`1|2`), college categories pinned in sidebar
+- [x] Brand-locked light palette (`dark_color_scheme_id = nil`), fixed dark-mode inputs, login overlap & mobile responsiveness (`≤ 640px`)
+- [x] Zero visible Discourse branding (`discourse-rewind` off, `discobot` deactivated, orphan guide deleted, API redirects cleared)
+- [x] Enterprise GitHub Actions **CI/CD** active with Branch Protection on `main`
+- [x] Symmetrical auth-card navigation (`‹ Back` pill + bottom `Sign in` footer) merged via **PR #6**
 
-Before launching Ashnora to real students online:
-
-- [ ] **Deploy in Production Mode:** install official Discourse production Docker (`discourse_docker`) on a Linux VPS with a custom domain and mount `plugins/rj-college` in `app.yml`.
-- [ ] **Enable HTTPS/TLS:** provision a valid SSL certificate (Let's Encrypt built into `discourse_docker`) and set **`force_https = true`**.
-- [ ] **Rotate All Credentials:** revoke/regenerate any SMTP App Password used during dev and change Linux/WSL passwords.
-- [ ] **Use Production SMTP:** configure official college SMTP or a transactional email service (Brevo / Postmark / SES / Mailgun) with SPF, DKIM, and DMARC records on your custom domain.
-- [ ] **Enforce 2FA for Staff/Admins:** set **`enforce_second_factor = "staff"`** (or `"all"`) after enrolling authenticator apps.
-- [ ] **Tune College Wi-Fi NAT Limit:** raise `max_new_accounts_per_registration_ip` (default `3`) if a whole lab/classroom shares one campus public IP during onboarding.
-- [ ] **Confirm Email-Change Policy:** keep `require_change_email_confirmation = false` only if alumni lose old college inboxes before switching to Gmail; set `true` for stronger takeover protection if college inboxes remain active.
-- [ ] **Enable Automated Backups:** schedule daily backups in `/admin/backups` with off-server storage.
-- [ ] **Keep Upstream Updated:** regularly rebuild Discourse to receive security patches (zero core edits makes upgrades painless).
+### Owner Actions Recommended After Launch
+- [ ] **Enable 2FA** on **`4shnora`**, then set **`enforce_second_factor = "staff"`** under **Admin → Security** *(optional: lower `email_token_valid_hours` from `48` to `2`–`6`)*
+- [ ] **Upload real student CSV** at **`https://ashnora.me/admin/plugins/rj-college/roster`** and roll out in batches of **~100–120 students/day**
+- [ ] **Rotate credentials** previously shared during setup (old Google App Password & Brevo SMTP key; update `/var/discourse/containers/app.yml` when rotating Brevo)
+- [ ] **Move local SSH key** (`ashnora-vm-key.pem`) out of the project directory into `~/.ssh/` (`C:\Users\ciarl\.ssh\`) and change WSL password via `passwd`
+- [ ] **Set Azure budget alert** at **₹5,000** (**Cost Management → Budgets**; Azure for Students credit lasts ~1.6 months running 24/7 or ~3–4 months stopped overnight) and periodically download backups from **`/admin/backups`**
+- [ ] **Tune campus Wi-Fi NAT limit** (`max_new_accounts_per_registration_ip`) if a whole computer lab registers simultaneously
 
 ---
 
-## 19. Viva Preparation, Attribution & License
+## 20. Viva Preparation, Attribution & License
 
-- See **[VIVA_GUIDE.md](VIVA_GUIDE.md)** for a plain-English explanation of every file and top viva questions & answers.
+- See **[VIVA_GUIDE.md](VIVA_GUIDE.md)** for a plain-English file-by-file walkthrough and top viva Q&A.
+- See **[DEPLOYMENT.md](DEPLOYMENT.md)** for the full step-by-step VPS deployment guide.
+- See **[SECURITY.md](SECURITY.md)** for the security policy and vulnerability reporting process.
 - **Attribution & License:** Built on **[Discourse](https://github.com/discourse/discourse)** under the **GNU General Public License v2.0 or later (GPL-2.0-or-later)**. Original Discourse copyright and license notices are preserved in **[LICENSE](LICENSE)**.
