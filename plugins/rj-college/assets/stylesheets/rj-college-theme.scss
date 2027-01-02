@@ -11,6 +11,7 @@
  */
 
 :root {
+  color-scheme: light;
   --rj-crimson: #c81e45;
   --rj-crimson-dark: #a61638;
   --rj-crimson-soft: #fff1f4;
@@ -29,6 +30,7 @@
 
 /* Global canvas */
 body {
+  color-scheme: light;
   background-color: var(--rj-canvas);
   color: var(--rj-text);
   -webkit-font-smoothing: antialiased;
@@ -1161,33 +1163,127 @@ body.signup-page {
 
   .input-group,
   .form-kit__field {
+    position: relative;
     margin-bottom: 0.95rem;
   }
 
+  /* Guarantee crisp light inputs on ALL devices (even OS/browser Dark Mode or autofill) */
   input[type="text"],
   input[type="email"],
-  input[type="password"] {
+  input[type="password"],
+  textarea,
+  select {
+    box-sizing: border-box;
     width: 100%;
+    min-height: 46px;
     padding: 0.72rem 0.9rem;
     border: 1px solid #cbd5e1;
     border-radius: 10px;
-    background: #ffffff;
-    color: #0f172a;
-    font-size: 0.93rem;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 0.95rem;
+    line-height: 1.4;
     box-shadow: none;
+    color-scheme: light;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
     &:focus {
       outline: none;
-      border-color: #16385b;
-      box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12);
+      border-color: #16385b !important;
+      box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12) !important;
     }
+
+    &:disabled {
+      background-color: #f8fafc !important;
+      color: #64748b !important;
+    }
+
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+      -webkit-text-fill-color: #0f172a !important;
+      caret-color: #0f172a;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+  }
+
+  /* Keep password dots neatly masked and clear of the eye toggle button */
+  input[type="password"],
+  #login-account-password {
+    padding-right: 2.9rem !important;
+  }
+
+  input[type="password"] {
+    -webkit-text-security: disc;
+  }
+
+  .toggle-password-mask {
+    position: absolute;
+    right: 0.35rem;
+    top: 0;
+    height: 46px;
+    padding: 0 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    border: none !important;
+    color: #64748b !important;
+    box-shadow: none !important;
+
+    &:hover,
+    &:focus {
+      color: #0f172a !important;
+      background: transparent !important;
+    }
+
+    .d-icon {
+      color: currentColor;
+    }
+  }
+
+  /* Floating placeholder labels — never overlap typed text, password dots, or autofill */
+  .input-group label.alt-placeholder {
+    position: absolute;
+    left: 0.85rem;
+    top: 0.78rem;
+    margin: 0;
+    padding: 0 0.28rem;
+    font-size: 0.93rem;
+    line-height: 1.25;
+    color: #64748b !important;
+    background: transparent;
+    pointer-events: none;
+    transition: top 0.14s ease, font-size 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    z-index: 2;
+  }
+
+  .input-group input:focus + label.alt-placeholder,
+  .input-group input.value-entered + label.alt-placeholder,
+  .input-group input:-webkit-autofill + label.alt-placeholder,
+  .input-group .d-password-field:has(input:focus) + label.alt-placeholder,
+  .input-group .d-password-field:has(input.value-entered) + label.alt-placeholder,
+  .input-group .d-password-field:has(input:-webkit-autofill) + label.alt-placeholder,
+  .input-group:has(input:focus) > label.alt-placeholder,
+  .input-group:has(input.value-entered) > label.alt-placeholder,
+  .input-group:has(input:-webkit-autofill) > label.alt-placeholder,
+  .input-group:has(input[value]:not([value=""])) > label.alt-placeholder {
+    top: -0.58rem;
+    left: 0.7rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #16385b !important;
+    background-color: #ffffff !important;
+    opacity: 1 !important;
   }
 
   .form-kit__control-input-wrapper,
   .form-kit__control-input {
     border-color: #cbd5e1 !important;
     border-radius: 10px !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
     box-shadow: none !important;
   }
 
@@ -1196,31 +1292,34 @@ body.signup-page {
     box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12) !important;
   }
 
+  /* Clean natural flow — NO position:absolute hacks so links NEVER overlap on desktop or mobile */
   #login-form #credentials {
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
-    padding-bottom: 1.95rem;
-    margin-bottom: 0.15rem;
+    gap: 1.05rem;
+    padding: 0.25rem 0 0.2rem;
+    margin-bottom: 0.75rem;
 
     .input-group {
       position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
       margin-bottom: 0;
     }
 
-    #one-time-code-link {
-      position: absolute;
-      left: 0;
-      top: calc(200% + 1.4rem);
+    #one-time-code-link,
+    #email-login-link {
+      position: static !important;
+      align-self: flex-start;
       margin: 0;
-      font-size: 0.8rem;
+      padding: 0.1rem 0;
+      font-size: 0.82rem;
       font-weight: 500;
       color: #475569;
       text-decoration: none;
-      line-height: 1.3;
-      white-space: nowrap;
-      z-index: 2;
+      line-height: 1.35;
+      white-space: normal;
 
       &:hover {
         color: #c81e45;
@@ -1228,26 +1327,37 @@ body.signup-page {
     }
 
     .login__password-links {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 0.55rem);
+      position: static !important;
       margin: 0;
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
 
     #forgot-password-link {
+      position: static !important;
       margin: 0;
-      font-size: 0.8rem;
+      padding: 0.1rem 0;
+      font-size: 0.82rem;
       font-weight: 500;
       color: #475569;
       text-decoration: none;
-      line-height: 1.3;
-      white-space: nowrap;
+      line-height: 1.35;
+      white-space: normal;
 
       &:hover {
         color: #c81e45;
       }
+    }
+
+    .caps-lock-warning {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #b45309;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
     }
   }
 
@@ -1381,12 +1491,15 @@ body.signup-page {
     }
 
     input#username-or-email {
+      box-sizing: border-box;
       width: 100%;
       padding: 0.72rem 0.9rem;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      font-size: 0.93rem;
-      color: #0f172a;
+      font-size: 0.95rem;
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      color-scheme: light;
       box-shadow: none;
 
       &:focus {
@@ -2512,4 +2625,221 @@ a[href*="github.com/discourse"],
 .rj-college-roll-input:focus {
   border-color: var(--rj-navy-mid);
   box-shadow: 0 0 0 3px rgba(22, 56, 91, 0.12);
+}
+
+/* =====================================================================
+ * Responsive Mobile & Tablet Polish (≤ 640px)
+ * Prevents overlaps, horizontal overflow, iOS input zoom, and cramped cards
+ * ===================================================================== */
+@media (max-width: 640px) {
+  .d-header {
+    height: 3.75rem;
+  }
+
+  .d-header .title .logo-big {
+    height: 2.15rem;
+    max-height: 2.15rem;
+  }
+
+  /* Login-required welcome card */
+  body.static-login {
+    #main-outlet-wrapper {
+      min-height: calc(100vh - 64px);
+      padding: 1.25rem 0.9rem;
+    }
+
+    .login-welcome {
+      padding: 1.75rem 1.35rem 1.5rem;
+      border-radius: 16px;
+    }
+
+    .login-welcome__title h1,
+    .login-welcome h1,
+    .login-welcome h2 {
+      font-size: 1.38rem;
+    }
+
+    .body-page-button-container {
+      flex-direction: column;
+      width: 100%;
+      gap: 0.6rem;
+      margin-top: 1.35rem;
+
+      .btn {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+  }
+
+  /* Sign in, Sign up, Code login, Password reset */
+  body.login-page:not(.static-login),
+  body.signup-page {
+    #main-outlet-wrapper {
+      justify-content: flex-start;
+      padding: 1.25rem 0.9rem 1.75rem;
+      min-height: calc(100vh - 3.75rem - 84px);
+    }
+
+    .login-body,
+    .signup-body {
+      padding: 1.65rem 1.25rem 1.4rem;
+      border-radius: 16px;
+    }
+
+    .login-title {
+      font-size: 1.4rem;
+    }
+
+    /* Prevent iOS Safari auto-zoom on input focus */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      font-size: 16px !important;
+      min-height: 48px;
+    }
+
+    .toggle-password-mask {
+      height: 48px;
+    }
+
+    .input-group label.alt-placeholder {
+      top: 0.85rem;
+      font-size: 0.95rem;
+    }
+  }
+
+  /* Account activation card */
+  body.activate-account-page {
+    #main-outlet-wrapper {
+      padding: 1.25rem 0.9rem;
+    }
+
+    .activate-account {
+      padding: 1.85rem 1.35rem 1.65rem;
+      border-radius: 16px;
+    }
+  }
+
+  /* Forgot password & chat modals */
+  .forgot-password-modal .d-modal__container,
+  .chat-modal-new-message .d-modal__container {
+    margin: 0.75rem;
+    border-radius: 16px;
+    max-width: calc(100vw - 1.5rem);
+  }
+
+  .forgot-password-modal {
+    .d-modal__header {
+      padding: 1.25rem 1.25rem 0.6rem;
+    }
+
+    .d-modal__body {
+      padding: 0.25rem 1.25rem 1rem;
+    }
+
+    .d-modal__footer {
+      padding: 0 1.25rem 1.25rem;
+    }
+
+    input#username-or-email {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Footer stacks cleanly with zero horizontal overflow */
+  .rjc-footer {
+    padding: 1rem 1rem;
+  }
+
+  .rjc-footer__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .rjc-footer__brand {
+    align-items: flex-start;
+  }
+
+  .rjc-footer__emblem {
+    width: 36px;
+    height: 36px;
+  }
+
+  .rjc-footer__meta {
+    white-space: normal;
+  }
+
+  /* Editorial pages (/guidelines, /about, /faq, /tos, /privacy) */
+  body.about-page,
+  body.static-faq,
+  body.static-guidelines,
+  body.static-tos,
+  body.static-privacy {
+    .body-page {
+      margin: 0.75rem 0 1.5rem;
+      padding: 1.35rem 1.15rem;
+      border-radius: 14px;
+    }
+  }
+
+  /* User profile header card */
+  section.user-main > section.about {
+    padding: 0.9rem 1rem;
+
+    .primary {
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    section.controls {
+      width: 100% !important;
+      margin: 0.25rem 0 0 !important;
+      justify-content: flex-start !important;
+    }
+  }
+
+  .new-user-wrapper #user-content.user-content,
+  .new-user-wrapper #user-content.user-content.user-preferences {
+    padding: 1.15rem 1rem 1.25rem;
+    border-radius: 12px;
+  }
+
+  /* Admin panel & RJ College roster CSV table */
+  .admin-interface {
+    #main-outlet-wrapper {
+      padding-right: 0.5rem;
+      padding-left: 0.5rem;
+      gap: 0.75rem;
+    }
+
+    #main-outlet {
+      padding: 1rem 0.85rem 1.25rem;
+      border-radius: 12px;
+      margin: 0.5rem 0 1rem;
+    }
+  }
+
+  .rj-college-admin__card {
+    padding: 1rem 0.95rem;
+    overflow-x: auto;
+  }
+
+  .rj-college-upload-form {
+    flex-direction: column;
+    align-items: stretch;
+
+    input[type="file"],
+    .btn-primary {
+      width: 100%;
+      max-width: none;
+    }
+  }
+
+  .rj-college-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
 }

@@ -201,8 +201,10 @@ $rj-error-fg: #991b1b;
   flex-wrap: wrap;
 
   input[type="file"] {
-    min-width: 280px;
-    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+    max-width: 420px;
+    box-sizing: border-box;
     padding: 0.42rem 0.65rem;
     border: 1px solid #cbd5e1;
     border-radius: 9px;

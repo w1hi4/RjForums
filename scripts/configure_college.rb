@@ -67,8 +67,8 @@ if config["color_scheme"].is_a?(Hash)
 
   default_theme = Theme.find_by(id: SiteSetting.default_theme_id)
   if default_theme
-    default_theme.update!(color_scheme_id: scheme.id)
-    puts "  Default theme '#{default_theme.name}' updated to '#{scheme.name}'"
+    default_theme.update!(color_scheme_id: scheme.id, dark_color_scheme_id: nil)
+    puts "  Default theme '#{default_theme.name}' locked to light scheme '#{scheme.name}' (dark mode disabled)"
   end
 end
 
