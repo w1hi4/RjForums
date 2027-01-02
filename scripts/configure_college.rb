@@ -231,4 +231,37 @@ Topic.with_deleted.where(title: "Admin Guide: Getting Started").find_each do |gu
   puts "Permanently removed seeded 'Admin Guide: Getting Started' topic (id=#{guide.id})."
 end
 
+# Apply branded Ashnora HTML email wrapper (header logo + RJ College footer) for all outgoing emails
+email_template_path =
+  [
+    File.join(File.dirname(config_path), "email_template.html"),
+    File.expand_path("../config/email_template.html", __dir__),
+  ].find { |p| File.exist?(p) }
+
+if email_template_path && SiteSetting.respond_to?(:email_custom_template=)
+  rendered_template = File.read(email_template_path).gsub("__ASHNORA_BASE_URL__", Discourse.base_url)
+  SiteSetting.email_custom_template = rendered_template
+  puts "Applied branded Ashnora HTML email template (#{rendered_template.bytesize} bytes)."
+end
+
+if SiteSetting.respond_to?(:email_custom_css=)
+  SiteSetting.email_custom_css = <<~CSS
+    a { color: #c81e45; }
+    .body a { color: #c81e45; }
+    h1, h2, h3 { color: #0f172a; }
+    p { margin: 0 0 14px 0; color: #1e293b; }
+    hr { border: none; border-top: 1px solid #e2e8f0; margin: 20px 0; }
+    .footer { color: #64748b; font-size: 12px; }
+    a.button, .button a {
+      background-color: #c81e45 !important;
+      color: #ffffff !important;
+      border-radius: 8px !important;
+      padding: 10px 20px !important;
+      font-weight: 600 !important;
+      text-decoration: none !important;
+    }
+  CSS
+  puts "Applied branded Ashnora email custom CSS."
+end
+
 puts "Done configuring RJ College Forum branding & setup!"

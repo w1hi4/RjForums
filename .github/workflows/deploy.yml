@@ -121,9 +121,9 @@ jobs:
           sudo ./launcher rebuild app < /dev/null
 
           echo "=== Applying college_setup.yml & Ashnora rules (idempotent) ==="
-          sudo docker exec app bash -c 'rm -rf /tmp/rjforums /tmp/college_setup.yml && git clone --depth 1 https://github.com/w1hi4/RjForums.git /tmp/rjforums && cp /tmp/rjforums/config/college_setup.yml /tmp/college_setup.yml && chown -R discourse:discourse /tmp/rjforums /tmp/college_setup.yml'
+          sudo docker exec app bash -c 'rm -rf /tmp/rjforums /tmp/college_setup.yml /tmp/email_template.html && git clone --depth 1 https://github.com/w1hi4/RjForums.git /tmp/rjforums && cp /tmp/rjforums/config/college_setup.yml /tmp/college_setup.yml && ([ -f /tmp/rjforums/config/email_template.html ] && cp /tmp/rjforums/config/email_template.html /tmp/email_template.html || true) && chown -R discourse:discourse /tmp/rjforums /tmp/college_setup.yml && ([ -f /tmp/email_template.html ] && chown discourse:discourse /tmp/email_template.html || true)'
           sudo docker exec -u discourse:discourse -w /var/www/discourse app env RAILS_ENV=production COLLEGE_CONFIG_PATH=/tmp/college_setup.yml bundle exec rails runner /tmp/rjforums/scripts/configure_college.rb
-          sudo docker exec app bash -c 'rm -rf /tmp/rjforums /tmp/college_setup.yml'
+          sudo docker exec app bash -c 'rm -rf /tmp/rjforums /tmp/college_setup.yml /tmp/email_template.html'
           REMOTE
 
           echo "=== Post-deploy HTTPS health check (with retries) ==="
