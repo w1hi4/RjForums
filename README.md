@@ -387,6 +387,34 @@ Academic order is locked (`fixed_category_positions = true`) and all real colleg
   - **DMs & Group Chats:** enabled for all approved members (`direct_message_enabled_groups = "1|2|10|11"`, up to `20` participants per group chat). New channels can be added anytime at `/chat/browse/open` → **+ New channel**.
 - **Live Rooms (`Watercooler`):** built-in Discourse `live` plugin providing free peer-to-peer WebRTC voice, video (up to `8` publishers), screen share, background blur, and room chat. Uses direct P2P mesh (`live_livekit_room_policy = "disabled"`), so zero media-server load hits the Azure VM (participants in the same room see a standard P2P IP-address privacy notice before joining).
 
+### Live Rooms & Chat Permission Matrix
+
+| Feature | New Student (`TL0`/`TL1`) | Trusted Student (`TL2`) | Admin / Moderator (`Staff`) |
+|---|---|---|---|
+| **Join Live Rooms (e.g., `Watercooler`)** | **Yes** | **Yes** | **Yes** |
+| **Voice, video call** *(up to `8` cameras)* **& screen share** | **Yes** | **Yes** | **Yes** |
+| **Local recording inside Live Room** | **Yes** | **Yes** | **Yes** |
+| **Create new Live Rooms** *(max `5` per user)* | **No** | **Yes** | **Yes** |
+| **Direct 1-on-1 Live Calls** *(ringing a user directly)* | **No** | **No** | **Yes** |
+| **Use `#General` chat channel** | **Yes** | **Yes** | **Yes** |
+| **Start private text DMs / group chats** *(up to `20` users)* | **Yes** | **Yes** | **Yes** |
+| **Create public Chat Channels** *(e.g., `#M.Sc. IT`)* | **No** | **No** | **Yes** |
+| **See `#Staff` channel** | **No** | **No** | **Yes** |
+
+*(Limits: up to `50` participants per Live Room and `8` simultaneous video cameras; P2P mesh works smoothest with ~2–6 people on video at once.)*
+
+### Trust Levels (`TL0`–`TL4`) & How Students Get Promoted
+
+| Trust Level | How Achieved | Exact Live Requirements on `https://ashnora.me` | Key Unlocks |
+|---|---|---|---|
+| **`TL0` — New User** | Automatic on Admin approval | Approved by Admin in `/review` | Read/post/reply, `#General`, text DMs/group chats, browse `/g/Alumni` & `/g/Teachers`, join `Watercooler` (voice/video/screen share) |
+| **`TL1` — Basic User** | Automatic | Enter **`5`** topics · Read **`30`** posts · Spend **`10`** min reading | Forum-style long **Personal Messages** (`personal_message_enabled_groups = "1|2|11"`) |
+| **`TL2` — Member** | Automatic | Visit **`15`** days · Enter **`20`** topics · Read **`100`** posts · Spend **`60`** min reading · Give **`1`** like · Receive **`1`** like · Reply to **`3`** topics | **Create up to `5` Live Rooms** of their own (`live_create_room_allowed_groups = "1|2|12"`) |
+| **`TL3` — Regular** | Automatic *(rolling 100 days)* | Visit **`50`** days · Reply to **`10`** topics · View **`25%`** of topics *(cap `250`)* · Read **`25%`** of posts *(cap `2,000`)* · Give **`30`** likes · Receive **`20`** likes · Max **`5`** flagged posts · All-time `200` topics / `500` posts | High-trust community privileges (reverts to `TL2` if inactive) |
+| **`TL4` — Leader** | **Manual Admin only** | Assigned by Admin | Global edit/pin/close/archive tools |
+
+> **Manual Admin Shortcut (Skip Waiting 15 Days):** To immediately promote a class representative (CR), project lead, or teacher to **`TL2` / `TL3` / `TL4`**, open **`https://ashnora.me/admin/users`** → click their name → **Trust Level → Change** *(optionally **Lock** it so it never drops).*
+
 ---
 
 ## 10. Active Plugins & UI Streamlining Summary
