@@ -8,6 +8,10 @@ site_settings:
   short_site_description: "IT Department"
   contact_url: "https://www.rjcollege.edu.in/"
   contact_email: "contact@ashnora.me"
+  email_site_title: "Ashnora — IT Department"
+  email_accent_bg_color: "#0E253D"
+  email_accent_fg_color: "#FFFFFF"
+  email_link_color: "#C81E45"
   global_notice: ""
   enable_powered_by_discourse: false
   login_required: true
