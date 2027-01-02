@@ -9,12 +9,12 @@ export default class RjcLoginNav extends Component {
   }
 
   <template>
-    <nav class="rjc-auth-nav rjc-auth-nav--single" aria-label="Login navigation">
-      <a href="/" class="rjc-auth-nav__back" {{on "click" this.goHome}}>
+    <div class="rjc-auth-nav">
+      <a href="/" class="rjc-auth-back-pill" {{on "click" this.goHome}}>
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="15"
-          height="15"
+          width="14"
+          height="14"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -27,6 +27,6 @@ export default class RjcLoginNav extends Component {
         </svg>
         <span>Back</span>
       </a>
-    </nav>
+    </div>
   </template>
 }
