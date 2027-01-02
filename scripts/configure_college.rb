@@ -213,6 +213,13 @@ if defined?(AdminDashboardSection)
   puts "Hidden Search section on /admin dashboard."
 end
 
+# Brand the built-in system user (id=-1) display name for outgoing group/system emails
+# Keep username="system" untouched so Discourse internals stay intact.
+if (sys = User.find_by(id: -1)) && sys.name != "Ashnora Team"
+  sys.update_column(:name, "Ashnora Team")
+  puts "Updated system user (id=-1) display name to 'Ashnora Team'."
+end
+
 # Deactivate discobot (id=-2) cleanly without deleting the reserved ID row
 if (bot = User.find_by(id: -2))
   bot.update_columns(active: false, admin: false, name: "Ashnora Assistant")
