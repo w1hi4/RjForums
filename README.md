@@ -488,25 +488,82 @@ Academic order is locked (`fixed_category_positions = true`) and all real colleg
 | `rj_college_attempt_window_minutes` | `15` (`1–1440`) | No | Sliding window duration for the IP rate limiter. |
 
 ### Key Declarative Forum Settings (`config/college_setup.yml`)
-- **Identity & Contact:** `title: "Ashnora"`, `short_site_description: "IT Department"`, `contact_url: "https://www.rjcollege.edu.in/"`, `contact_email: "contact@ashnora.me"`, `site_contact_username: "4shnora"`, `enable_powered_by_discourse: false`
+- **Identity & Contact:** `title: "Ashnora"`, `short_site_description: "IT Department"`, `contact_url: "https://www.rjcollege.edu.in/"`, `contact_email: "contact@ashnora.me"`, `site_contact_username: "4shnora"`, `email_site_title: "Ashnora — IT Department"`, `email_accent_bg_color: "#0E253D"`, `email_accent_fg_color: "#FFFFFF"`, `email_link_color: "#C81E45"`, `enable_powered_by_discourse: false`
 - **Access & Privacy:** `login_required: true`, `must_approve_users: true`, `hide_email_address_taken: true`, `invite_allowed_groups: "1|2"`, `enable_passkeys: false`, `enable_secondary_emails: false`, `email_editable: true`, `gravatar_enabled: false`, `allow_profile_backgrounds: false`, `allow_featured_topic_on_user_profiles: false`, `allow_index_in_robots_txt: true`, `live_allowed_groups: "5"`, `authorized_extensions: "jpg|jpeg|png|gif|heic|heif|webp|avif|jxl"`, `share_links: ""`, `tagging_enabled: false`, `allowed_user_api_auth_redirects: ""`
 - **Chat & Sidebar:** `chat_allowed_groups: "1|2|10"`, `direct_message_enabled_groups: "1|2|10|11"`, `default_navigation_menu_categories: "4|7|11|12|13|14|15|3"`
 - **Disabled Unused Features:** `discourse_narrative_bot_enabled: false`, `discourse_rewind_enabled: false`, `mcp_server_enabled: false`, `enable_ai_content_labelling_in_composer: false`, `enable_form_templates: false`
 
 ---
 
-## 13. Admin Operations Handbook
+## 13. Admin Operations Handbook (Complete Manual)
 
-| Task | Where / How |
+### 13.1 Daily Admin Tasks
+
+| Task | Exact URL / Steps |
 |---|---|
 | **Upload student CSV** | **`https://ashnora.me/admin/plugins/rj-college/roster`** → upload `.csv` (`roll_number,course,email` or `roll_number,course`). |
-| **Approve or reject pending students** | **`https://ashnora.me/review`** → check the **Admin-Only Verification Card** → **Approve User** or **Reject/Delete** (frees the CSV row). |
-| **Invite Alumni / Guest Faculty** | Sidebar **`Invite`** → create invite link (Admins & Moderators only) → send to alumnus. Still requires admin approval after signup. |
-| **Assign groups (`Students`, `Teachers`, `Alumni`)** | **`https://ashnora.me/admin/groups`** or user profile → add user so they appear in `/g/Alumni`, `/g/Teachers`, or `/g/Students`. |
+| **Approve / reject pending students** | **`https://ashnora.me/review`** → check the **Admin-Only Verification Card** → **Approve User** or **Reject/Delete** (frees the CSV row automatically). |
+| **Invite Alumni / Faculty (no `@rjcollege.edu.in`)** | Left sidebar **`Invite`** *(Admins & Moderators only)* → create invite link → send to alumnus/teacher. Still requires admin approval in `/review`. |
+| **Graduate switches to personal email** | After login, user opens **Preferences → Account → Email** and updates their single primary email. Login links, 6-digit codes & password resets continue working. |
+| **Assign groups (`Students`, `Teachers`, `Alumni`)** | **`https://ashnora.me/admin/groups`** → click group → **`+ Add`** → enter `@username`. *(Groups appear under `/g/Alumni`, `/g/Teachers`, `/g/Students` for logged-in members only.)* |
 | **Create new Chat Channels** | **`https://ashnora.me/chat/browse/open`** → **`+ New channel`** → pick matching category (`M.Sc. IT`, `B.Sc. IT`, `Projects`, `Jobs`, etc.). |
-| **Check sent / bounced / skipped emails** | **Admin → Email → Email logs** (`/admin/email/logs`). |
-| **Backups (automatic weekly, keeps `5`)** | **Admin → Backups** (`/admin/backups`) — download `.tar.gz` off-VM regularly! |
-| **Re-apply declarative config** | Re-run `scripts/configure_college.rb` as `-u discourse:discourse` (idempotent; also runs automatically on every CD deploy). |
+| **Manage Live Rooms (`Watercooler`, etc.)** | **`https://ashnora.me/admin/plugins/live/live-rooms`** (edit/rename/delete/end call) · **`/admin/plugins/live/live-rooms/new`** (create new room) · **`/admin/plugins/live/live-dashboard`** (stats) · **`/admin/plugins/live/live-recordings`** (recordings). |
+| **Preview / test branded emails** | **Admin → Email → Test** *(sends a live branded email via Brevo)* · **`/admin/email/logs`** *(sent, bounced, skipped logs)*. |
+| **Backups (weekly auto, keeps `5`)** | **`https://ashnora.me/admin/backups`** — download `.tar.gz` off-VM periodically for disaster recovery. |
+| **Re-apply declarative config** | Run `scripts/configure_college.rb` as `-u discourse:discourse` *(idempotent; runs automatically on every CD deploy)*. |
+
+### 13.2 How to Promote a Teacher, Staff Moderator, or Co-Admin
+
+Nobody can self-register as Staff or Admin — every signup arrives as a normal pending user.
+
+1. **Approve them:** Open **`https://ashnora.me/review`** → verify their email → click **Approve User**.
+2. **Add to `Teachers` group** *(so students can find them at `/g/Teachers`)*:  
+   Open **`https://ashnora.me/admin/groups/Teachers`** → **`+ Add`** → enter `@username` → **Add**.
+3. **Grant role on the Admin User page** *(NOT the public `/u/...` profile page!)*:  
+   Open **`https://ashnora.me/admin/users/<id>/<username>`** (or **Admin → Users** → click their username) and scroll to **Permissions** — you'll see 3 consecutive rows:
+   - **`Admin`** → **`Grant Admin`** *(full control: settings, CSV roster, backups, deleting users. Discourse sends a confirmation email to `admin@ashnora.me` before activating a new Admin!)*
+   - **`Moderator`** → **`Grant Moderation`** *(Staff role: `#Staff` chat, `Staff` category, Review Queue, creating Live Rooms & public chat channels, direct 1-on-1 calls, and sending Alumni invites — cannot change server/security settings.)*
+   - **`Trust Level`** → dropdown **`0`–`4`** *(set to **`2: Member`** and optionally **Lock** to let a class CR or teacher create up to `5` Live Rooms without waiting 15 days).*
+4. **Require 2FA:** Have every promoted Moderator/Admin enable an authenticator app under **Preferences → Security**.
+
+### 13.3 Branded HTML Emails (Header Logo, Colors & College Footer)
+
+All outgoing transactional emails (activation, 6-digit login code, password reset, approval notice, replies, invites, digests) automatically use **`config/email_template.html`** stored inside Discourse's native `email_custom_template` + `email_custom_css` settings (zero core edits):
+- **Header:** Ashnora logo (`rjc-logo-header.png`, `21 KB`, served `HTTP 200` through Cloudflare) + **`IT DEPARTMENT`** label + `4px` Crimson Rose (`#C81E45`) top stripe.
+- **Colors:** Scholar Navy (`#0E253D`) accent + Crimson Rose (`#C81E45`) links and buttons.
+- **Footer:** Full HVPS Ramniranjan Jhunjhunwala College name, NAAC grade, Ghatkopar address, and `contact@ashnora.me`.
+- **Client compatibility:** Pure inline CSS table layout + generic font fallback (`courier, monospace`) — passes SonarCloud Reliability **`A`** and renders cleanly in Gmail, Outlook, and Apple Mail.
+- **Updating the email design:** Edit **`config/email_template.html`**, merge into `main`, and `CD` automatically runs `configure_college.rb` to apply it (`__ASHNORA_BASE_URL__` resolves dynamically to `Discourse.base_url`).
+
+### 13.4 Cloudflare Proxy & DNS Rules (Critical — Do Not Break Email!)
+
+| DNS Record | Proxy Status | Why |
+|---|---|---|
+| **`ashnora.me` (`A`)** | **`Proxied` (orange cloud)** | Hides origin VM IP & enables free DDoS/WAF protection |
+| **`www.ashnora.me` (`CNAME`)** | **`Proxied` (orange cloud)** | Same edge protection |
+| **`brevo1._domainkey`, `brevo2._domainkey`, `img`, `r` (`CNAME`)** | **`DNS only` (grey cloud)** | **NEVER proxy** — breaks Brevo DKIM & email authentication |
+| **All `MX` & `TXT` records (SPF, DKIM, DMARC)** | **`DNS only`** | Cloudflare Email Routing & Brevo auth |
+
+- **SSL/TLS mode:** Set to **`Full (strict)`** *(not `Flexible`, which causes redirect loops)*.
+- **Origin real-IP:** `templates/cloudflare.template.yml` is active in `/var/discourse/containers/app.yml` so rate limits & `fail2ban` see real student IPs instead of Cloudflare edge IPs.
+
+### 13.5 GitHub Maintenance & Branch Cleanup
+- Enable **Settings → General → Pull Requests → `Automatically delete head branches`** so merged PR branches clean themselves up automatically.
+- Keep Branch Protection ON for `main` (`CI Quality Gate`, no force pushes).
+- External **SonarCloud Code Analysis** app is separate from your GitHub Actions CI/CD (all 12/12 GitHub Actions & CodeQL checks run independently).
+
+### 13.6 Troubleshooting Quick Reference
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **`DNS_PROBE_STARTED` / site can't be reached** | ISP/router DNS timeout | Enable **Use secure DNS → Cloudflare (`1.1.1.1`)** in Brave/Chrome settings or run `ipconfig /flushdns`. |
+| **`503 Server experiencing high load` / brief downtime (2–5 min)** | GitHub Actions `CD` running `launcher rebuild app` | Normal single-VM rebuild downtime — wait 2–3 minutes for `Deploy & Verify` to turn green. |
+| **Brevo SMTP `525 5.7.1 Unauthorized IP address`** | VM IP not authorized in Brevo | **Brevo → Security → Authorized IPs** → add your VM's outbound public IP → Save (no rebuild needed). |
+| **Can't see message box inside bottom-right Chat drawer** | Older CSS clipped composer height | Click **`⤢`** (expand to full-page chat) or confirm PR `fix/chat-drawer-composer-visible` is merged & deployed. |
+| **Can't find `Grant Admin` / `Grant Moderation`** | Viewing public `/u/...` profile instead of Admin page | Open **`/admin/users/<id>/<username>`** → scroll to **Permissions**. |
+| **`GH006: Protected branch update failed`** | Branch protection blocks direct/force pushes | Always merge via PR after **`CI Quality Gate`** turns green. |
+| **`521` / `ERR_TOO_MANY_REDIRECTS` on Cloudflare** | SSL mode set to `Flexible` | Switch **Cloudflare → SSL/TLS → Overview** to **`Full (strict)`**. |
+| **Azure credit running low / budget safety** | `Standard_B2als_v2` runs ~₹4,300/mo 24/7 | Set an Azure budget alert at **₹5,000**; stop VM overnight when unused or migrate using `/admin/backups` `.tar.gz`. |
 
 ---
 
@@ -521,7 +578,8 @@ RjForums/
 │   └── dependabot.yml                         # Automated GitHub Actions / dependency update PRs
 ├── .gitleaks.toml                             # Secret scanning allowlist (excludes dummy spec fixtures only)
 ├── config/
-│   └── college_setup.yml                      # Brand, settings, categories, groups, translations
+│   ├── college_setup.yml                      # Brand, settings, categories, groups, translations
+│   └── email_template.html                    # Branded Gmail/Outlook-safe HTML email wrapper (logo + RJ College footer)
 ├── scripts/
 │   ├── setup.sh                               # Reproducible WSL2 + Docker setup
 │   ├── configure_college.rb                   # Idempotent setup (brand, light lock, groups, guidelines, bot cleanup)
@@ -638,7 +696,7 @@ Uses dummy fixture data only (`plugins/rj-college/spec/fixtures/dummy_students.c
 - [x] Deployed official Discourse production Docker on Azure VM **`ashnora-vm`** (`East Asia`, `Standard_B2als_v2`, 2 vCPU / 4 GB RAM / 4 GB swap / 61 GB SSD)
 - [x] Valid **Let's Encrypt TLS** cert (`HSTS`, nonce `CSP`, `SAMEORIGIN`, `nosniff`, `Referrer-Policy`) + **UFW** (`22/80/443`) + **fail2ban**
 - [x] Domain **`ashnora.me`** behind **Cloudflare Proxied (orange cloud)** + **`Full (strict)` SSL** + `templates/cloudflare.template.yml` (origin IP hidden behind Cloudflare DDoS/WAF edge, real student IPs preserved) + **Email Routing** (`admin@ashnora.me`, `contact@ashnora.me`)
-- [x] **Brevo SMTP** authenticated & verified (`BREVO_SMTP_AUTH_OK`, `noreply@ashnora.me`)
+- [x] **Brevo SMTP** authenticated & verified (`BREVO_SMTP_AUTH_OK`, `noreply@ashnora.me`) with **branded Ashnora HTML email template** (logo header, `#0E253D`/`#C81E45`, official RJ College footer, SonarCloud-clean)
 - [x] Admin account **`4shnora`** (`admin@ashnora.me`) created, approved, TL4, password set (`15+` chars)
 - [x] Group visibility opened to logged-in members (`Alumni`, `Teachers`, `Students`), invites locked to staff (`1|2`), college categories pinned in sidebar
 - [x] Brand-locked light palette (`dark_color_scheme_id = nil`), fixed dark-mode inputs, login overlap & mobile responsiveness (`≤ 640px`)
