@@ -1087,7 +1087,7 @@ body.signup-page {
     width: 100%;
     max-width: 460px;
     margin: 0 auto;
-    padding: 1.5rem 2.25rem 1.85rem;
+    padding: 2.2rem 2.25rem 1.85rem;
     background: #ffffff;
     border: 1px solid rgba(15, 23, 42, 0.08);
     border-radius: 20px;
@@ -1185,43 +1185,7 @@ body.signup-page {
     color: #475569;
   }
 
-  /* Clean top Back pill + bottom Sign-in prompt matching /login card symmetry */
-  .rjc-auth-nav {
-    order: 0;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    width: 100%;
-    margin: 0 0 1.1rem;
-    padding: 0;
-  }
-
-  .rjc-auth-back-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.36rem 0.78rem 0.36rem 0.56rem;
-    border-radius: 999px;
-    border: 1px solid #e2e8f0;
-    background-color: #f8fafc;
-    color: #475569;
-    font-size: 0.8rem;
-    font-weight: 600;
-    line-height: 1.2;
-    text-decoration: none;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-
-    svg {
-      flex-shrink: 0;
-    }
-
-    &:hover {
-      background-color: #f1f5f9;
-      border-color: #cbd5e1;
-      color: #0f172a;
-    }
-  }
-
+  /* Clean bottom Sign-in prompt on /signup matching /login card symmetry */
   .rjc-auth-switch {
     order: 4;
     display: flex;
@@ -2772,7 +2736,7 @@ a[href*="github.com/discourse"],
 
     .login-body,
     .signup-body {
-      padding: 1.35rem 1.25rem 1.4rem;
+      padding: 1.7rem 1.25rem 1.45rem;
       border-radius: 16px;
     }
 
@@ -2812,15 +2776,6 @@ a[href*="github.com/discourse"],
       .login__password-links {
         justify-content: flex-start;
       }
-    }
-
-    .rjc-auth-nav {
-      margin: 0 0 0.9rem;
-    }
-
-    .rjc-auth-back-pill {
-      padding: 0.42rem 0.85rem 0.42rem 0.65rem;
-      font-size: 0.82rem;
     }
 
     .rjc-auth-switch {
@@ -3031,7 +2986,7 @@ a[href*="github.com/discourse"],
 
   body.login-page:not(.static-login) .login-body,
   body.signup-page .signup-body {
-    padding: 1.2rem 1rem 1.25rem;
+    padding: 1.5rem 1rem 1.25rem;
   }
 
   body.static-login .login-welcome {
