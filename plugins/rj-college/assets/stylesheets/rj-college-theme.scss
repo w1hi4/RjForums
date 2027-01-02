@@ -2570,52 +2570,109 @@ body.has-full-page-chat {
 }
 
 /* Fix Discourse chat-drawer clipping the composer input & bottom messages:
- * Inside the floating drawer, constrain .chat-channel to the drawer height
- * instead of inheriting full-viewport calc(100vh - header).
+ * Discourse sets .c-drawer-routes { flex: 1 0 auto; height: 100%; } and
+ * .chat-drawer-content { height: 100%; } below the ~48px navbar, producing
+ * 48px + 100% height that pushes <ChatComposerChannel> below overflow: hidden.
+ * Reset every flex link in the chain to flex: 1 1 0%; height: auto; min-height: 0.
  */
+.chat-drawer-outlet-container {
+  max-height: calc(100dvh - var(--header-offset, 68px) - 12px);
+}
+
 .chat-drawer {
   border-radius: 14px 14px 0 0;
-  border: 1px solid var(--rj-border);
   box-shadow: 0 12px 36px -8px rgba(14, 37, 61, 0.2);
 
+  .chat-drawer-container {
+    border: 1px solid var(--rj-border);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    box-sizing: border-box;
+  }
+
   &:not(.is-collapsed) {
-    max-height: calc(100dvh - 80px) !important;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-height: calc(100dvh - var(--header-offset, 68px) - 16px) !important;
 
     .chat-drawer-container {
+      flex: 1 1 0%;
       height: 100% !important;
+      min-height: 0 !important;
       max-height: 100%;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    .chat-drawer-content {
-      flex: 1 1 auto;
-      min-height: 0;
-      height: 100%;
+    .c-drawer-routes {
+      flex: 1 1 0% !important;
+      height: auto !important;
+      min-height: 0 !important;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
 
-    .chat-channel {
-      flex: 1 1 auto;
-      height: 100% !important;
-      min-height: 0 !important;
-      max-height: 100% !important;
-      display: flex;
-      flex-direction: column;
+    .c-navbar-container {
+      flex: 0 0 auto;
     }
 
-    .chat-messages-scroller,
-    .chat-messages-container {
-      flex: 1 1 auto;
-      min-height: 0;
+    .chat-drawer-content {
+      flex: 1 1 0% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+
+      &:has(> .chat-channel),
+      &:has(> .chat-thread) {
+        overflow: hidden;
+      }
+    }
+
+    .chat-channel,
+    .chat-thread,
+    .chat-thread-list {
+      flex: 1 1 0% !important;
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-messages-scroller {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
       overflow-y: auto;
     }
 
+    .chat-channel.is-empty .empty-state {
+      padding: 0.75rem 1rem;
+    }
+
+    .chat-channel.is-empty .empty-state__image svg,
+    .chat-channel.is-empty .empty-state__image img {
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .chat-channel.is-empty .empty-state__title {
+      font-size: 1.15rem;
+    }
+
+    .chat-channel.is-empty .empty-state__body {
+      font-size: 0.88rem;
+      margin-bottom: 0.5rem;
+    }
+
     .chat-composer__wrapper {
-      flex: 0 0 auto;
+      flex: 0 0 auto !important;
       position: relative;
       z-index: 4;
       padding: 0.45rem 0 0.55rem;
