@@ -1,6 +1,6 @@
 import Component from "@glimmer/component";
 
-// Intentionally empty — keeps the login page minimal with a single Ashnora logo and heading.
+// Intentionally empty — login navigation lives in login-before-modal-body/rjc-login-nav.gjs.
 export default class RjcLoginHero extends Component {
   <template></template>
 }
